@@ -13,11 +13,15 @@
     <string name="action_continue_reading">Continuar</string>
     <string name="section_recent_documents">Recientes</string>
     <string name="action_clear_search">Borrar búsqueda</string>
+    <string name="action_show_all_documents">Mostrar todos los documentos</string>
     <string name="dialog_jump_to_page_title">Ir a la página</string>
     <string name="dialog_jump_to_page_hint">Página (1–%1$d)</string>
     <string name="action_go">Ir</string>
     <string name="place_tool_hand_short">Mano</string>
     <string name="tools_hub_subtitle">Toca cualquier herramienta para elegir enseguida tu PDF y empezar.</string>
+    <string name="tools_section_create">Crear</string>
+    <string name="tools_section_pages">Páginas</string>
+    <string name="tools_section_enhance">Personalizar y optimizar</string>
     <string name="action_search">Buscar</string>
     <string name="search_hint">Buscar documentos…</string>
     <string name="action_sort">Ordenar por</string>
@@ -32,6 +36,8 @@
     <string name="empty_recents_desc">Toca «Abrir PDF» abajo para empezar a leer. El botón + de al lado abre más acciones: crear un PDF o escanear un documento.</string>
     <string name="empty_search_title">No se encontró ningún archivo</string>
     <string name="empty_search_desc">Prueba con otro nombre de archivo.</string>
+    <string name="empty_favorites_title">Aún no hay documentos favoritos</string>
+    <string name="empty_favorites_desc">Marca un documento como favorito o muestra todos los documentos.</string>
 
     <!-- Document Card & Item Actions -->
     <string name="document_page_progress">Página %1$d de %2$d</string>
@@ -248,6 +254,10 @@
     <string name="action_licenses">Licencias de código abierto</string>
     <string name="action_dynamic_colors">Colores del fondo de pantalla</string>
     <string name="dialog_licenses_title">Licencias de código abierto</string>
+    <string name="licenses_libraries_button">Licencias de bibliotecas</string>
+    <string name="licenses_load_failed">No se pudieron cargar las licencias</string>
+    <string name="licenses_loading">Cargando licencias</string>
+    <string name="licenses_detail_title">Licencia</string>
     <string name="action_create_pdf">Crear PDF</string>
     <string name="tool_create_blank_title">Crear PDF</string>
     <string name="tool_create_blank_desc">Crea un documento en blanco para notas y texto</string>
@@ -258,9 +268,6 @@
     <string name="tool_insert_file_desc">Añade páginas de un PDF o de imágenes</string>
     <string name="action_tools">Páginas y archivo</string>
     <string name="tools_sheet_title">Páginas y archivo</string>
-    <string name="tools_group_pages">Páginas y archivos</string>
-    <string name="tools_group_effects">Diseño y optimización</string>
-    <string name="tools_group_quick">Acciones rápidas</string>
     <string name="text_pages_added">Se añadieron %d páginas nuevas para el texto</string>
     <string name="new_document_default_title">Documento nuevo</string>
     <string name="action_print">Imprimir</string>
@@ -365,26 +372,32 @@
     <plurals name="pages_count">
         <item quantity="one">%d página</item>
         <item quantity="other">%d páginas</item>
+        <item quantity="many">%d de páginas</item>
     </plurals>
     <plurals name="forms_sheet_subtitle">
         <item quantity="one">%d campo rellenable encontrado</item>
         <item quantity="other">%d campos rellenables encontrados</item>
+        <item quantity="many">%d de campos rellenables encontrados</item>
     </plurals>
     <plurals name="selected_files_count">
         <item quantity="one">%d archivo seleccionado</item>
         <item quantity="other">%d archivos seleccionados</item>
+        <item quantity="many">%d de archivos seleccionados</item>
     </plurals>
     <plurals name="selected_images_count">
         <item quantity="one">%d imagen seleccionada</item>
         <item quantity="other">%d imágenes seleccionadas</item>
+        <item quantity="many">%d de imágenes seleccionadas</item>
     </plurals>
     <plurals name="document_pages_count">
         <item quantity="one">%d página</item>
         <item quantity="other">%d páginas</item>
+        <item quantity="many">%d de páginas</item>
     </plurals>
     <plurals name="organize_pages_count">
         <item quantity="one">%d página</item>
         <item quantity="other">%d páginas</item>
+        <item quantity="many">%d de páginas</item>
     </plurals>
     <string name="page_numbers_example_1">Página 1 de 10</string>
     <string name="page_numbers_example_2">1 / 10</string>
@@ -402,4 +415,9 @@
     <string name="onboarding_2_body">En un documento, toca «Editar» para añadir texto, una firma o un dibujo, y para rellenar campos de formulario. Combinar, dividir, escanear y otras herramientas están en la pestaña Herramientas.</string>
     <string name="onboarding_3_title">Tus archivos se quedan en tu dispositivo</string>
     <string name="onboarding_3_body">Los documentos se abren y se editan en tu dispositivo. No hay cuenta ni inicio de sesión. La aplicación muestra anuncios de Google AdMob, que puede recopilar datos del dispositivo; encontrarás los detalles en «Política de privacidad», en el menú ⋮.</string>
+    <string name="action_print_menu">Imprimir</string>
+    <string name="save_copy_unsaved_title">Cambios sin guardar</string>
+    <string name="save_copy_unsaved_message">Los cambios sin guardar no se incluirán en la copia. ¿Guardarlos primero?</string>
+    <string name="save_copy_unsaved_save">Guardar cambios</string>
+    <string name="save_copy_unsaved_as_is">Copiar tal cual</string>
 </resources>

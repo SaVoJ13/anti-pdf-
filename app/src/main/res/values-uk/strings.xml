@@ -13,11 +13,15 @@
     <string name="action_continue_reading">Продовжити</string>
     <string name="section_recent_documents">Нещодавні</string>
     <string name="action_clear_search">Скинути пошук</string>
+    <string name="action_show_all_documents">Показати всі документи</string>
     <string name="dialog_jump_to_page_title">Перейти до сторінки</string>
     <string name="dialog_jump_to_page_hint">Сторінка (1–%1$d)</string>
     <string name="action_go">Перейти</string>
     <string name="place_tool_hand_short">Рука</string>
     <string name="tools_hub_subtitle">Оберіть потрібну дію — застосунок одразу запропонує вибрати PDF-файл.</string>
+    <string name="tools_section_create">Створити</string>
+    <string name="tools_section_pages">Сторінки</string>
+    <string name="tools_section_enhance">Оформити й оптимізувати</string>
     <string name="action_search">Пошук</string>
     <string name="search_hint">Пошук документів…</string>
     <string name="action_sort">Сортувати за</string>
@@ -32,6 +36,8 @@
     <string name="empty_recents_desc">Натисніть «Відкрити PDF» нижче, щоб почати читання. Кнопка «+» поруч відкриває ще дії: створити PDF або сканувати документ.</string>
     <string name="empty_search_title">Документів не знайдено</string>
     <string name="empty_search_desc">Спробуйте змінити пошуковий запит.</string>
+    <string name="empty_favorites_title">В обраному ще немає документів</string>
+    <string name="empty_favorites_desc">Додайте документ до обраного або покажіть усі документи.</string>
 
     <!-- Document Card & Item Actions -->
     <string name="document_page_progress">Стор. %1$d з %2$d</string>
@@ -248,6 +254,10 @@
     <string name="action_licenses">Ліцензії відкритого коду</string>
     <string name="action_dynamic_colors">Кольори зі шпалер</string>
     <string name="dialog_licenses_title">Ліцензії відкритого коду</string>
+    <string name="licenses_libraries_button">Ліцензії бібліотек</string>
+    <string name="licenses_load_failed">Не вдалося завантажити ліцензії</string>
+    <string name="licenses_loading">Завантаження ліцензій</string>
+    <string name="licenses_detail_title">Ліцензія</string>
     <string name="action_create_pdf">Створити PDF</string>
     <string name="tool_create_blank_title">Створити PDF</string>
     <string name="tool_create_blank_desc">Створити новий порожній документ для нотаток і тексту</string>
@@ -258,12 +268,9 @@
     <string name="tool_insert_file_desc">Додати сторінки з PDF або зображень</string>
     <string name="action_tools">Сторінки й файл</string>
     <string name="tools_sheet_title">Сторінки й файл</string>
-    <string name="tools_group_pages">Сторінки та файли</string>
-    <string name="tools_group_effects">Оформлення та оптимізація</string>
-    <string name="tools_group_quick">Швидкі дії</string>
     <string name="text_pages_added">Додано %d нових стор. для тексту</string>
     <string name="new_document_default_title">Новий документ</string>
-    <string name="action_print">Друк</string>
+    <string name="action_print">Друкувати</string>
     <string name="page_added_successfully">Нову сторінку додано</string>
     <string name="files_added_successfully">Файли успішно додано</string>
     <string name="place_tool_image">Зображення</string>
@@ -414,4 +421,9 @@
     <string name="onboarding_2_body">У документі натисніть «Редагувати», щоб додати текст, підпис чи малюнок і заповнити поля форм. Злиття, розділення, сканування та інші інструменти є на вкладці «Інструменти».</string>
     <string name="onboarding_3_title">Ваші файли лишаються на пристрої</string>
     <string name="onboarding_3_body">Документи відкриваються й редагуються на вашому пристрої. Облікового запису чи входу немає. У застосунку показується реклама Google AdMob, яка може збирати дані пристрою; подробиці є в пункті «Політика приватності» меню ⋮.</string>
+    <string name="action_print_menu">Друкувати</string>
+    <string name="save_copy_unsaved_title">Є незбережені зміни</string>
+    <string name="save_copy_unsaved_message">Незбережені зміни не потраплять у копію. Спершу зберегти?</string>
+    <string name="save_copy_unsaved_save">Зберегти зміни</string>
+    <string name="save_copy_unsaved_as_is">Копіювати як є</string>
 </resources>

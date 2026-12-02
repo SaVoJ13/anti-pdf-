@@ -13,11 +13,15 @@
     <string name="action_continue_reading">Продолжить</string>
     <string name="section_recent_documents">Недавние</string>
     <string name="action_clear_search">Сбросить поиск</string>
+    <string name="action_show_all_documents">Показать все документы</string>
     <string name="dialog_jump_to_page_title">Перейти к странице</string>
     <string name="dialog_jump_to_page_hint">Страница (1–%1$d)</string>
     <string name="action_go">Перейти</string>
     <string name="place_tool_hand_short">Рука</string>
     <string name="tools_hub_subtitle">Выберите нужное действие — приложение сразу предложит выбрать PDF-файл.</string>
+    <string name="tools_section_create">Создать</string>
+    <string name="tools_section_pages">Страницы</string>
+    <string name="tools_section_enhance">Оформить и оптимизировать</string>
     <string name="action_search">Поиск</string>
     <string name="search_hint">Поиск документов…</string>
     <string name="action_sort">Сортировка</string>
@@ -32,6 +36,8 @@
     <string name="empty_recents_desc">Нажмите «Открыть PDF» ниже, чтобы начать чтение. Кнопка «+» рядом открывает другие действия: создать PDF или отсканировать документ.</string>
     <string name="empty_search_title">Документы не найдены</string>
     <string name="empty_search_desc">Попробуйте изменить поисковый запрос.</string>
+    <string name="empty_favorites_title">В избранном пока нет документов</string>
+    <string name="empty_favorites_desc">Добавьте документ в избранное или покажите все документы.</string>
 
     <!-- Document Card & Item Actions -->
     <string name="document_page_progress">Стр. %1$d из %2$d</string>
@@ -248,6 +254,10 @@
     <string name="action_licenses">Лицензии открытого ПО</string>
     <string name="action_dynamic_colors">Цвета из обоев</string>
     <string name="dialog_licenses_title">Лицензии открытого ПО</string>
+    <string name="licenses_libraries_button">Лицензии библиотек</string>
+    <string name="licenses_load_failed">Не удалось загрузить лицензии</string>
+    <string name="licenses_loading">Загрузка лицензий</string>
+    <string name="licenses_detail_title">Лицензия</string>
     <string name="action_create_pdf">Создать PDF</string>
     <string name="tool_create_blank_title">Создать PDF</string>
     <string name="tool_create_blank_desc">Создать новый пустой документ для заметок и текста</string>
@@ -258,12 +268,9 @@
     <string name="tool_insert_file_desc">Добавить страницы из PDF или изображений</string>
     <string name="action_tools">Страницы/файл</string>
     <string name="tools_sheet_title">Страницы/файл</string>
-    <string name="tools_group_pages">Страницы и файлы</string>
-    <string name="tools_group_effects">Оформление и оптимизация</string>
-    <string name="tools_group_quick">Быстрые действия</string>
     <string name="text_pages_added">Добавлено %d новых стр. для текста</string>
     <string name="new_document_default_title">Новый документ</string>
-    <string name="action_print">Печать</string>
+    <string name="action_print">Печатать</string>
     <string name="page_added_successfully">Новая страница добавлена</string>
     <string name="files_added_successfully">Файлы успешно добавлены</string>
     <string name="place_tool_image">Изображение</string>
@@ -414,4 +421,9 @@
     <string name="onboarding_2_body">В документе нажмите «Редактировать», чтобы добавить текст, подпись или рисунок и заполнить поля форм. Объединение, разделение, сканирование и другие инструменты находятся на вкладке «Инструменты».</string>
     <string name="onboarding_3_title">Ваши файлы остаются на устройстве</string>
     <string name="onboarding_3_body">Документы открываются и редактируются на вашем устройстве. Учётной записи и входа нет. В приложении показывается реклама Google AdMob, которая может собирать данные устройства; подробности в пункте «Политика конфиденциальности» меню ⋮.</string>
+    <string name="action_print_menu">Печатать</string>
+    <string name="save_copy_unsaved_title">Есть несохранённые изменения</string>
+    <string name="save_copy_unsaved_message">Несохранённые изменения не попадут в копию. Сначала сохранить?</string>
+    <string name="save_copy_unsaved_save">Сохранить изменения</string>
+    <string name="save_copy_unsaved_as_is">Копировать как есть</string>
 </resources>
