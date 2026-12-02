@@ -48,8 +48,7 @@ class ReadingThemeNightHueTest {
 
     @Test
     fun `neutral colors are the same as with the old night matrix (a)`() {
-        val greys = listOf(255, 0, 64, 128, 200, 25, 18)
-        for (v in greys) {
+        for (v in 0..255) {
             val out = night(v, v, v)
             val expected = oldNight(v)
             assertTrue("сірий $v: $out, старе $expected", abs(out.first - expected) <= 1)
@@ -81,13 +80,23 @@ class ReadingThemeNightHueTest {
     }
 
     @Test
-    fun `no channel leaves 0 to 255 (d)`() {
+    fun `channels are clamped to 0 to 255 like ColorMatrixColorFilter (d)`() {
+        val m = ReadingThemeLogic.matrixForTheme(ReadingTheme.NIGHT)!!
+        // Без обрізання нічна матриця справді виходить за межі (тест не порожній):
+        // червоний дає R > 255, зелений дає R < 0.
+        assertTrue(m[0] * 255 + m[4] > 255f)
+        assertTrue(m[1] * 255 + m[4] < 0f)
         val levels = listOf(0, 1, 37, 64, 128, 191, 230, 254, 255)
         for (r in levels) for (g in levels) for (b in levels) {
             val out = night(r, g, b)
-            listOf(out.first, out.second, out.third).forEach {
-                assertTrue("($r,$g,$b) -> $out", it in 0..255)
-            }
+            fun raw(row: Int) = m[row * 5] * r + m[row * 5 + 1] * g + m[row * 5 + 2] * b + m[row * 5 + 4]
+            val expected = Triple(
+                round(raw(0)).toInt().coerceIn(0, 255),
+                round(raw(1)).toInt().coerceIn(0, 255),
+                round(raw(2)).toInt().coerceIn(0, 255),
+            )
+            assertEquals("($r,$g,$b)", expected, out)
+            listOf(out.first, out.second, out.third).forEach { assertTrue("($r,$g,$b) -> $out", it in 0..255) }
         }
     }
 
