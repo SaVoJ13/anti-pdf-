@@ -168,6 +168,36 @@ class SignatureLibraryTest {
         assertEquals((1..8).toSet(), all.map { it.file.readBytes()[0].toInt() }.toSet())
     }
 
+    private val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2)
+
+    @Test
+    fun removeCorruptDeletesOnlyNonPng() {
+        val l = lib()
+        now = 1; val good = l.add(png).added
+        now = 2; val bad = l.add(byteArrayOf(1, 2, 3)).added
+        now = 3; val short = l.add(byteArrayOf(0x89.toByte(), 0x50)).added
+        val removed = l.removeCorrupt().map { it.id }.toSet()
+        assertEquals(setOf(bad.id, short.id), removed)
+        assertTrue(good.file.exists())
+        assertEquals(listOf(good.id), l.list().map { it.id })
+    }
+
+    @Test
+    fun unreadableFileIsNotTreatedAsCorrupt() {
+        // Каталог з іменем файла читається з помилкою вводу-виводу: такий файл не вважаємо битим.
+        val d = File(root, "sig_1.png").apply { mkdirs() }
+        assertFalse(SignatureLibrary.isDefinitelyNotPng(d))
+        assertFalse(SignatureLibrary.isDefinitelyNotPng(File(root, "missing.png")))
+    }
+
+    @Test
+    fun pngSignatureRecognised() {
+        val f = File(root, "x.png").apply { writeBytes(png) }
+        assertFalse(SignatureLibrary.isDefinitelyNotPng(f))
+        val e = File(root, "e.png").apply { writeBytes(ByteArray(0)) }
+        assertTrue(SignatureLibrary.isDefinitelyNotPng(e))
+    }
+
     @Test
     fun parseTimestamp() {
         assertEquals(123L, SignatureLibrary.parseTimestamp("sig_123.png"))

@@ -69,6 +69,16 @@ class SignatureLibrary(
         f.isFile && f.delete()
     }
 
+    /**
+     * Прибирає лише файли, які точно не PNG: байти прочитано, а підпису PNG на початку немає.
+     * Якщо файл не вдалося прочитати (тимчасова помилка вводу-виводу), він лишається (Н-4 QA).
+     */
+    fun removeCorrupt(): List<Entry> = synchronized(LOCK) {
+        val bad = list().filter { isDefinitelyNotPng(it.file) }
+        bad.forEach { it.file.delete() }
+        bad
+    }
+
     /** Видаляє всі підписи (і недописані тимчасові файли). */
     fun deleteAll(): Unit = synchronized(LOCK) {
         dir.listFiles()?.forEach { f ->
@@ -85,6 +95,29 @@ class SignatureLibrary(
         /** Один замок на процес: кілька екземплярів над тією самою папкою не пишуть одночасно (Н-3 QA). */
         private val LOCK = Any()
         private val NAME = Regex("""^sig_(\d{1,19})\.png$""")
+
+        private val PNG_SIGNATURE = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+
+        /** true лише коли перші байти прочитано і вони не підпис PNG (зокрема порожній чи коротший файл). */
+        fun isDefinitelyNotPng(file: File): Boolean {
+            val head = try {
+                file.inputStream().use { input ->
+                    val buf = ByteArray(PNG_SIGNATURE.size)
+                    var n = 0
+                    while (n < buf.size) {
+                        val r = input.read(buf, n, buf.size - n)
+                        if (r < 0) break
+                        n += r
+                    }
+                    buf.copyOf(n)
+                }
+            } catch (e: java.io.IOException) {
+                return false
+            } catch (e: SecurityException) {
+                return false
+            }
+            return !head.contentEquals(PNG_SIGNATURE)
+        }
 
         fun nameFor(ts: Long): String = "$PREFIX$ts$EXT"
 

@@ -140,7 +140,7 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val (entries, bitmaps) = withContext(storageDispatcher) {
                 // Файл, що взагалі не є картинкою (пошкоджений), прибираємо: він не займає місце в ліміті 3 (Н-1 QA).
-                lib.list().filterNot { isImage(it.file) }.forEach { lib.delete(it.id) }
+                lib.removeCorrupt()
                 val list = lib.list()
                 list to list.mapNotNull { e -> decodeThumb(e.file)?.let { e.id to it } }.toMap()
             }
@@ -289,15 +289,6 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         /** Одна фонова черга для всіх операцій з файлами підписів: запис, читання й видалення не перетинаються. */
         private val storage = Executors.newSingleThreadExecutor { r -> Thread(r, "signature-library").apply { isDaemon = true } }
         private val storageDispatcher = storage.asCoroutineDispatcher()
-
-        /** Чи файл узагалі розпізнається як картинка (лише заголовок, без розкодування). */
-        private fun isImage(file: File): Boolean = try {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.path, bounds)
-            bounds.outWidth > 0 && bounds.outHeight > 0
-        } catch (e: Exception) {
-            false
-        }
 
         private fun decodeFull(file: File): Bitmap? = try {
             BitmapFactory.decodeFile(file.path)
