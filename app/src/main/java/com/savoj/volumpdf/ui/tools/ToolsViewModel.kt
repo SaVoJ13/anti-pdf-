@@ -33,10 +33,13 @@ sealed interface OperationUiState {
     data class Error(val message: UserMessage) : OperationUiState
 }
 
-class ToolsViewModel(application: Application) : AndroidViewModel(application) {
-
+class ToolsViewModel @JvmOverloads constructor(
+    application: Application,
+    /** Рушій операцій; у юніт-тестах підміняється підробкою. */
     private val engine: PageOperationsEngine = PdfBoxPageOperationsEngine()
-    private val repository: DocumentRepository = (application as VolumPdfApp).repository
+) : AndroidViewModel(application) {
+
+    private val repository: DocumentRepository by lazy { (application as VolumPdfApp).repository }
 
     private val _selectedFiles = MutableStateFlow<List<SelectedFileItem>>(emptyList())
     val selectedFiles: StateFlow<List<SelectedFileItem>> = _selectedFiles.asStateFlow()
@@ -68,6 +71,15 @@ class ToolsViewModel(application: Application) : AndroidViewModel(application) {
         val current = _selectedFiles.value.toMutableList()
         if (position in current.indices) {
             current.removeAt(position)
+            _selectedFiles.value = current
+        }
+    }
+
+    /** Повертає зображення в списку вибору на 90° за годинниковою стрілкою (лише зображення). */
+    fun rotateFileAt(position: Int) {
+        val current = _selectedFiles.value.toMutableList()
+        if (position in current.indices && current[position].isImage) {
+            current[position] = current[position].rotatedClockwise()
             _selectedFiles.value = current
         }
     }
@@ -167,6 +179,7 @@ class ToolsViewModel(application: Application) : AndroidViewModel(application) {
 
     fun executeImagesToPdf(context: Context, outputUri: Uri) {
         val imageUris = _selectedFiles.value.map { it.uri }
+        val rotations = _selectedFiles.value.map { it.rotationDeg }
         if (imageUris.isEmpty()) {
             _uiState.value = OperationUiState.Error(UserMessage(R.string.error_select_images))
             return
@@ -174,7 +187,7 @@ class ToolsViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             _uiState.value = OperationUiState.Loading(1, imageUris.size)
-            val result = engine.imagesToPdf(context, imageUris, outputUri)
+            val result = engine.imagesToPdf(context, imageUris, outputUri, rotations)
             handleEngineResult(context, result)
         }
     }
