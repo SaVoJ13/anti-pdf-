@@ -254,6 +254,13 @@
 **Обраний спосіб (журнал рішення):** найпростіший надійний — JUnit-сканер вихідного коду `AdmobReleaseFallbackPolicyTest` (4 тести, працює в `testDebugUnitTest`, не потребує release-збірки й підпису) + існуюча Gradle-задача `:app:verifyAdmobReleaseManifest`. Повний прогін release-збірки не потрібен для перевірки політики.
 **Числа (XML, JDK 21, `--no-daemon`):** app 435 тестів (431 + 4 нових), 0 збоїв, 0 помилок, 0 пропущено; core-pdf 107, 0/0, 1 пропущено на варіант. Нові: `TEST-com.savoj.volumpdf.AdmobReleaseFallbackPolicyTest.xml` tests=4 failures=0 errors=0. Ручний прогін `:app:verifyAdmobReleaseManifest :core-ads:generateReleaseBuildConfig` (без `admob.properties`): «AdMob: маніфест release OK (тестовий Application ID)»; згенерований release BuildConfig: `ca-app-pub-3940256099942544/...`, `ADMOB_USING_TEST_IDS = true`. Це вивід консолі, не XML-звіт.
 **Ризики:** сканер читає текст `build.gradle.kts` (якщо його перепишуть, тест може впасти; це свідомо). Не виконує сам Gradle без файла. **НЕ ПЕРЕВІРЕНО:** реальна release-збірка з реальним `admob.properties`; `-Pproduction=true` не запускався; підписаний APK/AAB.
+## 2026-11-25 — QA: backlog-no-invalidate-optionsmenu-test
+
+**Простими словами**
+- Незалежна перевірка тесту проти перебудови меню на кожну зміну списку: дозволений список збігається з кодом, обидві навмисні поломки (у списку недавніх і в головному екрані) тест ловить, на чистому коді зелений.
+
+**Вердикт:** QA Verified. Звіт: docs/qa/QA_backlog-no-invalidate-optionsmenu-test_2026-11-25.md. **НЕ ПЕРЕВІРЕНО:** SearchView на пристрої.
+
 ## 2026-11-25 — Автор (Claude, беклог): регресійний тест проти invalidateOptionsMenu() (урок 22)
 
 **Простими словами**
