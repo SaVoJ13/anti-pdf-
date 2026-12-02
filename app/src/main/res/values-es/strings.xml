@@ -268,9 +268,6 @@
     <string name="tool_insert_file_desc">Añade páginas de un PDF o de imágenes</string>
     <string name="action_tools">Páginas y archivo</string>
     <string name="tools_sheet_title">Páginas y archivo</string>
-    <string name="tools_group_pages">Páginas y archivos</string>
-    <string name="tools_group_effects">Diseño y optimización</string>
-    <string name="tools_group_quick">Acciones rápidas</string>
     <string name="text_pages_added">Se añadieron %d páginas nuevas para el texto</string>
     <string name="new_document_default_title">Documento nuevo</string>
     <string name="action_print">Imprimir</string>
@@ -375,26 +372,32 @@
     <plurals name="pages_count">
         <item quantity="one">%d página</item>
         <item quantity="other">%d páginas</item>
+        <item quantity="many">%d de páginas</item>
     </plurals>
     <plurals name="forms_sheet_subtitle">
         <item quantity="one">%d campo rellenable encontrado</item>
         <item quantity="other">%d campos rellenables encontrados</item>
+        <item quantity="many">%d de campos rellenables encontrados</item>
     </plurals>
     <plurals name="selected_files_count">
         <item quantity="one">%d archivo seleccionado</item>
         <item quantity="other">%d archivos seleccionados</item>
+        <item quantity="many">%d de archivos seleccionados</item>
     </plurals>
     <plurals name="selected_images_count">
         <item quantity="one">%d imagen seleccionada</item>
         <item quantity="other">%d imágenes seleccionadas</item>
+        <item quantity="many">%d de imágenes seleccionadas</item>
     </plurals>
     <plurals name="document_pages_count">
         <item quantity="one">%d página</item>
         <item quantity="other">%d páginas</item>
+        <item quantity="many">%d de páginas</item>
     </plurals>
     <plurals name="organize_pages_count">
         <item quantity="one">%d página</item>
         <item quantity="other">%d páginas</item>
+        <item quantity="many">%d de páginas</item>
     </plurals>
     <string name="page_numbers_example_1">Página 1 de 10</string>
     <string name="page_numbers_example_2">1 / 10</string>
