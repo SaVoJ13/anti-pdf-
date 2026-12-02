@@ -147,6 +147,28 @@ class SignatureLibraryTest {
     }
 
     @Test
+    fun concurrentAddsFromTwoInstancesKeepBoth() {
+        val start = java.util.concurrent.CountDownLatch(1)
+        val errors = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+        val threads = (1..8).map { n ->
+            Thread {
+                try {
+                    start.await()
+                    SignatureLibrary(dir, { 500L }, 20).add(byteArrayOf(n.toByte()))
+                } catch (e: Throwable) {
+                    errors += e
+                }
+            }.apply { start() }
+        }
+        start.countDown()
+        threads.forEach { it.join() }
+        assertTrue(errors.isEmpty())
+        val all = SignatureLibrary(dir, { 500L }, 20).list()
+        assertEquals(8, all.size)
+        assertEquals((1..8).toSet(), all.map { it.file.readBytes()[0].toInt() }.toSet())
+    }
+
+    @Test
     fun parseTimestamp() {
         assertEquals(123L, SignatureLibrary.parseTimestamp("sig_123.png"))
         assertEquals(null, SignatureLibrary.parseTimestamp("sig_123.png.tmp"))

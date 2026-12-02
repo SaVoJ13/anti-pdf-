@@ -23,7 +23,7 @@ class SignatureLibrary(
     class AddResult(val added: Entry, val removed: List<Entry>)
 
     /** Збережені підписи, новіші першими. Папки може не бути: тоді порожньо. */
-    fun list(): List<Entry> {
+    fun list(): List<Entry> = synchronized(LOCK) {
         val files = dir.listFiles() ?: return emptyList()
         return files.mapNotNull { f ->
             val ts = parseTimestamp(f.name) ?: return@mapNotNull null
@@ -38,7 +38,7 @@ class SignatureLibrary(
      * Зберігає PNG-байти як новий підпис і видаляє найстаріші понад ліміт.
      * Запис через тимчасовий файл і перейменування: обірваний запис не лишає битого підпису в списку.
      */
-    fun add(png: ByteArray): AddResult {
+    fun add(png: ByteArray): AddResult = synchronized(LOCK) {
         require(png.isNotEmpty()) { "empty signature" }
         if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) throw java.io.IOException("cannot create $dir")
         val existing = list()
@@ -58,19 +58,19 @@ class SignatureLibrary(
         val all = list()
         val removed = all.drop(maxCount)
         for (e in removed) e.file.delete()
-        return AddResult(added, removed)
+        AddResult(added, removed)
     }
 
     /** Видаляє підпис за [id] (ім'я файла зі [list]). Чужі імена й шляхи відхиляє. */
-    fun delete(id: String): Boolean {
+    fun delete(id: String): Boolean = synchronized(LOCK) {
         if (parseTimestamp(id) == null) return false
         val f = File(dir, id)
         if (f.parentFile?.canonicalPath != dir.canonicalPath) return false
-        return f.isFile && f.delete()
+        f.isFile && f.delete()
     }
 
     /** Видаляє всі підписи (і недописані тимчасові файли). */
-    fun deleteAll() {
+    fun deleteAll(): Unit = synchronized(LOCK) {
         dir.listFiles()?.forEach { f ->
             if (parseTimestamp(f.name) != null || (f.name.startsWith(PREFIX) && f.name.endsWith(TMP_SUFFIX))) f.delete()
         }
@@ -82,6 +82,8 @@ class SignatureLibrary(
         private const val PREFIX = "sig_"
         private const val EXT = ".png"
         private const val TMP_SUFFIX = ".tmp"
+        /** Один замок на процес: кілька екземплярів над тією самою папкою не пишуть одночасно (Н-3 QA). */
+        private val LOCK = Any()
         private val NAME = Regex("""^sig_(\d{1,19})\.png$""")
 
         fun nameFor(ts: Long): String = "$PREFIX$ts$EXT"

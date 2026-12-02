@@ -18,11 +18,13 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.savoj.volumpdf.databinding.ItemSavedSignatureBinding
-import kotlinx.coroutines.Dispatchers
+import androidx.appcompat.app.AlertDialog
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.concurrent.Executors
 import com.savoj.volumpdf.ui.common.SystemEdges
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -45,6 +47,8 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
     private var thumbs: Map<String, Bitmap> = emptyMap()
     /** Захист від подвійного дотику: підпис уже передано, шторка закривається. */
     private var delivered = false
+    /** Відкрите питання «Видалити підпис?»; закривається разом із шторкою (С-1 QA). */
+    private var deleteDialog: AlertDialog? = null
 
     private fun library(): SignatureLibrary =
         SignatureLibrary(File(requireContext().applicationContext.filesDir, SignatureLibrary.DIR_NAME))
@@ -134,7 +138,9 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
     private fun loadSaved() {
         val lib = library()
         viewLifecycleOwner.lifecycleScope.launch {
-            val (entries, bitmaps) = withContext(Dispatchers.IO) {
+            val (entries, bitmaps) = withContext(storageDispatcher) {
+                // Файл, що взагалі не є картинкою (пошкоджений), прибираємо: він не займає місце в ліміті 3 (Н-1 QA).
+                lib.list().filterNot { isImage(it.file) }.forEach { lib.delete(it.id) }
                 val list = lib.list()
                 list to list.mapNotNull { e -> decodeThumb(e.file)?.let { e.id to it } }.toMap()
             }
@@ -190,7 +196,7 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         if (delivered) return
         delivered = true
         viewLifecycleOwner.lifecycleScope.launch {
-            val bitmap = withContext(Dispatchers.IO) { decodeFull(entry.file) }
+            val bitmap = withContext(storageDispatcher) { decodeFull(entry.file) }
             if (bitmap == null) {
                 delivered = false
                 Toast.makeText(requireContext(), R.string.signature_load_failed, Toast.LENGTH_SHORT).show()
@@ -202,17 +208,22 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
     }
 
     private fun confirmDelete(entry: SignatureLibrary.Entry) {
-        MaterialAlertDialogBuilder(requireContext())
+        if (delivered || _binding == null) return
+        val lib = library()
+        deleteDialog?.dismiss()
+        deleteDialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.signature_delete_title)
             .setMessage(R.string.signature_delete_message)
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.action_delete) { _, _ ->
-                val lib = library()
+                // Шторка могла закритися під діалогом: тоді вже немає ні вигляду, ні його lifecycle.
+                if (_binding == null || delivered) return@setPositiveButton
                 viewLifecycleOwner.lifecycleScope.launch {
-                    withContext(Dispatchers.IO) { lib.delete(entry.id) }
+                    withContext(storageDispatcher) { lib.delete(entry.id) }
                     loadSaved()
                 }
             }
+            .setOnDismissListener { deleteDialog = null }
             .show()
     }
 
@@ -245,7 +256,8 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
     private fun saveInBackground(bitmap: Bitmap) {
         val app = requireContext().applicationContext
         val lib = library()
-        Thread {
+        // Та сама черга, що й читання списку: шторка, відкрита знову, бачить уже записаний підпис (Н-2 QA).
+        storage.execute {
             val ok = try {
                 val bytes = ByteArrayOutputStream().use { out ->
                     if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) null else out.toByteArray()
@@ -260,10 +272,12 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
             if (!ok) Handler(Looper.getMainLooper()).post {
                 Toast.makeText(app, R.string.signature_save_failed, Toast.LENGTH_SHORT).show()
             }
-        }.start()
+        }
     }
 
     override fun onDestroyView() {
+        deleteDialog?.dismiss()
+        deleteDialog = null
         super.onDestroyView()
         _binding = null
     }
@@ -271,6 +285,19 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
     companion object {
         const val TAG = "SignatureBottomSheetDialogFragment"
         private const val THUMB_MAX_PX = 320
+
+        /** Одна фонова черга для всіх операцій з файлами підписів: запис, читання й видалення не перетинаються. */
+        private val storage = Executors.newSingleThreadExecutor { r -> Thread(r, "signature-library").apply { isDaemon = true } }
+        private val storageDispatcher = storage.asCoroutineDispatcher()
+
+        /** Чи файл узагалі розпізнається як картинка (лише заголовок, без розкодування). */
+        private fun isImage(file: File): Boolean = try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.path, bounds)
+            bounds.outWidth > 0 && bounds.outHeight > 0
+        } catch (e: Exception) {
+            false
+        }
 
         private fun decodeFull(file: File): Bitmap? = try {
             BitmapFactory.decodeFile(file.path)
