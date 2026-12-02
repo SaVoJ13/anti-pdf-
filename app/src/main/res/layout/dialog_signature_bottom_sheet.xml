@@ -28,6 +28,31 @@
         android:textAppearance="@style/TextAppearance.Material3.BodySmall"
         android:textColor="?android:attr/textColorSecondary" />
 
+    <!-- Збережені підписи (до 3): блок прихований, коли їх немає. Мініатюри додаються з коду. -->
+    <LinearLayout
+        android:id="@+id/savedSignaturesBlock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/savedSignaturesTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/signature_saved_title"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
+
+        <LinearLayout
+            android:id="@+id/savedSignaturesRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal" />
+
+    </LinearLayout>
+
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/signaturePadCard"
         android:layout_width="match_parent"
@@ -45,10 +70,29 @@
 
     </com.google.android.material.card.MaterialCardView>
 
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/checkSaveSignature"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:checked="true"
+        android:minHeight="48dp"
+        android:text="@string/signature_save_for_next" />
+
+    <TextView
+        android:id="@+id/saveReplaceHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/signature_save_replaces_oldest"
+        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+        android:textColor="?android:attr/textColorSecondary"
+        android:visibility="gone" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:id="@+id/signatureButtonsRow"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton

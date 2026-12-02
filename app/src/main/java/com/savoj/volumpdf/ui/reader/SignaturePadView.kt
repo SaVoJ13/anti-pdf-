@@ -7,10 +7,18 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PointF
+import android.os.Bundle
+import android.os.Parcelable
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import kotlin.math.abs
+
+private const val STATE_SUPER = "super"
+private const val STATE_COUNTS = "counts"
+private const val STATE_XY = "xy"
+/** Межа для збереження стану (≈ 160 КБ у Bundle); довший розпис після завершення процесу не відновлюється. */
+private const val MAX_SAVED_POINTS = 20_000
 
 /**
  * Спеціалізоване полотно для створення підпису (рукописний розпис пальцем або стилусом).
@@ -130,6 +138,44 @@ class SignaturePadView @JvmOverloads constructor(
     }
 
     fun isEmpty(): Boolean = strokes.isEmpty() && current == null
+
+    /** Намальоване переживає завершення процесу (поворот і так не перестворює вікно). */
+    override fun onSaveInstanceState(): Parcelable {
+        val state = Bundle()
+        state.putParcelable(STATE_SUPER, super.onSaveInstanceState())
+        val total = strokes.sumOf { it.norm.size }
+        if (total in 1..MAX_SAVED_POINTS) {
+            state.putIntArray(STATE_COUNTS, IntArray(strokes.size) { strokes[it].norm.size })
+            val xy = FloatArray(total * 2)
+            var i = 0
+            for (s in strokes) for (pt in s.norm) {
+                xy[i++] = pt.x
+                xy[i++] = pt.y
+            }
+            state.putFloatArray(STATE_XY, xy)
+        }
+        return state
+    }
+
+    override fun onRestoreInstanceState(state: Parcelable?) {
+        if (state !is Bundle) {
+            super.onRestoreInstanceState(state)
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onRestoreInstanceState(state.getParcelable(STATE_SUPER))
+        val counts = state.getIntArray(STATE_COUNTS) ?: return
+        val xy = state.getFloatArray(STATE_XY) ?: return
+        if (counts.any { it <= 0 } || counts.sum() * 2 != xy.size) return
+        strokes.clear()
+        var i = 0
+        for (n in counts) {
+            val pts = MutableList(n) { PointF(xy[i + it * 2], xy[i + it * 2 + 1]) }
+            i += n * 2
+            strokes.add(SignatureStroke(pts, buildPath(pts, width, height)))
+        }
+        invalidate()
+    }
 
     fun clear() {
         strokes.clear()

@@ -3,7 +3,10 @@ package com.savoj.volumpdf.ui.reader
 import android.app.Dialog
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +14,15 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.savoj.volumpdf.databinding.ItemSavedSignatureBinding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.File
 import com.savoj.volumpdf.ui.common.SystemEdges
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -27,6 +39,15 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
     var onSignatureConfirmed: ((Bitmap) -> Unit)? = null
 
     private var edges = SystemEdges.NONE
+
+    /** Збережені підписи (новіші першими) і їхні мініатюри; читаються з диска при кожному показі шторки. */
+    private var saved: List<SignatureLibrary.Entry> = emptyList()
+    private var thumbs: Map<String, Bitmap> = emptyMap()
+    /** Захист від подвійного дотику: підпис уже передано, шторка закривається. */
+    private var delivered = false
+
+    private fun library(): SignatureLibrary =
+        SignatureLibrary(File(requireContext().applicationContext.filesDir, SignatureLibrary.DIR_NAME))
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -52,6 +73,9 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         }
 
         binding.btnInsertSignature.setOnClickListener { onInsertClicked() }
+        binding.checkSaveSignature.setOnCheckedChangeListener { _, _ -> renderReplaceHint() }
+
+        loadSaved()
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             edges = SystemEdges.from(insets)
@@ -96,6 +120,7 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
             cardLp.topMargin = (16 * density).toInt()
         }
         b.signaturePadCard.layoutParams = cardLp
+        renderSaved()
 
         sheet.layoutParams.height = if (landscape) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
         sheet.requestLayout()
@@ -105,7 +130,94 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         behavior.state = BottomSheetBehavior.STATE_EXPANDED
     }
 
+    /** Читає список і мініатюри у фоні (файли малі, до 3 шт.). */
+    private fun loadSaved() {
+        val lib = library()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val (entries, bitmaps) = withContext(Dispatchers.IO) {
+                val list = lib.list()
+                list to list.mapNotNull { e -> decodeThumb(e.file)?.let { e.id to it } }.toMap()
+            }
+            saved = entries.filter { bitmaps.containsKey(it.id) }
+            thumbs = bitmaps
+            renderSaved()
+        }
+    }
+
+    /** Мініатюри; порожньо: блок прихований (без пояснювального тексту). Ландшафт: картка й кнопка в рядок. */
+    private fun renderSaved() {
+        val b = _binding ?: return
+        val row = b.savedSignaturesRow
+        row.removeAllViews()
+        b.savedSignaturesBlock.isVisible = saved.isNotEmpty()
+        val density = resources.displayMetrics.density
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        saved.forEachIndexed { index, entry ->
+            val item = ItemSavedSignatureBinding.inflate(layoutInflater, row, false)
+            val number = index + 1
+            item.root.orientation = if (landscape) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+            val cardLp = item.savedSignatureCard.layoutParams as LinearLayout.LayoutParams
+            if (landscape) {
+                cardLp.width = 0
+                cardLp.weight = 1f
+                cardLp.height = (48 * density).toInt()
+            } else {
+                cardLp.width = LinearLayout.LayoutParams.MATCH_PARENT
+                cardLp.weight = 0f
+                cardLp.height = (56 * density).toInt()
+            }
+            item.savedSignatureCard.layoutParams = cardLp
+            val itemLp = item.root.layoutParams as LinearLayout.LayoutParams
+            if (index > 0) itemLp.marginStart = (8 * density).toInt()
+            item.root.layoutParams = itemLp
+            item.savedSignatureImage.setImageBitmap(thumbs[entry.id])
+            item.savedSignatureCard.contentDescription = getString(R.string.signature_saved_item_desc, number)
+            item.savedSignatureCard.setOnClickListener { onSavedClicked(entry) }
+            item.savedSignatureDelete.contentDescription = getString(R.string.signature_saved_delete_desc, number)
+            item.savedSignatureDelete.setOnClickListener { confirmDelete(entry) }
+            row.addView(item.root)
+        }
+        renderReplaceHint()
+    }
+
+    private fun renderReplaceHint() {
+        val b = _binding ?: return
+        b.saveReplaceHint.isVisible = b.checkSaveSignature.isChecked && saved.size >= SignatureLibrary.MAX_SIGNATURES
+    }
+
+    /** Збережений підпис іде тим самим шляхом, що й щойно намальований: [onSignatureConfirmed]. */
+    private fun onSavedClicked(entry: SignatureLibrary.Entry) {
+        if (delivered) return
+        delivered = true
+        viewLifecycleOwner.lifecycleScope.launch {
+            val bitmap = withContext(Dispatchers.IO) { decodeFull(entry.file) }
+            if (bitmap == null) {
+                delivered = false
+                Toast.makeText(requireContext(), R.string.signature_load_failed, Toast.LENGTH_SHORT).show()
+                loadSaved()
+                return@launch
+            }
+            deliver(bitmap)
+        }
+    }
+
+    private fun confirmDelete(entry: SignatureLibrary.Entry) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.signature_delete_title)
+            .setMessage(R.string.signature_delete_message)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_delete) { _, _ ->
+                val lib = library()
+                viewLifecycleOwner.lifecycleScope.launch {
+                    withContext(Dispatchers.IO) { lib.delete(entry.id) }
+                    loadSaved()
+                }
+            }
+            .show()
+    }
+
     private fun onInsertClicked() {
+        if (delivered) return
         if (binding.signaturePadView.isEmpty()) {
             Toast.makeText(requireContext(), R.string.signature_error_empty, Toast.LENGTH_SHORT).show()
             return
@@ -115,12 +227,40 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
             Toast.makeText(requireContext(), R.string.signature_error_empty, Toast.LENGTH_SHORT).show()
             return
         }
+        if (binding.checkSaveSignature.isChecked) saveInBackground(bitmap)
+        deliver(bitmap)
+    }
+
+    private fun deliver(bitmap: Bitmap) {
+        delivered = true
         // Захист від подвійного тапа: після першого натиску кнопки вимкнено, вікно закривається після успіху.
         binding.btnInsertSignature.isEnabled = false
         binding.btnClearSignature.isEnabled = false
         binding.root.hapticConfirm()
         onSignatureConfirmed?.invoke(bitmap)
         dismissAllowingStateLoss()
+    }
+
+    /** PNG з прозорим фоном у filesDir/signatures/; шторка закривається одразу, запис іде у фоні. */
+    private fun saveInBackground(bitmap: Bitmap) {
+        val app = requireContext().applicationContext
+        val lib = library()
+        Thread {
+            val ok = try {
+                val bytes = ByteArrayOutputStream().use { out ->
+                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) null else out.toByteArray()
+                }
+                if (bytes == null || bytes.isEmpty()) false else {
+                    lib.add(bytes)
+                    true
+                }
+            } catch (e: Exception) {
+                false
+            }
+            if (!ok) Handler(Looper.getMainLooper()).post {
+                Toast.makeText(app, R.string.signature_save_failed, Toast.LENGTH_SHORT).show()
+            }
+        }.start()
     }
 
     override fun onDestroyView() {
@@ -130,6 +270,26 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
     companion object {
         const val TAG = "SignatureBottomSheetDialogFragment"
+        private const val THUMB_MAX_PX = 320
+
+        private fun decodeFull(file: File): Bitmap? = try {
+            BitmapFactory.decodeFile(file.path)
+        } catch (e: Exception) {
+            null
+        }
+
+        /** Мініатюра зі зменшенням (степінь двійки), щоб не тримати в пам'яті повні картинки. */
+        private fun decodeThumb(file: File): Bitmap? = try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.path, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) null else {
+                var sample = 1
+                while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= THUMB_MAX_PX) sample *= 2
+                BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+            }
+        } catch (e: Exception) {
+            null
+        }
 
         fun newInstance(): SignatureBottomSheetDialogFragment {
             return SignatureBottomSheetDialogFragment()
