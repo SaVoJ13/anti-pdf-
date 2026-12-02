@@ -57,7 +57,7 @@
 - The app remembers where you stopped reading.
 
 **Editing**
-- Add text, ✓ and ✗ marks, pen and highlighter drawings and images on top of pages, and save them into the PDF.
+- Add text, ✓ and ✗ marks, pen, marker and highlighter drawings and images on top of pages, and save them into the PDF.
 - Draw a signature and place it on a page, then move it and change its size.
 - Fill in PDF forms: text fields, checkboxes and lists.
 
@@ -87,7 +87,7 @@
 - Застосунок пам'ятає, де ви зупинилися.
 
 **Редагування**
-- Додавайте поверх сторінок текст, позначки ✓ і ✗, малюнки ручкою чи маркером і зображення та зберігайте їх у PDF.
+- Додавайте поверх сторінок текст, позначки ✓ і ✗, малюнки ручкою, маркером чи хайлайтером і зображення та зберігайте їх у PDF.
 - Намалюйте підпис і поставте його на сторінку; його можна пересунути й змінити розмір.
 - Заповнюйте PDF-форми: текстові поля, прапорці й списки.
 
@@ -117,7 +117,7 @@
 - Die App merkt sich die zuletzt gelesene Stelle.
 
 **Bearbeiten**
-- Text, Häkchen (✓) und Kreuze (✗), Zeichnungen mit Stift oder Textmarker und Bilder auf Seiten einfügen und im PDF speichern.
+- Text, Häkchen (✓) und Kreuze (✗), Zeichnungen mit Stift, Marker oder Textmarker und Bilder auf Seiten einfügen und im PDF speichern.
 - Unterschrift zeichnen und auf eine Seite setzen, danach verschieben und die Größe ändern.
 - PDF-Formulare ausfüllen: Textfelder, Kontrollkästchen und Listen.
 
@@ -147,7 +147,7 @@
 - Приложение помнит, где вы остановились.
 
 **Редактирование**
-- Добавляйте поверх страниц текст, отметки ✓ и ✗, рисунки ручкой или маркером и изображения и сохраняйте их в PDF.
+- Добавляйте поверх страниц текст, отметки ✓ и ✗, рисунки ручкой, маркером или выделителем и изображения и сохраняйте их в PDF.
 - Нарисуйте подпись и поставьте её на страницу; её можно передвинуть и изменить размер.
 - Заполняйте PDF-формы: текстовые поля, флажки и списки.
 
@@ -177,7 +177,7 @@
 - La aplicación recuerda dónde dejaste de leer.
 
 **Edición**
-- Añade sobre las páginas texto, marcas ✓ y ✗, dibujos con bolígrafo o rotulador e imágenes, y guárdalos en el PDF.
+- Añade sobre las páginas texto, marcas ✓ y ✗, dibujos con bolígrafo, rotulador o resaltador e imágenes, y guárdalos en el PDF.
 - Dibuja tu firma y colócala en una página; después puedes moverla y cambiar su tamaño.
 - Rellena formularios PDF: campos de texto, casillas y listas.
 
@@ -229,8 +229,8 @@
 | # | Твердження | Було | Стало | Підтвердження (файл:рядок) |
 |---|---|---|---|---|
 | 1 | Назва в Play | `Anti PDF` | 3 варіанти «Anti PDF: …» на 5 мов (розд. 1), рішення Власника; ярлик не змінюється | `res/values/strings.xml` `app_name`; `AndroidManifest.xml:16` (`@string/app_name`) |
-| 2 | Підпис | «Намалюйте підпис **один раз** і ставте його на документи» | «Намалюйте підпис і поставте його на сторінку; його можна пересунути й змінити розмір» | Підпис лише в пам'яті: `A/ui/reader/ReaderViewModel.kt:359` (`armedSignature`); після одного розміщення скидається `A/ui/reader/ReaderActivity.kt:1156`; шторка лише повертає `Bitmap` `A/ui/reader/SignatureBottomSheetDialogFragment.kt:27, 113, 122`; збереження між сесіями немає. Пересунути/розмір: `A/ui/reader/MarkupOverlayView.kt:205-209`, `ReaderActivity.kt:1158-1160` |
-| 3 | Виділення → маркер | «highlights» / «виділення» | «pen and highlighter drawings» / «малюнки ручкою чи маркером» | `A/ui/reader/PlaceMarkupLogic.kt:22-23` (`InkPreset` PEN, MARKER, HIGHLIGHTER з `alpha 0x66`); анотацій виділення тексту немає (`docs/FEATURE_AUDIT.md` E11) |
+| 2 | Підпис | «Намалюйте підпис **один раз** і ставте його на документи» | «Намалюйте підпис і поставте його на сторінку; його можна пересунути й змінити розмір» | Підпис лише в пам'яті: `A/ui/reader/ReaderViewModel.kt:359` (`armedSignature`); після одного розміщення скидається `A/ui/reader/ReaderActivity.kt:1156`; шторка лише повертає `Bitmap` `A/ui/reader/SignatureBottomSheetDialogFragment.kt:27, 113, 122`; збереження між сесіями немає. Пересунути/розмір: `A/ui/reader/MarkupOverlayView.kt:419` (`ACTION_MOVE`), `:755` (`finishResize`), `ReaderActivity.kt:1158-1160` |
+| 3 | Виділення → маркер | «highlights» / «виділення» | Назви трьох пензлів, як в інтерфейсі кожної мови: uk «ручкою, маркером чи хайлайтером», en «pen, marker and highlighter», de «Stift, Marker oder Textmarker», ru «ручкой, маркером или выделителем», es «bolígrafo, rotulador o resaltador» | `A/ui/reader/PlaceMarkupLogic.kt:22-23` (`InkPreset` PEN, MARKER непрозорий, HIGHLIGHTER напівпрозорий `alpha 0x66`); назви `res/values*/strings.xml:180-182` (`brush_*`); кнопки `A/ui/reader/PlaceBarController.kt:99-101`; анотацій виділення тексту немає (`docs/FEATURE_AUDIT.md` E11) |
 | 4 | Позначки ✓/✗ | не було | «позначки ✓ і ✗» | `A/ui/reader/PlaceMarkupLogic.kt:12` (`CHECK`, `CROSS`) |
 | 5 | Форми | не було в описі (було в примітках 1.0.0) | «Заповнюйте PDF-форми: текстові поля, прапорці й списки» | `A/ui/reader/ReaderActivity.kt:384-389`; `C/model/FormField.kt:12, 21, 30` (`Text`, `CheckBox`, `Choice`) |
 | 6 | Водяні знаки | uk/de/ru: англійські «COPY, DRAFT, CONFIDENTIAL»; усі мови без «ЗРАЗОК» | Назви, як у застосунку цією мовою, і 4 шаблони: uk «КОПІЯ, ЗРАЗОК, ЧЕРНЕТКА, КОНФІДЕНЦІЙНО», en «COPY, SAMPLE, DRAFT, CONFIDENTIAL», de «KOPIE, MUSTER, ENTWURF, VERTRAULICH», ru «КОПИЯ, ОБРАЗЕЦ, ЧЕРНОВИК, КОНФИДЕНЦИАЛЬНО», es «COPIA, MUESTRA, BORRADOR, CONFIDENCIAL» | `res/values*/strings.xml:92-95` (`watermark_preset_*`); кнопки `A/ui/tools/ToolsActivity.kt:252-255` |
@@ -262,6 +262,7 @@
 3. **PDF із паролем при перегляді.** Пароль для перегляду питає `androidx.pdf`; як саме і чи локалізовано: НЕ ПЕРЕВІРЕНО (`docs/FEATURE_AUDIT.md` §2.3 п. 1). Інструменти (об'єднати, стиснути тощо) пароль не питають, а показують помилку (там само, п. 4).
 4. **Сканер «знаходить краї й вирівнює».** Це робить компонент Google у режимі FULL (`DocumentScannerLogic.kt:50`), не наш код. Чи обробляє він зображення лише на пристрої, Google прямо не підтверджує (`docs/store/DATA_SAFETY.md` розд. 2.1). Технічну діагностику сканер передає Google.
 5. **Регіони показу форми згоди.** Визначає Google UMP; у коді лише перевірка «чи потрібно» (`MainActivity.kt:411`).
+6. **Сканер без інтернету.** Компонент сканера Google може потребувати завантаження модуля через інтернет; поведінку без мережі не перевіряли. Формулювання «більшість функцій працює офлайн» це покриває.
 
 ## 8. Питання Власнику (з варіантами й рекомендацією)
 1. **Назва в Play.** (а) `Anti PDF: читалка й редактор` і відповідники (рекомендовано); (б) `Anti PDF: підпис і сканер`; (в) лишити `Anti PDF`. Змінює назву лише в магазині; ярлик лишається «Anti PDF».
