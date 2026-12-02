@@ -241,6 +241,13 @@
 **Що змінено:** `OssLicenseParser.kt` (+`loadIndex`, `loadText`), `LibraryLicensesActivity.kt`, `LibraryLicenseDetailActivity.kt` (виклик нових функцій), `OssLicenseParserTest.kt` (+5). Гілка `codex/backlog-licenses-error-test` від `b65a684`.
 **Числа (XML, JDK 21, `--no-daemon`):** app 436 тестів (431 + 5), 0 збоїв, 0 помилок, 0 пропущено; `OssLicenseParserTest` tests=8 failures=0; core-pdf 107, 0/0, 1 пропущено на варіант; lint: 0 errors, 149 warnings (як на main).
 **Ризики:** рефакторинг торкнувся двох Activity (логіка та сама, `runCatching` перенесено без змін, включно з ловом Throwable). Саму видимість повідомлення про помилку (`showError`, текст у деталях) юніт-тестом не покрито, потрібен Robolectric/пристрій. **НЕ ПЕРЕВІРЕНО:** екрани ліцензій на пристрої/release (гілку помилки в UI).
+## 2026-11-25 — QA: backlog-release-no-admob-test
+
+**Простими словами**
+- Незалежна перевірка тесту «release без файла AdMob»: тест відповідає правилам збірки, при зламаній умові падає (дві мутації спіймано), зелений на чистому коді. Є лише дрібні зауваження про крихкість.
+
+**Вердикт:** QA Verified. Звіт: docs/qa/QA_backlog-release-no-admob-test_2026-11-25.md. **НЕ ПЕРЕВІРЕНО:** реальна release-збірка.
+
 ## 2026-11-25 — Автор (Claude, беклог): тест «release без admob.properties»
 
 **Простими словами**
