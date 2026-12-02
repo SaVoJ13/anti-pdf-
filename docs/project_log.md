@@ -271,6 +271,13 @@
 **Що змінено:** `app/src/main/AndroidManifest.xml` (+4 рядки). Гілка `codex/backlog-portrait-feature` від `b65a684`.
 **Перевірки (XML):** `lintDebug` — `app/build/reports/lint-results-debug.xml`: 0 errors, 149 warnings (як до зміни). `processDebugMainManifest` OK, склеєний маніфест має один `uses-feature` portrait.
 **Ризики:** низькі; прапорець лише знімає обмеження. **НЕ ПЕРЕВІРЕНО:** юніт-тести цієї гілки не запускались (змінено лише маніфест); поведінка фільтрації в Play Console; release-маніфест.
+## 2026-11-25 — QA: backlog-es-plurals
+
+**Простими словами**
+- Незалежна перевірка іспанських множин: усі 6 мають форму many, інші мови не зачеплені, попередження lint про відсутню форму зникли (6 до 0), тести зелені.
+
+**Вердикт:** QA Verified. Звіт: docs/qa/QA_backlog-es-plurals_2026-11-25.md. **НЕ ПЕРЕВІРЕНО:** пристрій з es, перевірка носієм мови.
+
 ## 2026-11-25 — Автор (Claude, беклог): іспанські plurals з формою many
 
 **Простими словами**
