@@ -1,3 +1,35 @@
+## 2026-12-03 — QA і безпека: `chore/qa-notes-cleanup` (`686bc97`) — **QA Verified (код)**, дефектів немає
+
+**Простими словами**
+- Перевірено дрібний PR із двома правками за зауваженнями QA Н-8 і Н-9 з кола 4 панелі D6.
+- Н-8: три старі коментарі тепер правильно називають кнопку постійної панелі. На ній «Відкинути», а «Не зберігати» є лише в діалозі виходу.
+- Н-9: рішення «вийти з редагування» перенесли в окрему функцію. Новий тест перевіряє, що саме вона робить і в якому порядку. Перевірено навмисними поломками: на кожну тест падає.
+- Для користувача нічого не змінилось. Вихід з редагування через «←» і системне «Назад» працює так само, як раніше.
+- Збірка, 525 тестів і lint зелені. Числа збігаються з тим, що написав автор.
+- Одне дрібне зауваження до тесту (див. нижче), воно не блокує злиття.
+
+**Що перевірено:**
+1. Дифф `origin/main(ff4ece8)...686bc97`: 1 коміт (`686bc97 chore(reader): fix stale unsaved-bar comments, behavioural test for leaving edit mode (QA N-8, N-9)`), 3 файли, +40/−11. Змінено лише `ReaderActivity.kt`, `ReaderChromeLogic.kt` і `ReaderChromeLogicTest.kt`. `ff4ece8` є предком гілки. Ресурси, `core-pdf`, залежності, AGENTS.md, CLAUDE.md, конституцію й профіль не змінено.
+2. Поведінка та сама. Стара гілка `leavePlaceThen` мала `when(leaveEdit(...))`: `NOT_EDITING → action()`, `EXIT → hidePlaceUi(); action()`, `ASK → showUnsavedDialog(action)`. Нова `ReaderChromeLogic.runLeaveEdit` (`ReaderChromeLogic.kt:31-37`) робить те саме: `NOT_EDITING → then()`, `EXIT → exitEdit(); then()`, `ASK → ask()`. Аргументи такі самі: `placeMode = viewModel.placeModeActive`, `pendingItems = viewModel.editor.value.items.size`, `exitEdit = ::hidePlaceUi`, `ask = { showUnsavedDialog(action) }`, `then = action` (`ReaderActivity.kt:1132-1140`). `showUnsavedDialog` не змінено, він сам викликає `action` після «Зберегти» або «Не зберігати», а «Скасувати» (`null`) лишає в режимі. Обидва місця виклику не змінено: системне «Назад» `leavePlaceThen { }` (`ReaderActivity.kt:648`) і «←» `if (viewModel.placeModeActive) leavePlaceThen { } else exitReaderThen { finish() }` (`ReaderActivity.kt:3153`).
+3. Коментарі точні. `activity_reader.xml`: кнопка `btnUnsavedDiscard` має `@string/unsaved_bar_discard` (uk «Відкинути», en «Discard»). Діалог `showUnsavedDialog` має `setNegativeButton(R.string.place_discard)` (uk «Не зберігати», en «Don't save»). Виправлені коментарі `ReaderActivity.kt:892, 1070, 1130` називають панель «Зберегти / Відкинути». Решта згадок «Не зберігати» в `app/src` (`ReaderActivity.kt:1129, 3151`, `ReaderChromeLogic.kt:17, 29`, тест) стосуються діалогу, тобто вони правильні. Застарілих згадок панелі як «Не зберігати» в коді не лишилось.
+4. Тести змістовні. Мутаційна перевірка `--tests '*ReaderChromeLogicTest'`, після кожної спроби `git checkout --` і порожній `git status`:
+   - `EXIT → { then(); exitEdit() }` (порядок) → тест падає, `ReaderChromeLogicTest.kt:218`;
+   - `EXIT → { then() }` (без `exitEdit`) → падає, `:218`;
+   - `ASK → { ask(); then() }` (дія без діалогу) → падає, `:219`;
+   - `ReaderActivity`: `exitEdit = { }` замість `::hidePlaceUi` → тест **не** падає (див. зауваження З-1).
+5. CRLF: у диффі 0 рядків з CR (`awk '/\r$/'`). В індексі всі 3 файли LF. Диффів на весь файл немає, `git diff --check` чистий.
+6. Маркерів конфлікту на початку рядка в `app/src`, `docs/`, AGENTS.md і CLAUDE.md немає. Секретів (паролі, ключі, токени) у диффі немає.
+
+**Числа (XML-звіти, JDK 21 `jbr-21.0.11`, `--max-workers=2 --rerun-tasks :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`, на `686bc97`):** BUILD SUCCESSFUL. app 525 tests / 0 failures / 0 errors / 0 skipped (56 XML). Новий тест `leaving edit mode runs exit, question or action in the right order` пройшов. lint 0 errors / 0 fatal / 137 warnings. Числа збігаються з очікуванням автора.
+
+**Дефекти:** немає. Н-8 і Н-9 з кола 4 закрито.
+
+**Зауваження (не дефекти):**
+- **З-1 (низьке).** Поведінку `runLeaveEdit` тест перевіряє повністю. Але те, як `ReaderActivity` її підключає, перевіряється лише за текстом коду (`ReaderChromeLogicTest.kt:233-235`: наявність `runLeaveEdit(` і `ask = { showUnsavedDialog(action) }`). Якщо замінити `exitEdit = ::hidePlaceUi` (`ReaderActivity.kt:1136`) або `then = action` (`:1138`), тест цього не помітить. За бажанням можна додати `leave.contains("exitEdit = ::hidePlaceUi")` і `leave.contains("then = action")`. Для цієї зміни це не обов'язково.
+- Автор не зробив запису в `project_log.md`. Рядок беклогу Н-8/Н-9 у `CURRENT_STATE.md:17` досі описує їх як відкриті. Агенту 0 варто закрити його після злиття.
+
+**НЕ ПЕРЕВІРЕНО:** поведінка на телефоні (вихід з редагування «←» і «Назад» з об'єктами й без них). Код поведінки еквівалентний, тому окрема QA-копія не потрібна. CI не перевірено.
+
 ## 2026-12-03 — QA і безпека, коло 2: `feature/insert-menu-labels` (`2380183`) — **QA Verified (код)**, D1 закрито, нових дефектів немає
 
 **Простими словами**
