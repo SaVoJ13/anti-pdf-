@@ -220,7 +220,6 @@
     <string name="place_tool_cross">Крестик</string>
     <string name="place_tool_text">Текст</string>
     <string name="place_size_format">%1$s pt</string>
-    <string name="place_done">Готово</string>
     <string name="place_text_title">Добавить текст</string>
     <string name="place_text_add">Добавить</string>
     <string name="place_text_unsupported">Эти символы не поддерживаются: %1$s</string>
@@ -231,6 +230,7 @@
     <string name="place_unsaved_title">Несохранённые изменения</string>
     <string name="place_unsaved_message">Сохранить изменения?</string>
     <string name="place_discard">Не сохранять</string>
+    <string name="unsaved_bar_discard">Сбросить</string>
     <string name="place_delete">Удалить</string>
     <string name="place_edit_text">Изменить текст</string>
     <string name="place_change_to_check">Изменить на ✓</string>
@@ -308,12 +308,9 @@
     <string name="place_drag_outside_snapped_back">Изображение возвращено в границы страницы</string>
     <string name="image_rotation_angle">%1$d°</string>
     <string name="action_redo">Повторить</string>
-    <string name="action_add">Добавить</string>
-    <string name="place_slot_action">Галочка, крестик, подпись, изображение</string>
+    <string name="action_add">Вставить</string>
     <string name="place_slot_select">Выделение и перемещение</string>
-    <string name="place_options">Параметры инструмента</string>
     <string name="place_options_close">Закрыть параметры</string>
-    <string name="place_options_page">Страница настроек %1$d из %2$d</string>
     <string name="place_width_label">Толщина</string>
     <string name="place_size_label">Размер</string>
     <string name="place_straighten">Выпрямление линий</string>
@@ -435,4 +432,11 @@
     <string name="save_copy_unsaved_message">Несохранённые изменения не попадут в копию. Сначала сохранить?</string>
     <string name="save_copy_unsaved_save">Сохранить изменения</string>
     <string name="save_copy_unsaved_as_is">Копировать как есть</string>
+    <!-- D6: нова панель редагування (режими, гумка, підказка) -->
+    <string name="edit_mode_to_draw">Переключить на Рисование</string>
+    <string name="edit_mode_to_fill">Переключить на Заполнение</string>
+    <string name="edit_tool_eraser">Ластик</string>
+    <string name="edit_toolbar_card_hint">Нажмите на инструмент ещё раз, чтобы изменить цвет и толщину</string>
+    <string name="color_pink">Розовый</string>
+    <string name="color_cyan">Голубой</string>
 </resources>

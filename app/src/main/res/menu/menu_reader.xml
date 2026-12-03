@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Верхня панель читача мінімальна (М5): стрілка, назва, меню ⋮. У режимі «Редагувати»: «Зберегти», «Готово», «+», ⋮.
+<!-- Верхня панель читача мінімальна (М5): стрілка, назва, меню ⋮. У режимі «Редагувати»: «Зберегти» (текстом), «+» (вставити), ⋮; окремої ✓ «Готово» немає (D6) — вихід стрілкою «←».
      Тема читання — лише тут, у меню ⋮ (М3). Пошук у читанні — лупа в пігулці сторінки (М2); у меню ⋮ він є лише
      в режимі «Редагувати», де пігулки немає. «Редагувати» — плаваюча кнопка (М1). «+» у читанні — в «Сторінки й файл». -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
@@ -10,13 +10,6 @@
         android:title="@string/action_save"
         android:visible="false"
         app:showAsAction="always|withText" />
-
-    <item
-        android:id="@+id/action_place_done"
-        android:icon="@drawable/ic_check"
-        android:title="@string/place_done"
-        android:visible="false"
-        app:showAsAction="always" />
 
     <item
         android:id="@+id/action_add"

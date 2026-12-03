@@ -220,7 +220,6 @@
     <string name="place_tool_cross">Kreuz</string>
     <string name="place_tool_text">Text</string>
     <string name="place_size_format">%1$s pt</string>
-    <string name="place_done">Fertig</string>
     <string name="place_text_title">Text hinzufügen</string>
     <string name="place_text_add">Hinzufügen</string>
     <string name="place_text_unsupported">Diese Zeichen werden nicht unterstützt: %1$s</string>
@@ -230,7 +229,8 @@
     <string name="place_blocked_unreadable">Das Dokument konnte nicht zur Bearbeitung geöffnet werden.</string>
     <string name="place_unsaved_title">Nicht gespeicherte Änderungen</string>
     <string name="place_unsaved_message">Änderungen speichern?</string>
-    <string name="place_discard">Verwerfen</string>
+    <string name="place_discard">Nicht speichern</string>
+    <string name="unsaved_bar_discard">Verwerfen</string>
     <string name="place_delete">Löschen</string>
     <string name="place_edit_text">Text ändern</string>
     <string name="place_change_to_check">Zu ✓ ändern</string>
@@ -308,12 +308,9 @@
     <string name="place_drag_outside_snapped_back">Bild in den Seitenbereich zurückgesetzt</string>
     <string name="image_rotation_angle">%1$d°</string>
     <string name="action_redo">Wiederholen</string>
-    <string name="action_add">Hinzufügen</string>
-    <string name="place_slot_action">Haken, Kreuz, Unterschrift, Bild</string>
+    <string name="action_add">Einfügen</string>
     <string name="place_slot_select">Auswählen und verschieben</string>
-    <string name="place_options">Werkzeugoptionen</string>
     <string name="place_options_close">Optionen schließen</string>
-    <string name="place_options_page">Einstellungsseite %1$d von %2$d</string>
     <string name="place_width_label">Stärke</string>
     <string name="place_size_label">Größe</string>
     <string name="place_straighten">Linien begradigen</string>
@@ -423,4 +420,11 @@
     <string name="save_copy_unsaved_message">Nicht gespeicherte Änderungen werden nicht in die Kopie übernommen. Zuerst speichern?</string>
     <string name="save_copy_unsaved_save">Änderungen speichern</string>
     <string name="save_copy_unsaved_as_is">So kopieren</string>
+    <!-- D6: нова панель редагування (режими, гумка, підказка) -->
+    <string name="edit_mode_to_draw">Zum Zeichnen wechseln</string>
+    <string name="edit_mode_to_fill">Zum Ausfüllen wechseln</string>
+    <string name="edit_tool_eraser">Radierer</string>
+    <string name="edit_toolbar_card_hint">Tippen Sie erneut auf das Werkzeug, um Farbe und Stärke zu ändern</string>
+    <string name="color_pink">Rosa</string>
+    <string name="color_cyan">Cyan</string>
 </resources>

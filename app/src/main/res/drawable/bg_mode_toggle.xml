@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D6: кругла кнопка перемикання режиму ліворуч на нижній панелі: завжди видиме коло 44 dp, дотик дає хвилю. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#33FFFFFF">
+    <item android:width="44dp" android:height="44dp" android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/place_slot_selected_bg" />
+            <stroke android:width="1dp" android:color="@color/place_card_muted" />
+        </shape>
+    </item>
+</ripple>

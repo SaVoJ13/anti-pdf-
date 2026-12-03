@@ -8,6 +8,22 @@ package com.savoj.volumpdf.ui.reader
  */
 object ReaderChromeLogic {
 
+    /** Що робить «←» (і системне «Назад») у режимі «Редагувати» (рішення Власника 2026-12-03, D6). */
+    enum class LeaveEdit {
+        /** Режим не активний — одразу виконати дію. */
+        NOT_EDITING,
+        /** Незбережених об'єктів немає — вийти з редагування без питання. */
+        EXIT,
+        /** Є незбережені об'єкти — питання «Зберегти / Не зберігати / Скасувати» (скасування лишає в редагуванні). */
+        ASK
+    }
+
+    fun leaveEdit(placeMode: Boolean, pendingItems: Int): LeaveEdit = when {
+        !placeMode -> LeaveEdit.NOT_EDITING
+        pendingItems == 0 -> LeaveEdit.EXIT
+        else -> LeaveEdit.ASK
+    }
+
     /**
      * Плаваюча кнопка «Редагувати» показується лише в чистому читанні: не в режимі «Редагувати» (там темна
      * панель), не коли документ не відкрився і не під час текстового пошуку (пігулка теж ховається).
@@ -32,7 +48,6 @@ object ReaderChromeLogic {
         val placeSave: Boolean,
         /** «Зберегти» активне лише за незбережених змін; без змін — сіре. */
         val placeSaveEnabled: Boolean,
-        val placeDone: Boolean,
         /** «+» у верхній панелі лише в режимі «Редагувати»; у читанні ці дії в «Сторінки й файл». */
         val add: Boolean,
         /** «Тема читання»: одне місце, меню ⋮, завжди. */
@@ -56,12 +71,11 @@ object ReaderChromeLogic {
         openFailed: Boolean,
     ): MenuState {
         if (openFailed) {
-            return MenuState(false, false, false, false, false, false, false, false, false, false)
+            return MenuState(false, false, false, false, false, false, false, false, false)
         }
         return MenuState(
             placeSave = placeMode,
             placeSaveEnabled = placeMode && hasUnsaved,
-            placeDone = placeMode,
             add = placeMode,
             readingTheme = true,
             searchInOverflow = placeMode,

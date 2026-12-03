@@ -97,8 +97,10 @@ class StringsParityTest {
     @Test
     fun `new place-mode strings exist in all languages`() {
         val keys = listOf(
-            "action_redo", "action_add", "place_slot_action", "place_slot_select", "place_options", "place_options_close",
-            "place_options_page", "place_width_label", "place_size_label", "place_straighten", "color_orange", "color_indigo",
+            "action_redo", "action_add", "place_slot_select", "place_options_close",
+            // D6: «place_slot_action», «place_options», «place_options_page» прибрано разом із кнопками; нові ключі панелі:
+            "edit_mode_to_draw", "edit_mode_to_fill", "edit_tool_eraser", "edit_toolbar_card_hint", "color_pink", "color_cyan", "unsaved_bar_discard",
+            "brush_pen", "brush_marker", "brush_highlighter", "place_tool_signature", "place_width_label", "place_size_label", "place_straighten", "color_orange", "color_indigo",
             "color_purple", "color_gray", "color_custom", "place_custom_color_title", "place_text_size_menu",
             "place_text_color_toggle", "place_menu_reading_mode", "place_size_decrease", "place_size_increase",
             "place_text_style_menu", "place_text_style_h1", "place_text_style_h2", "place_text_style_body1",

@@ -9,114 +9,8 @@ import org.junit.Test
 
 class PlaceBarLogicTest {
 
-    private val last = PlaceTool.CHECK
-
-    // --- слоти й повторний тап --------------------------------------------------------------------
-
-    @Test
-    fun `every tool belongs to exactly one slot and slot round trips for non-action tools`() {
-        PlaceTool.values().forEach { tool ->
-            val slot = PlaceBarLogic.slotOf(tool)
-            assertTrue(PlaceBarLogic.isActive(slot, tool))
-            BarSlot.values().filter { it != slot }.forEach { assertFalse(PlaceBarLogic.isActive(it, tool)) }
-        }
-        assertEquals(PlaceTool.TEXT, PlaceBarLogic.toolFor(BarSlot.TEXT, last))
-        assertEquals(PlaceTool.INK, PlaceBarLogic.toolFor(BarSlot.PEN, last))
-        assertEquals(PlaceTool.HAND, PlaceBarLogic.toolFor(BarSlot.SELECT, last))
-    }
-
-    @Test
-    fun `tap on inactive slot activates it and keeps card closed even if it was open`() {
-        val r = PlaceBarLogic.onSlotTap(PlaceTool.TEXT, cardOpen = true, tapped = BarSlot.PEN, lastActionTool = last, hasOptions = true)
-        assertEquals(PlaceTool.INK, r.tool)
-        assertFalse(r.cardOpen)
-    }
-
-    @Test
-    fun `repeat tap on active slot toggles the card`() {
-        var open = false
-        repeat(3) {
-            val r = PlaceBarLogic.onSlotTap(PlaceTool.INK, open, BarSlot.PEN, last, hasOptions = true)
-            assertEquals(PlaceTool.INK, r.tool)
-            assertEquals(!open, r.cardOpen)
-            open = r.cardOpen
-        }
-        assertTrue(open)
-    }
-
-    @Test
-    fun `repeat tap without options never opens a card`() {
-        val r = PlaceBarLogic.onSlotTap(PlaceTool.HAND, false, BarSlot.SELECT, last, hasOptions = false)
-        assertFalse(r.cardOpen)
-        assertFalse(PlaceBarLogic.onOptionsTap(cardOpen = true, hasOptions = false))
-    }
-
-    @Test
-    fun `action slot restores the last action tool and ignores junk`() {
-        assertEquals(PlaceTool.SIGNATURE, PlaceBarLogic.toolFor(BarSlot.ACTION, PlaceTool.SIGNATURE))
-        assertEquals(PlaceTool.CHECK, PlaceBarLogic.toolFor(BarSlot.ACTION, PlaceTool.INK))
-        assertEquals(PlaceTool.CROSS, PlaceBarLogic.rememberActionTool(PlaceTool.CROSS, PlaceTool.CHECK))
-        assertEquals(PlaceTool.IMAGE, PlaceBarLogic.rememberActionTool(PlaceTool.TEXT, PlaceTool.IMAGE))
-        assertEquals(PlaceTool.CHECK, PlaceBarLogic.rememberActionTool(PlaceTool.TEXT, PlaceTool.TEXT))
-        // тап по слоту дії з тексту вмикає останню дію
-        val r = PlaceBarLogic.onSlotTap(PlaceTool.TEXT, false, BarSlot.ACTION, PlaceTool.CROSS, true)
-        assertEquals(PlaceTool.CROSS, r.tool)
-    }
-
-    @Test
-    fun `options button toggles when there is something to show`() {
-        assertTrue(PlaceBarLogic.onOptionsTap(cardOpen = false, hasOptions = true))
-        assertFalse(PlaceBarLogic.onOptionsTap(cardOpen = true, hasOptions = true))
-    }
-
-    // --- що показує картка ------------------------------------------------------------------------
-
-    @Test
-    fun `selection decides the target of the card`() {
-        assertEquals(PlaceTool.TEXT, PlaceBarLogic.target(PlaceTool.HAND, PlaceTool.TEXT))
-        assertEquals(PlaceTool.INK, PlaceBarLogic.target(PlaceTool.INK, null))
-        assertFalse(PlaceBarLogic.hasOptions(PlaceTool.HAND, null))
-        assertTrue(PlaceBarLogic.hasOptions(PlaceTool.HAND, PlaceTool.CHECK))
-        assertTrue(PlaceBarLogic.hasOptions(PlaceTool.INK, null))
-    }
-
-    @Test
-    fun `pen card has size colour presets and straighten, split into two pages`() {
-        val sections = PlaceBarLogic.sections(PlaceTool.INK, hasSelection = false)
-        assertEquals(
-            listOf(CardSection.SIZE, CardSection.COLOR, CardSection.PRESETS, CardSection.STRAIGHTEN), sections
-        )
-        val pages = PlaceBarLogic.pages(sections)
-        assertEquals(2, pages.size)
-        assertEquals(listOf(CardSection.SIZE, CardSection.COLOR), pages[0])
-        assertEquals(listOf(CardSection.PRESETS, CardSection.STRAIGHTEN), pages[1])
-    }
-
-    @Test
-    fun `selected stroke has no straighten and other cards are single page`() {
-        assertFalse(PlaceBarLogic.sections(PlaceTool.INK, true).contains(CardSection.STRAIGHTEN))
-        assertEquals(1, PlaceBarLogic.pages(PlaceBarLogic.sections(PlaceTool.TEXT, false)).size)
-        assertEquals(1, PlaceBarLogic.pages(PlaceBarLogic.sections(PlaceTool.CHECK, false)).size)
-        assertEquals(1, PlaceBarLogic.pages(emptyList()).size)
-    }
-
-    @Test
-    fun `action chooser only without selection, image controls only for selected image`() {
-        assertTrue(PlaceBarLogic.sections(PlaceTool.SIGNATURE, false).contains(CardSection.ACTION_CHOOSER))
-        assertFalse(PlaceBarLogic.sections(PlaceTool.SIGNATURE, true).contains(CardSection.ACTION_CHOOSER))
-        assertTrue(PlaceBarLogic.sections(PlaceTool.IMAGE, true).contains(CardSection.IMAGE_CONTROLS))
-        assertFalse(PlaceBarLogic.sections(PlaceTool.IMAGE, false).contains(CardSection.IMAGE_CONTROLS))
-        assertTrue(PlaceBarLogic.sections(PlaceTool.CHECK, false).contains(CardSection.ACTION_CHOOSER))
-        assertFalse(PlaceBarLogic.sections(PlaceTool.CHECK, true).contains(CardSection.ACTION_CHOOSER))
-    }
-
-    @Test
-    fun `card closes when mode ends or nothing left to configure`() {
-        assertTrue(PlaceBarLogic.cardStillValid(true, placeModeActive = true, hasOptions = true))
-        assertFalse(PlaceBarLogic.cardStillValid(true, placeModeActive = false, hasOptions = true))
-        assertFalse(PlaceBarLogic.cardStillValid(true, placeModeActive = true, hasOptions = false))
-        assertFalse(PlaceBarLogic.cardStillValid(false, true, true))
-    }
+    // D6: тести слотів старої панелі (BarSlot, ACTION, кнопка «параметри», сторінки картки) замінено на
+    // EditToolbarLogicTest разом із самою логікою (рішення Власника 2026-12-03, DECISIONS.md).
 
     @Test
     fun `palette has nine distinct opaque colours and detects custom colours`() {
@@ -236,9 +130,9 @@ class PlaceBarLogicTest {
     }
 
     @Test
-    fun `gridColumns and text style presets match specification`() {
-        assertEquals(5, PlaceBarLogic.gridColumns(landscape = false))
-        assertEquals(10, PlaceBarLogic.gridColumns(landscape = true))
+    fun `grid columns and text style presets match specification`() {
+        // D6: картка не ширша за 400 dp, тому 5 колонок (два рядки) і в ландшафті (10 × 48 dp не вміщується).
+        assertEquals(5, PlaceBarLogic.GRID_COLUMNS)
         assertArrayEquals(floatArrayOf(24f, 18f, 14f, 11f), PlaceBarLogic.TEXT_STYLE_SIZES_PT, 0f)
         assertTrue(PlaceBarLogic.TEXT_SIZE_CHOICES.toList().containsAll(listOf(8f, 14f, 15f, 19f, 21f, 26f, 32f, 48f, 64f, 72f)))
     }

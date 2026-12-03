@@ -38,7 +38,6 @@ class ReaderChromeLogicTest {
         assertFalse("пошук лише лупа в пігулці", m.searchInOverflow)
         assertFalse("«+» перенесено в «Сторінки й файл»", m.add)
         assertFalse(m.placeSave)
-        assertFalse(m.placeDone)
         assertTrue("тема читання в меню ⋮", m.readingTheme)
         assertTrue(m.documentActions)
         assertFalse(m.forms)
@@ -54,9 +53,9 @@ class ReaderChromeLogicTest {
     }
 
     @Test
-    fun `place mode keeps save done add and search in the top bar`() {
+    fun `place mode keeps save add and search in the top bar`() {
+        // D6 (рішення Власника 2026-12-03): окремої ✓ «Готово» поруч із «Зберегти» немає — вихід стрілкою «←».
         val clean = ReaderChromeLogic.menuState(true, false, 0, false, false)
-        assertTrue(clean.placeDone)
         assertTrue(clean.add)
         assertTrue("у режимі «Редагувати» пігулки немає, пошук у меню ⋮", clean.searchInOverflow)
         assertTrue("R1: «Зберегти» у режимі «Редагувати» видно завжди", clean.placeSave)
@@ -105,13 +104,15 @@ class ReaderChromeLogicTest {
             "action_tools", "action_organize_pages", "action_details", "action_reading_theme")
         assertTrue("усі очікувані пункти є в меню", order.containsAll(expected))
         assertEquals(expected, expected.sortedBy { at(it) })
-        listOf("action_search", "action_forms", "action_place_save", "action_place_done", "action_add").forEach { at(it) }
+        listOf("action_search", "action_forms", "action_place_save", "action_add").forEach { at(it) }
+        // D6: окремої ✓ «Готово» поруч із «Зберегти» немає
+        assertFalse("action_place_done" in order)
     }
 
     @Test
     fun `open failure hides every document action`() {
         val m = ReaderChromeLogic.menuState(placeMode = false, hasUnsaved = true, formFieldCount = 5, readOnlyDocument = true, openFailed = true)
-        assertEquals(ReaderChromeLogic.MenuState(false, false, false, false, false, false, false, false, false, false), m)
+        assertEquals(ReaderChromeLogic.MenuState(false, false, false, false, false, false, false, false, false), m)
     }
 
     @Test
@@ -174,5 +175,58 @@ class ReaderChromeLogicTest {
     fun `search state never revives the fab in place mode or after open failure`() {
         assertFalse(ReaderChromeLogic.showEditFab(placeMode = true, openFailed = false, searchActive = false))
         assertFalse(ReaderChromeLogic.showEditFab(placeMode = false, openFailed = true, searchActive = false))
+    }
+
+    private fun str(dir: String, name: String): String {
+        val all = parse("$dir/strings.xml").getElementsByTagName("string")
+        return (0 until all.length).map { all.item(it) as Element }.first { it.getAttribute("name") == name }.textContent
+    }
+
+    @Test
+    fun `owner wording - plus is Insert and unsaved question offers Save or Do not save in 5 languages`() {
+        // Рішення Власника 2026-12-03 (D6): «+» = «Вставити»; питання про незбережене — «Зберегти / Не зберігати»
+        val insert = mapOf("values" to "Insert", "values-uk" to "Вставити", "values-de" to "Einfügen",
+            "values-ru" to "Вставить", "values-es" to "Insertar")
+        val noSave = mapOf("values" to "Don\\'t save", "values-uk" to "Не зберігати", "values-de" to "Nicht speichern",
+            "values-ru" to "Не сохранять", "values-es" to "No guardar")
+        insert.forEach { (d, v) -> assertEquals(d, v, str(d, "action_add")) }
+        noSave.forEach { (d, v) -> assertEquals(d, v, str(d, "place_discard")) }
+        assertEquals("Зберегти", str("values-uk", "action_save"))
+        // QA Н-6: кнопка постійної панелі незбереженого стирає все одразу — лишає «Відкинути», не «Не зберігати»
+        assertEquals("Відкинути", str("values-uk", "unsaved_bar_discard"))
+        assertTrue(File(resDir, "layout/activity_reader.xml").readText()
+            .substringAfter("@+id/btnUnsavedDiscard").substringBefore("/>").contains("@string/unsaved_bar_discard"))
+    }
+
+    @Test
+    fun `back arrow in edit mode asks only when there are unsaved objects`() {
+        assertEquals(ReaderChromeLogic.LeaveEdit.NOT_EDITING, ReaderChromeLogic.leaveEdit(placeMode = false, pendingItems = 3))
+        assertEquals(ReaderChromeLogic.LeaveEdit.EXIT, ReaderChromeLogic.leaveEdit(placeMode = true, pendingItems = 0))
+        assertEquals(ReaderChromeLogic.LeaveEdit.ASK, ReaderChromeLogic.leaveEdit(placeMode = true, pendingItems = 1))
+    }
+
+    @Test
+    fun `unsaved question has Save, Do not save and Cancel and the back arrow uses it in edit mode`() {
+        val src = File(listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory },
+            "com/savoj/volumpdf/ui/reader/ReaderActivity.kt").readText()
+        val dialog = src.substringAfter("private fun showUnsavedDialog").substringBefore(".showTracked()")
+        assertTrue(dialog.contains("setPositiveButton(R.string.action_save)"))
+        assertTrue(dialog.contains("setNegativeButton(R.string.place_discard)"))
+        assertTrue("скасування лишає в редагуванні", dialog.contains("setNeutralButton(R.string.action_cancel, null)"))
+        val home = src.substringAfter("android.R.id.home ->").substringBefore("true")
+        assertTrue(home.contains("if (viewModel.placeModeActive) leavePlaceThen"))
+    }
+
+    @Test
+    fun `bar buttons use the whole slot as touch target without enlarging icons`() {
+        // кнопки панелі без полів і відступів: уся ширина й висота 56 dp — ціль дотику, іконка не збільшується
+        val theme = File(resDir, "values/themes.xml").readText()
+        val style = theme.substringAfter("name=\"Widget.VolumPdf.BarSlot\"").substringBefore("</style>")
+        assertTrue(style.contains("\"android:layout_height\">56dp"))
+        assertTrue(style.contains("\"android:scaleType\">center"))
+        assertFalse(style.contains("margin") || style.contains("padding"))
+        val bar = File(resDir, "layout/activity_reader.xml").readText()
+            .substringAfter("android:id=\"@+id/placeToolBar\"").substringBefore("</LinearLayout>")
+        assertFalse("між кнопками немає полів", bar.contains("layout_margin") || bar.contains("android:padding"))
     }
 }

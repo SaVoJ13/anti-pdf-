@@ -235,6 +235,18 @@ object PlaceEditor {
         return commit(s, s.items.filterNot { it.id == id }, key = null, selectedId = null)
     }
 
+    /**
+     * Гумка (D6, п. E): видаляє штрихи [ids] одним кроком скасування (один жест — одне «Скасувати»).
+     * Видаляються ЛИШЕ штрихи ([PlaceTool.INK]); текст, ✓, ✗, підпис, зображення лишаються навіть якщо їхній id передано.
+     */
+    fun eraseInk(s: PlaceEditorState, ids: Collection<String>): PlaceEditorState {
+        val wanted = ids.toSet()
+        val kept = s.items.filterNot { it.tool == PlaceTool.INK && it.id in wanted }
+        if (kept.size == s.items.size) return s
+        val selected = s.selectedId?.takeIf { id -> kept.any { it.id == id } }
+        return commit(s, kept, key = null, selectedId = selected)
+    }
+
     /** Повертає список до стану перед останньою дією; зникле виділення знімається. */
     fun undo(s: PlaceEditorState): PlaceEditorState {
         val prev = s.history.lastOrNull() ?: return s

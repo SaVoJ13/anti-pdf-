@@ -692,36 +692,51 @@ class ReaderActivity : AppCompatActivity() {
 
     private lateinit var placeBar: PlaceBarController
 
+    /** Інструмент сторінки встановлено ззовні панелі (вікно тексту, підпис): панель узгоджується через ViewModel. */
+    private fun chooseTool(tool: PlaceTool) {
+        val before = viewModel.editBar.active
+        viewModel.placeTool = tool
+        onBarToolChanged(before, viewModel.editBar.active)
+        renderEditor(viewModel.editor.value)
+    }
+
+    /** Побічні дії зміни інструмента: підказка підпису, зняття виділення для малювання й гумки. */
+    private fun onBarToolChanged(previous: BarTool, now: BarTool) {
+        if (now != BarTool.SIGNATURE) dismissSignatureHint()
+        // Поки малюємо чи стираємо, виділення не потрібне: кожен дотик — штрих або гумка.
+        if (now == BarTool.PEN || now == BarTool.HIGHLIGHTER || now == BarTool.ERASER) {
+            viewModel.edit { PlaceEditor.select(it, null) }
+        }
+    }
+
     private val placeBarHost = object : PlaceBarController.Host {
-        override fun chooseTool(tool: PlaceTool) {
-            viewModel.placeTool = tool
-            if (tool != PlaceTool.SIGNATURE) dismissSignatureHint()
-            // Поки малюємо, виділення не потрібне: кожен дотик — штрих.
-            if (tool == PlaceTool.INK) viewModel.edit { PlaceEditor.select(it, null) }
+        override fun onToolChanged(previous: BarTool, now: BarTool) {
+            onBarToolChanged(previous, now)
             renderEditor(viewModel.editor.value)
         }
 
-        override fun openSignature() {
-            if (viewModel.armedSignature == null) openSignatureDialog()
-        }
-
-        override fun pickImage() {
-            pickImageForReaderLauncher.launch(arrayOf("image/*"))
-        }
+        override fun openSignature() = openSignatureDialog()
 
         override fun applySize(value: Float) = applyPlaceSize(value)
 
         override fun applyColor(rgb: Int) {
             val selectedId = viewModel.editor.value.selectedId
             if (selectedId != null) viewModel.edit { PlaceEditor.setColor(it, selectedId, rgb) }
-            else viewModel.placeColor = rgb
+            else viewModel.toolColor = rgb
+            renderEditor(viewModel.editor.value)
+        }
+
+        override fun applyTextBg(argb: Int) {
+            val sel = viewModel.editor.value.selected
+            if (sel != null && sel.tool == PlaceTool.TEXT) viewModel.edit { PlaceEditor.setBgColor(it, sel.id, argb) }
+            else viewModel.placeTextBgColor = argb
             renderEditor(viewModel.editor.value)
         }
 
         override fun applyPreset(preset: InkPreset) {
             val selected = viewModel.editor.value.selected
             if (selected != null && selected.tool == PlaceTool.INK) {
-                viewModel.edit { PlaceEditor.setInkStyle(it, selected.id, preset.widthPt, preset.alpha) }
+                viewModel.edit { PlaceEditor.setInkStyle(it, selected.id, preset.widthPt, selected.color ushr 24) }
             } else {
                 viewModel.inkPreset = preset
                 viewModel.setPlaceSize(PlaceTool.INK, preset.widthPt)
@@ -733,16 +748,39 @@ class ReaderActivity : AppCompatActivity() {
 
         override fun fitImage() = fitSelectedImageToPage()
 
-        override fun deleteSelected() {
-            viewModel.editor.value.selectedId?.let { id ->
-                binding.markupOverlay.hapticReject() // видалення об'єкта
-                viewModel.edit { PlaceEditor.delete(it, id) }
-            }
-        }
-
         override fun pickCustomColor(currentRgb: Int, onPicked: (Int) -> Unit) = showCustomColorDialog(currentRgb, onPicked)
 
+        override fun onCardOpened() = dismissCardHint()
+
         override fun refresh() = renderEditor(viewModel.editor.value)
+    }
+
+    /** Видаляє виділений об'єкт (лише з плашки виділеного об'єкта). */
+    private fun deleteSelected() {
+        viewModel.editor.value.selectedId?.let { id ->
+            binding.markupOverlay.hapticReject() // видалення об'єкта
+            viewModel.edit { PlaceEditor.delete(it, id) }
+        }
+    }
+
+    // --- одноразова підказка «натисніть інструмент ще раз» (D6, п. F) ---
+    private var cardHint: Snackbar? = null
+
+    private fun maybeShowCardHint() {
+        try {
+            val prefs = getSharedPreferences("reader_hints", MODE_PRIVATE)
+            if (!EditToolbarLogic.shouldShowCardHint(prefs.getBoolean("toolbar_card_hint_shown", false))) return
+            prefs.edit().putBoolean("toolbar_card_hint_shown", true).apply()
+            val bar = showMessage(getString(R.string.edit_toolbar_card_hint), long = true, indefinite = true)
+            bar.view.setOnClickListener { bar.dismiss() } // закривається дотиком
+            cardHint = bar
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun dismissCardHint() {
+        cardHint?.dismiss()
+        cardHint = null
     }
 
     private fun setupPlaceMode() {
@@ -807,6 +845,12 @@ class ReaderActivity : AppCompatActivity() {
             override fun onItemTextChanged(id: String, newText: String, rawText: String?) {
                 viewModel.edit { PlaceEditor.setText(it, id, newText, rawText) }
             }
+
+            override fun onInkErased(ids: Set<String>) {
+                if (savingPlace || ids.isEmpty()) return
+                binding.markupOverlay.hapticTick() // штрих стерто гумкою
+                viewModel.edit { PlaceEditor.eraseInk(it, ids) } // один жест — один крок «Скасувати»
+            }
         }
 
         placeBar = PlaceBarController(binding, viewModel, placeBarHost)
@@ -819,7 +863,7 @@ class ReaderActivity : AppCompatActivity() {
         binding.markupOverlay.signatureBitmaps = { id -> viewModel.signatureBitmaps[id] }
         binding.btnUnsavedSave.setOnClickListener { savePending() }
         binding.btnUnsavedDiscard.setOnClickListener { viewModel.clearAllPending() }
-        binding.btnSelDelete.setOnClickListener { placeBarHost.deleteSelected() }
+        binding.btnSelDelete.setOnClickListener { deleteSelected() }
         binding.btnSelEdit.setOnClickListener { editSelected() }
         binding.btnSelRotateLeft.setOnClickListener { rotateSelectedImage(-90) }
         binding.btnSelRotateRight.setOnClickListener { rotateSelectedImage(90) }
@@ -845,7 +889,7 @@ class ReaderActivity : AppCompatActivity() {
         }
     }
 
-    /** «Зберегти» у панелі режиму і панель «Зберегти / Відкинути» поза режимом: показуються при будь-яких незбережених змінах. */
+    /** «Зберегти» у панелі режиму і панель «Зберегти / Не зберігати» поза режимом: показуються при будь-яких незбережених змінах. */
     private fun renderUnsavedUi() {
         val unsaved = viewModel.hasUnsaved.value
         binding.unsavedBar.visibility = if (unsaved && !viewModel.placeModeActive) View.VISIBLE else View.GONE
@@ -904,6 +948,7 @@ class ReaderActivity : AppCompatActivity() {
         val sel = state.selected
         val tool = viewModel.placeTool
         binding.markupOverlay.drawingEnabled = viewModel.placeModeActive && tool == PlaceTool.INK
+        binding.markupOverlay.erasingEnabled = viewModel.placeModeActive && viewModel.editBar.active == BarTool.ERASER
         binding.markupOverlay.inkColor = viewModel.newInkColor()
         binding.markupOverlay.inkWidthPt = viewModel.placeSize(PlaceTool.INK)
 
@@ -1022,7 +1067,7 @@ class ReaderActivity : AppCompatActivity() {
                 val access = obtainAccess()
                 if (access == null) {
                     // Пароль скасовано або документ не відкрито: режим не вмикаємо, незбережене НЕ чіпаємо
-                    // (воно лишається на панелі «Зберегти / Відкинути» й у сховищі).
+                    // (воно лишається на панелі «Зберегти / Не зберігати» й у сховищі).
                     viewModel.placeModeActive = false
                     return@launch
                 }
@@ -1060,10 +1105,12 @@ class ReaderActivity : AppCompatActivity() {
         binding.markupOverlay.editingEnabled = !savingPlace
         renderEditor(viewModel.editor.value)
         invalidateOptionsMenu()
+        maybeShowCardHint()
     }
 
     private fun hidePlaceUi() {
         dismissSignatureHint()
+        dismissCardHint()
         viewModel.placeModeActive = false
         binding.markupOverlay.editingEnabled = false
         viewModel.clearPending() // виділення й історія скасування не переживають вихід із режиму
@@ -1079,20 +1126,18 @@ class ReaderActivity : AppCompatActivity() {
 
     /**
      * Виходить із режиму «Поставити» й виконує [action]. Якщо в режимі є незбережені об'єкти — діалог
-     * «Зберегти / Відкинути / Скасувати» (він враховує й зміни форм). Лише зміни форм виходу з режиму не блокують:
-     * вони лишаються в незбереженому і видимі на панелі «Зберегти / Відкинути».
+     * «Зберегти / Не зберігати / Скасувати» (він враховує й зміни форм). Лише зміни форм виходу з режиму не блокують:
+     * вони лишаються в незбереженому і видимі на панелі «Зберегти / Не зберігати».
      */
     private fun leavePlaceThen(action: () -> Unit) {
-        if (!viewModel.placeModeActive) {
-            action()
-            return
+        when (ReaderChromeLogic.leaveEdit(viewModel.placeModeActive, viewModel.editor.value.items.size)) {
+            ReaderChromeLogic.LeaveEdit.NOT_EDITING -> action()
+            ReaderChromeLogic.LeaveEdit.EXIT -> {
+                hidePlaceUi()
+                action()
+            }
+            ReaderChromeLogic.LeaveEdit.ASK -> showUnsavedDialog(action)
         }
-        if (viewModel.editor.value.items.isEmpty()) {
-            hidePlaceUi()
-            action()
-            return
-        }
-        showUnsavedDialog(action)
     }
 
     /** Вихід із читача (кнопка «назад» у тулбарі): будь-які незбережені зміни — об'єкти чи форми — запитують. */
@@ -1749,14 +1794,14 @@ class ReaderActivity : AppCompatActivity() {
             val raw = dialogBinding.placeTextInput.text?.toString().orEmpty()
             if (raw.isNotBlank() && render(raw)) onAccept(raw, resolveEditorBoxPagePoint(), userMovedBox)
             dialog.dismiss()
-            placeBarHost.chooseTool(PlaceTool.INK)
+            chooseTool(PlaceTool.INK)
         }
         dialogBinding.btnKbToolCheck.setOnClickListener {
             handler.removeCallbacks(validate)
             val raw = dialogBinding.placeTextInput.text?.toString().orEmpty()
             if (raw.isNotBlank() && render(raw)) onAccept(raw, resolveEditorBoxPagePoint(), userMovedBox)
             dialog.dismiss()
-            placeBarHost.chooseTool(PlaceTool.CHECK)
+            chooseTool(PlaceTool.CHECK)
         }
 
         if (allowStyle) {
@@ -2419,7 +2464,8 @@ class ReaderActivity : AppCompatActivity() {
         if (!viewModel.placeModeActive) {
             enterPlaceMode()
         }
-        viewModel.placeTool = PlaceTool.HAND
+        // IMAGE → «Виділити» навіть з активної гумки (QA Н-2), щоб вставлене зображення можна було тягнути
+        viewModel.placeTool = PlaceTool.IMAGE
         viewModel.edit { PlaceEditor.select(it, itemId) }
         renderEditor(viewModel.editor.value)
     }
@@ -2823,7 +2869,6 @@ class ReaderActivity : AppCompatActivity() {
     /** Орієнтація: кількість колонок кольорів і ширина картки параметрів. */
     private fun applyPlacePanelOrientation() {
         if (!::placeBar.isInitialized) return
-        placeBar.applyGridColumns()
         updatePlacePanelWidth()
     }
 
@@ -3002,7 +3047,6 @@ class ReaderActivity : AppCompatActivity() {
             it.isVisible = state.placeSave
             it.isEnabled = state.placeSaveEnabled
         }
-        menu.findItem(R.id.action_place_done)?.isVisible = state.placeDone
         menu.findItem(R.id.action_add)?.isVisible = state.add
         menu.findItem(R.id.action_reading_theme)?.isVisible = state.readingTheme
         menu.findItem(R.id.action_search)?.isVisible = state.searchInOverflow
@@ -3020,8 +3064,9 @@ class ReaderActivity : AppCompatActivity() {
     private fun showAddMenu() {
         val anchor = binding.toolbar.findViewById<View>(R.id.action_add) ?: binding.toolbar
         val popup = android.widget.PopupMenu(this, anchor)
-        popup.menu.add(0, 1, 0, R.string.place_add_page_short)
-        popup.menu.add(0, 2, 1, R.string.action_add_image)
+        // D6: «Зображення» першим — його прибрано з нижньої панелі (кнопки «дія» більше немає).
+        popup.menu.add(0, 2, 0, R.string.action_add_image)
+        popup.menu.add(0, 1, 1, R.string.place_add_page_short)
         popup.menu.add(0, 3, 2, R.string.tool_insert_file)
         popup.menu.add(0, 4, 3, R.string.tool_scan_title)
         popup.setOnMenuItemClickListener { item ->
@@ -3084,11 +3129,6 @@ class ReaderActivity : AppCompatActivity() {
                 savePending()
                 true
             }
-            R.id.action_place_done -> {
-                binding.root.hapticConfirm()
-                leavePlaceThen { }
-                true
-            }
             R.id.action_add -> {
                 showAddMenu()
                 true
@@ -3106,8 +3146,10 @@ class ReaderActivity : AppCompatActivity() {
                 true
             }
             android.R.id.home -> {
-                // M2: «вгору» — той самий вихід, що й «Назад»: за незбережених змін (об'єкти чи форми) діалог.
-                exitReaderThen { finish() }
+                // D6: у режимі «Редагувати» «←» виходить із режиму (окремої ✓ «Готово» немає), як системне «Назад»:
+                // за незбереженого — наявне питання «Зберегти / Не зберігати / Скасувати».
+                // M2: у читанні «вгору» — той самий вихід, що й «Назад»: за незбережених змін (об'єкти чи форми) діалог.
+                if (viewModel.placeModeActive) leavePlaceThen { } else exitReaderThen { finish() }
                 true
             }
             R.id.action_search -> {

@@ -220,7 +220,6 @@
     <string name="place_tool_cross">Хрестик</string>
     <string name="place_tool_text">Текст</string>
     <string name="place_size_format">%1$s pt</string>
-    <string name="place_done">Готово</string>
     <string name="place_text_title">Додати текст</string>
     <string name="place_text_add">Додати</string>
     <string name="place_text_unsupported">Ці символи не підтримуються: %1$s</string>
@@ -230,7 +229,8 @@
     <string name="place_blocked_unreadable">Не вдалося відкрити документ для редагування.</string>
     <string name="place_unsaved_title">Незбережені зміни</string>
     <string name="place_unsaved_message">Зберегти зміни?</string>
-    <string name="place_discard">Відкинути</string>
+    <string name="place_discard">Не зберігати</string>
+    <string name="unsaved_bar_discard">Відкинути</string>
     <string name="place_delete">Видалити</string>
     <string name="place_edit_text">Змінити текст</string>
     <string name="place_change_to_check">Змінити на ✓</string>
@@ -308,12 +308,9 @@
     <string name="place_drag_outside_snapped_back">Зображення повернуто в межі сторінки</string>
     <string name="image_rotation_angle">%1$d°</string>
     <string name="action_redo">Повторити</string>
-    <string name="action_add">Додати</string>
-    <string name="place_slot_action">Галочка, хрестик, підпис, зображення</string>
+    <string name="action_add">Вставити</string>
     <string name="place_slot_select">Виділення й переміщення</string>
-    <string name="place_options">Параметри інструмента</string>
     <string name="place_options_close">Закрити параметри</string>
-    <string name="place_options_page">Сторінка налаштувань %1$d з %2$d</string>
     <string name="place_width_label">Товщина</string>
     <string name="place_size_label">Розмір</string>
     <string name="place_straighten">Випрямлення ліній</string>
@@ -435,4 +432,11 @@
     <string name="save_copy_unsaved_message">Незбережені зміни не потраплять у копію. Спершу зберегти?</string>
     <string name="save_copy_unsaved_save">Зберегти зміни</string>
     <string name="save_copy_unsaved_as_is">Копіювати як є</string>
+    <!-- D6: нова панель редагування (режими, гумка, підказка) -->
+    <string name="edit_mode_to_draw">Перемкнути на Малювання</string>
+    <string name="edit_mode_to_fill">Перемкнути на Заповнення</string>
+    <string name="edit_tool_eraser">Гумка</string>
+    <string name="edit_toolbar_card_hint">Натисніть інструмент ще раз, щоб змінити колір і товщину</string>
+    <string name="color_pink">Рожевий</string>
+    <string name="color_cyan">Блакитний</string>
 </resources>
