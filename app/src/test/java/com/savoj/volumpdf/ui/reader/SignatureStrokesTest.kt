@@ -90,6 +90,64 @@ class SignatureStrokesTest {
     }
 
     @Test
+    fun fitThenInverseRoundTripWithinOnePixel() {
+        // Пряме й обернене перетворення для пар портрет/ландшафт: кожна точка повертається з похибкою ≤ 1 px.
+        val rnd = Random(7)
+        val sizes = listOf(360 to 220, 800 to 220, 1008 to 578, 2208 to 640, 1 to 1, 1440 to 3088, 3088 to 400)
+        for ((w0, h0) in sizes) for ((w, h) in sizes) {
+            val f = SignatureStrokes.fit(w0, h0, w, h)
+            repeat(50) {
+                val x = rnd.nextFloat() * w0
+                val y = rnd.nextFloat() * h0
+                assertTrue(abs(f.invX(f.x(x)) - x) <= 1f)
+                assertTrue(abs(f.invY(f.y(y)) - y) <= 1f)
+                assertTrue(f.x(x) >= -0.01f && f.x(x) <= w + 0.01f)
+                assertTrue(f.y(y) >= -0.01f && f.y(y) <= h + 0.01f)
+            }
+        }
+    }
+
+    @Test
+    fun pointAddedOnRotatedFieldMapsBackToReference() {
+        // Штрих почато в портреті, поле змінило розмір посеред штриха: точка переводиться назад в опорні координати.
+        val m = SignatureStrokes()
+        m.onResize(360, 220)
+        assertTrue(m.beginStroke(100f, 100f, 360, 220))
+        // 360x220 -> 800x440: масштаб 2, зсув x 40.
+        assertTrue(m.addPoint(40f + 2f * 150f, 2f * 50f, 800, 440))
+        val last = m.currentLast()!!
+        assertEquals(150f, last[0], 0.01f)
+        assertEquals(50f, last[1], 0.01f)
+        // Поза полем після оберненого перетворення — притискається до опорного поля.
+        assertTrue(m.addPoint(1f, 439f, 800, 440))
+        val edge = m.currentLast()!!
+        assertEquals(0f, edge[0], 0f)
+        assertEquals(219.5f, edge[1], 0.01f)
+        m.endStroke()
+        assertAllInside(m.stroke(0), 360, 220)
+    }
+
+    @Test
+    fun edgePointsSurviveRebaseAndRestore() {
+        // Н-6 QA: 200x574 -> 200x383 дає зсув ≈ -1.5e-5; крайня точка не має ставати від'ємною й губити стан.
+        val m = SignatureStrokes()
+        m.onResize(200, 574)
+        m.draw(200, 574, -10f, -10f, 210f, 600f, 0f, 0f)
+        m.onResize(200, 383)
+        m.draw(200, 383, 10f, 10f, 20f, 20f) // новий штрих переводить усе в 200x383
+        val all = m.allOn(200, 383)
+        for (v in all) assertTrue(v >= 0f)
+        assertAllInside(all, 200, 383)
+        val r = SignatureStrokes()
+        assertTrue(r.restore(m.toState(20_000)))
+        assertEquals(2, r.strokeCount)
+        // Невелика похибка за краєм у збереженому стані притискається, а не відкидає підпис.
+        assertTrue(r.restore(SignatureStrokes.State(200, 383, intArrayOf(1), floatArrayOf(-0.00002f, 383.00002f))))
+        assertEquals(0f, r.stroke(0)[0], 0f)
+        assertEquals(383f, r.stroke(0)[1], 0f)
+    }
+
+    @Test
     fun fitUsesSmallerScaleAndCenters() {
         val f = SignatureStrokes.fit(360, 220, 800, 440)
         assertEquals(2f, f.scale, 1e-6f)
@@ -137,7 +195,7 @@ class SignatureStrokesTest {
         m.onResize(800, 220) // поки порожньо, опорним стає новий розмір
         assertEquals(800, m.refWidth)
         assertEquals(0, m.allOn(800, 220).size)
-        m.addPoint(1f, 1f, 800, 220) // без beginStroke нічого не додається
+        assertFalse(m.addPoint(1f, 1f, 800, 220)) // без beginStroke нічого не додається
         m.endStroke()
         assertTrue(m.isEmpty())
     }

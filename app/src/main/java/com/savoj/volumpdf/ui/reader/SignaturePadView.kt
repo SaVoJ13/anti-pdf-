@@ -40,6 +40,9 @@ class SignaturePadView @JvmOverloads constructor(
     private var currentPath: Path? = null
     private var lastX = 0f
     private var lastY = 0f
+    /** Остання точка поточного контуру в пікселях поля (для дописування без перебудови, Н-8 QA). */
+    private var pathX = 0f
+    private var pathY = 0f
 
     var strokeColor: Int = Color.BLACK
     var strokeWidthPx: Float = 5f
@@ -79,7 +82,39 @@ class SignaturePadView @JvmOverloads constructor(
     }
 
     private fun rebuildCurrent() {
-        currentPath = model.currentStroke()?.let { buildPath(model.toView(it, width, height)) }
+        val xy = model.currentStroke()
+        if (xy == null || xy.size < 2) {
+            currentPath = null
+            return
+        }
+        val view = model.toView(xy, width, height)
+        // Без завершального lineTo: контур дописується далі в ACTION_MOVE.
+        val path = Path()
+        var lx = view[0]
+        var ly = view[1]
+        path.moveTo(lx, ly)
+        var i = 2
+        while (i + 1 < view.size) {
+            path.quadTo(lx, ly, (lx + view[i]) / 2f, (ly + view[i + 1]) / 2f)
+            lx = view[i]
+            ly = view[i + 1]
+            i += 2
+        }
+        pathX = lx
+        pathY = ly
+        currentPath = path
+    }
+
+    /** Дописує в поточний контур останню додану точку (O(1) на рух пальця). */
+    private fun appendLastToCurrent() {
+        val p = currentPath ?: return rebuildCurrent()
+        val last = model.currentLast() ?: return
+        val f = model.fitFor(width, height)
+        val x = f.x(last[0])
+        val y = f.y(last[1])
+        p.quadTo(pathX, pathY, (pathX + x) / 2f, (pathY + y) / 2f)
+        pathX = x
+        pathY = y
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -119,8 +154,7 @@ class SignaturePadView @JvmOverloads constructor(
                 val dx = abs(x - lastX)
                 val dy = abs(y - lastY)
                 if (dx >= 2f || dy >= 2f) {
-                    model.addPoint(x, y, width, height)
-                    rebuildCurrent()
+                    if (model.addPoint(x, y, width, height)) appendLastToCurrent()
                     lastX = x
                     lastY = y
                     invalidate()

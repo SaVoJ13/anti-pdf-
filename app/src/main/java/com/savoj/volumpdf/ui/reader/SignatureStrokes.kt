@@ -70,13 +70,17 @@ class SignatureStrokes {
         return true
     }
 
-    /** Додає точку поля до поточного штриха (за межами поля — притискає до краю). */
-    fun addPoint(x: Float, y: Float, w: Int, h: Int) {
-        val c = current ?: return
-        if (w <= 0 || h <= 0 || refWidth <= 0 || refHeight <= 0) return
+    /** Додає точку поля до поточного штриха (за межами поля — притискає до краю). false: не додано. */
+    fun addPoint(x: Float, y: Float, w: Int, h: Int): Boolean {
+        val c = current ?: return false
+        if (w <= 0 || h <= 0 || refWidth <= 0 || refHeight <= 0) return false
         val f = fitFor(w, h)
         c.add(clamp(f.invX(x), refWidth), clamp(f.invY(y), refHeight))
+        return true
     }
+
+    /** Остання точка поточного штриха в опорних координатах: [0] = x, [1] = y; null, якщо штриха немає. */
+    fun currentLast(): FloatArray? = current?.last()
 
     fun endStroke() {
         val c = current ?: return
@@ -97,8 +101,9 @@ class SignatureStrokes {
     private fun rebase(w: Int, h: Int) {
         if (refWidth > 0 && refHeight > 0) {
             val f = fit(refWidth, refHeight, w, h)
-            for (i in done.indices) done[i] = map(done[i], f)
-            current?.let { c -> current = FloatList.of(map(c.toArray(), f)) }
+            // Притискання до меж: похибка округлення зсуву (≈1e-5) не виводить крайні точки за поле (Н-6 QA).
+            for (i in done.indices) done[i] = clampAll(map(done[i], f), w, h)
+            current?.let { c -> current = FloatList.of(clampAll(map(c.toArray(), f), w, h)) }
         }
         refWidth = w
         refHeight = h
@@ -128,13 +133,13 @@ class SignatureStrokes {
         for (k in state.xy.indices) {
             val v = state.xy[k]
             val max = if (k % 2 == 0) w else h
-            if (!v.isFinite() || v < 0f || v > max) return false
+            if (!v.isFinite() || v < -RESTORE_TOLERANCE || v > max + RESTORE_TOLERANCE) return false
         }
         done.clear()
         current = null
         var i = 0
         for (n in state.counts) {
-            done.add(state.xy.copyOfRange(i, i + n * 2))
+            done.add(clampAll(state.xy.copyOfRange(i, i + n * 2), w, h))
             i += n * 2
         }
         refWidth = w
@@ -155,6 +160,8 @@ class SignatureStrokes {
 
         fun toArray(): FloatArray = data.copyOf(size)
 
+        fun last(): FloatArray? = if (size < 2) null else floatArrayOf(data[size - 2], data[size - 1])
+
         companion object {
             fun of(xy: FloatArray): FloatList = FloatList().also { l ->
                 l.data = if (xy.size >= 2) xy.copyOf() else FloatArray(32)
@@ -165,6 +172,8 @@ class SignatureStrokes {
 
     companion object {
         private val IDENTITY = Fit(1f, 0f, 0f)
+        /** Допуск у пікселях для відновлення стану: точки трохи за краєм притискаються, а не відкидають підпис. */
+        private const val RESTORE_TOLERANCE = 1f
 
         /**
          * Поле [fromW]×[fromH] уписується в [toW]×[toH]: масштаб однаковий по обох осях (менший із двох),
@@ -182,5 +191,11 @@ class SignatureStrokes {
         }
 
         private fun clamp(v: Float, max: Int): Float = v.coerceIn(0f, max.toFloat())
+
+        /** Притискає масив x, y підряд до поля [w]×[h] (на місці). */
+        fun clampAll(xy: FloatArray, w: Int, h: Int): FloatArray {
+            for (k in xy.indices) xy[k] = clamp(xy[k], if (k % 2 == 0) w else h)
+            return xy
+        }
     }
 }
