@@ -206,6 +206,20 @@ class ReaderChromeLogicTest {
     }
 
     @Test
+    fun `leaving edit mode runs exit, question or action in the right order`() {
+        // QA Н-9: поведінка, а не текст коду — які дії й у якому порядку виконує вихід
+        fun run(placeMode: Boolean, items: Int): List<String> {
+            val calls = mutableListOf<String>()
+            ReaderChromeLogic.runLeaveEdit(placeMode, items,
+                exitEdit = { calls += "exit" }, ask = { calls += "ask" }, then = { calls += "then" })
+            return calls
+        }
+        assertEquals(listOf("then"), run(placeMode = false, items = 2))
+        assertEquals(listOf("exit", "then"), run(placeMode = true, items = 0))
+        assertEquals("з незбереженим лише питання; дію виконає діалог", listOf("ask"), run(placeMode = true, items = 1))
+    }
+
+    @Test
     fun `unsaved question has Save, Do not save and Cancel and the back arrow uses it in edit mode`() {
         val src = File(listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory },
             "com/savoj/volumpdf/ui/reader/ReaderActivity.kt").readText()
@@ -215,6 +229,10 @@ class ReaderChromeLogicTest {
         assertTrue("скасування лишає в редагуванні", dialog.contains("setNeutralButton(R.string.action_cancel, null)"))
         val home = src.substringAfter("android.R.id.home ->").substringBefore("true")
         assertTrue(home.contains("if (viewModel.placeModeActive) leavePlaceThen"))
+        // «←» і «Назад» ідуть через runLeaveEdit (його поведінку перевіряє тест вище)
+        val leave = src.substringAfter("private fun leavePlaceThen").substringBefore("private fun exitReaderThen")
+        assertTrue(leave.contains("ReaderChromeLogic.runLeaveEdit("))
+        assertTrue(leave.contains("ask = { showUnsavedDialog(action) }"))
     }
 
     @Test
