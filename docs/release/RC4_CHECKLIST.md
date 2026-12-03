@@ -1,6 +1,7 @@
 # RC4 (версія 1.0.3, код 4): чекліст перевірки й завантаження в Alpha
 
 > Гілка `release/rc4` від `main` `84e20e3`. Склав Керівник проєкту (Агент 0), 2026-12-03. Статус: **готово до QA**. У Play Console нічого не вносилось: AAB завантажує Власник. Ключ, паролі й `keystore.properties` не виводились і не комітились.
+> **Статус на 2026-12-03 (Агент 0, гілка `docs/rc4-submitted`):** розд. A — виконано; розд. B — **ПРОЙДЕНО** (Власник, S24 Ultra `RZCX326349A`, 2026-12-03, п. 1–12 «ок»); копію `rc4qa` видалено; AAB **надіслано на перевірку Google** у закритий трек «Alpha» (~20:44, статус у Play «Виконується перевірка»); `mapping.txt` **не завантажено**; розд. C — **чекає схвалення Google**.
 > Що в RC4 (звірено з кодом, `docs/store/RELEASE_NOTES_RC4.md`): нова панель редагування (режими «Заповнення» і «Малювання», окрема кнопка «Підпис», гумка, налаштування повторним натисканням), бібліотека до 3 підписів, нічна тема зберігає відтінки кольорів, меню «Вставити» з короткими назвами. Поворот у «Зображення в PDF» для користувача не змінився (лише внутрішня функція кута) — у примітки не входить.
 
 ## A. Автоматичне (агент)
@@ -8,12 +9,13 @@
 2. **Тести й lint** (JDK 21 jbr-21.0.11, `--max-workers=2 --rerun-tasks :app:assembleDebug :app:testDebugUnitTest :core-pdf:test :app:lintDebug :app:bundleRelease`, числа з XML): app 525/0/0/0; core-pdf 137/0/0/1 (debug і release); lint 0 errors / 0 fatal / 137 warnings; `BUILD SUCCESSFUL`.
 3. **R8:** `:app:minifyReleaseWithR8` без помилок (`isMinifyEnabled = true`, `isShrinkResources = true`, правила `proguard-rules.pro` без змін).
 4. **AAB (підписаний ключем завантаження з `keystore.properties`):** `C:\Users\cocro\AndroidStudioProjects\anti-pdf-releases\rc4-1.0.3\app-release.aab`, 16 425 203 байти, SHA-256 `e5d1712808727b624ca51a77bbdf9c0ae5acb33aa9713edcb05da71d2d0a9217`; `jarsigner -verify` → `jar verified.`; маніфест у AAB: пакет `com.savoj.volumpdf.anti`, версія `1.0.3`, без `debuggable`, `dataExtractionRules` і `backup_rules.xml`/`data_extraction_rules.xml` на місці (бібліотека підписів виключена з бекапу).
-5. **mapping.txt** (для розшифрування збоїв; поза репозиторієм): `C:\Users\cocro\AndroidStudioProjects\anti-pdf-releases\rc4-1.0.3\mapping-1.0.3-4.txt`, SHA-256 `e0e0548efed7a246006c2deac7ee893f5cca11f991f1f2db0536ee5d6d9c4e85`. Власник може завантажити його в Play Console разом з AAB («App bundle explorer» → «Завантажити файл деобфускації»).
+5. **mapping.txt** (для розшифрування збоїв; поза репозиторієм): `C:\Users\cocro\AndroidStudioProjects\anti-pdf-releases\rc4-1.0.3\mapping-1.0.3-4.txt`, SHA-256 `e0e0548efed7a246006c2deac7ee893f5cca11f991f1f2db0536ee5d6d9c4e85`. Власник може завантажити його в Play Console разом з AAB («App bundle explorer» → «Завантажити файл деобфускації»). **Стан 2026-12-03:** разом з AAB **не завантажено** (факт від Власника); файл лишається на ПК поза репозиторієм — можна дозавантажити до версії 4 (1.0.3) пізніше (беклог `CURRENT_STATE.md`, `OWNER_INBOX.md`).
 6. **Реклама:** `admob.properties` немає → AAB зібрано з ТЕСТОВИМИ ID AdMob (як RC3; лог: «AdMob: маніфест release OK (тестовий Application ID)»). Бойові ID — лише Власник на своєму ПК (`docs/release/ADMOB_SETUP.md`).
 7. **R8-копія для телефона `rc4qa`:** той самий код `124a8e6`, release-збірка з R8, non-debuggable, тимчасовий `applicationIdSuffix ".rc4qa"` у `release` (після збірки відкочено, `git status` порожній; у main не потрапляє). `C:\Users\cocro\AndroidStudioProjects\qa-apks\anti-pdf-rc4qa-124a8e6.apk`, 17 443 646 байтів, SHA-256 `3eef4cc5ad987cd7e2fc29943f40b0085fb3d662cfd0341ae5a39f7762de170f`; `aapt2`: `com.savoj.volumpdf.anti.rc4qa`, 4 / 1.0.3. **Встановлено** агентом: `adb -s RZCX326349A install --user 0` → Success; Play-версія `com.savoj.volumpdf.anti` не зачеплена.
 8. Дозволи, реклама (код), Data safety, нові залежності — без змін.
 
 ## B. На телефоні (Власник, копія `rc4qa`; по одному пункту, після кожного «ок» або що не так)
+> **ПРОЙДЕНО 2026-12-03.** Власник на Samsung Galaxy S24 Ultra (`RZCX326349A`), копія `com.savoj.volumpdf.anti.rc4qa` (release з R8, 1.0.3, код `124a8e6`): п. 1–12 — усі «ок» (зокрема: усі інструменти вкладки «Інструменти» відкриваються, поворот не скидає екран; підписи переживають перезапуск; нічна тема зберігає кольори; меню «+» без обрізань у uk, de, es). Джерело — повідомлення Власника через координатора; агент на телефоні пунктів не перевіряв.
 На телефоні дві іконки Anti PDF: перевіряємо в **новій** (`rc4qa`). Демо-файли в `Download`: `edit-demo.pdf`, `sign-demo.pdf`, `night-theme-demo.pdf`.
 
 1. **Версія і запуск.** Налаштування Android → Застосунки → Anti PDF (rc4qa) → версія **1.0.3**. Застосунок відкривається без збою, бібліотека видно.
@@ -33,8 +35,10 @@
 Не перевіряється: TalkBack; Android 9–11; планшет; екрани < 384 dp і великий системний шрифт; бойова реклама (у збірці тестові ID).
 
 Після проходження розд. B агент видаляє копію: `adb -s RZCX326349A shell pm uninstall --user 0 com.savoj.volumpdf.anti.rc4qa` (Play-версію не чіпати). Демо-файли лишаються.
+**Виконано 2026-12-03 (Агент 0):** `adb devices -l` → `RZCX326349A device … model:SM_S928B`; `pm uninstall --user 0 com.savoj.volumpdf.anti.rc4qa` → `Success`; після цього `pm list packages com.savoj.volumpdf` → лише `com.savoj.volumpdf.anti` (Play-версію не зачеплено). Супутнє повідомлення `SecurityException … user 150` від `pm list packages` — інший профіль користувача на телефоні (недоступний shell), на результат не впливає.
 
 ## C. Після публікації в Play Alpha (Власник; коротко)
+> **Стан 2026-12-03:** AAB `rc4-1.0.3\app-release.aab` (SHA-256 `e5d1712808727b624ca51a77bbdf9c0ae5acb33aa9713edcb05da71d2d0a9217`) Власник завантажив у «Alpha» і надіслав на перевірку ~20:44; статус «Виконується перевірка». Примітки вставлено у виправленій редакції (`docs/store/RELEASE_NOTES_RC4.md`, 5 мов). `mapping.txt` — не завантажено. Пункти 1–3 нижче — **ЧЕКАЮТЬ схвалення Google** (НЕ ПЕРЕВІРЕНО).
 Власник завантажує AAB з розд. A п. 4 у закритий трек «Alpha» (Play Console показує **4 (1.0.3)**, без скарг на підпис), вставляє примітки з `docs/store/RELEASE_NOTES_RC4.md` (5 мов), за бажанням — `mapping-1.0.3-4.txt`. Після схвалення Google:
 1. Оновіть Anti PDF з Play (Alpha): Налаштування → Застосунки → Anti PDF → версія **1.0.3**.
 2. Відкрийте будь-який PDF → «Редагувати»: видно нову темну панель з кнопкою «Підпис»; «+» показує «Зображення» першим.
