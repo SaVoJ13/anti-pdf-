@@ -229,7 +229,7 @@
     <string name="place_blocked_unreadable">Couldn\'t open the document for editing.</string>
     <string name="place_unsaved_title">Unsaved changes</string>
     <string name="place_unsaved_message">Save changes?</string>
-    <string name="place_discard">Discard</string>
+    <string name="place_discard">Don\'t save</string>
     <string name="place_delete">Delete</string>
     <string name="place_edit_text">Edit text</string>
     <string name="place_change_to_check">Change to ✓</string>
@@ -307,7 +307,7 @@
     <string name="place_drag_outside_snapped_back">Image returned to safe page bounds</string>
     <string name="image_rotation_angle">%1$d°</string>
     <string name="action_redo">Redo</string>
-    <string name="action_add">Add</string>
+    <string name="action_add">Insert</string>
     <string name="place_slot_select">Select and move</string>
     <string name="place_options_close">Close options</string>
     <string name="place_width_label">Width</string>

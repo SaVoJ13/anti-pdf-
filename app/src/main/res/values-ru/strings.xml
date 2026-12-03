@@ -307,7 +307,7 @@
     <string name="place_drag_outside_snapped_back">Изображение возвращено в границы страницы</string>
     <string name="image_rotation_angle">%1$d°</string>
     <string name="action_redo">Повторить</string>
-    <string name="action_add">Добавить</string>
+    <string name="action_add">Вставить</string>
     <string name="place_slot_select">Выделение и перемещение</string>
     <string name="place_options_close">Закрыть параметры</string>
     <string name="place_width_label">Толщина</string>

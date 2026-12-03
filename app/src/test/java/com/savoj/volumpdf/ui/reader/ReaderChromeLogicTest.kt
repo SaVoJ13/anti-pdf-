@@ -176,4 +176,36 @@ class ReaderChromeLogicTest {
         assertFalse(ReaderChromeLogic.showEditFab(placeMode = true, openFailed = false, searchActive = false))
         assertFalse(ReaderChromeLogic.showEditFab(placeMode = false, openFailed = true, searchActive = false))
     }
+
+    private fun str(dir: String, name: String): String {
+        val all = parse("$dir/strings.xml").getElementsByTagName("string")
+        return (0 until all.length).map { all.item(it) as Element }.first { it.getAttribute("name") == name }.textContent
+    }
+
+    @Test
+    fun `owner wording - plus is Insert and unsaved question offers Save or Do not save in 5 languages`() {
+        // Рішення Власника 2026-12-03 (D6): «+» = «Вставити»; питання про незбережене — «Зберегти / Не зберігати»
+        val insert = mapOf("values" to "Insert", "values-uk" to "Вставити", "values-de" to "Einfügen",
+            "values-ru" to "Вставить", "values-es" to "Insertar")
+        val noSave = mapOf("values" to "Don\\'t save", "values-uk" to "Не зберігати", "values-de" to "Nicht speichern",
+            "values-ru" to "Не сохранять", "values-es" to "No guardar")
+        insert.forEach { (d, v) -> assertEquals(d, v, str(d, "action_add")) }
+        noSave.forEach { (d, v) -> assertEquals(d, v, str(d, "place_discard")) }
+        assertEquals("Зберегти", str("values-uk", "action_save"))
+    }
+
+    @Test
+    fun `active tool circle has a contrasting ring and the whole slot is the touch target`() {
+        val slot = File(resDir, "drawable/bg_place_slot.xml").readText()
+        assertTrue("кільце навколо вибраного", Regex("<stroke[^>]*2dp[^>]*place_card_accent").containsMatchIn(slot))
+        // кнопки панелі без полів і відступів: уся ширина й висота 56 dp — ціль дотику, іконка не збільшується
+        val theme = File(resDir, "values/themes.xml").readText()
+        val style = theme.substringAfter("name=\"Widget.VolumPdf.BarSlot\"").substringBefore("</style>")
+        assertTrue(style.contains("\"android:layout_height\">56dp"))
+        assertTrue(style.contains("\"android:scaleType\">center"))
+        assertFalse(style.contains("margin") || style.contains("padding"))
+        val bar = File(resDir, "layout/activity_reader.xml").readText()
+            .substringAfter("android:id=\"@+id/placeToolBar\"").substringBefore("</LinearLayout>")
+        assertFalse("між кнопками немає полів", bar.contains("layout_margin") || bar.contains("android:padding"))
+    }
 }

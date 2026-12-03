@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Кнопка нижнього рядка: активний інструмент підсвічено колом 44 dp, дотик дає хвилю. -->
+<!-- Кнопка нижнього рядка: активний інструмент підсвічено колом 44 dp зі світлим кільцем 2 dp (рішення Власника 2026-12-03:
+     помітніше; кільце #BAC3FF на #1E1F22 ≈ 10:1, вимога для елементів ≥ 3:1), дотик дає хвилю на всю кнопку. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="#33FFFFFF">
     <item>
@@ -9,6 +10,7 @@
                     <item android:width="44dp" android:height="44dp" android:gravity="center">
                         <shape android:shape="oval">
                             <solid android:color="@color/place_slot_selected_bg" />
+                            <stroke android:width="2dp" android:color="@color/place_card_accent" />
                         </shape>
                     </item>
                 </layer-list>

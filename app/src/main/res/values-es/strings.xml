@@ -229,7 +229,7 @@
     <string name="place_blocked_unreadable">No se pudo abrir el documento para editarlo.</string>
     <string name="place_unsaved_title">Cambios sin guardar</string>
     <string name="place_unsaved_message">¿Guardar los cambios?</string>
-    <string name="place_discard">Descartar</string>
+    <string name="place_discard">No guardar</string>
     <string name="place_delete">Eliminar</string>
     <string name="place_edit_text">Editar texto</string>
     <string name="place_change_to_check">Cambiar a ✓</string>
@@ -307,7 +307,7 @@
     <string name="place_drag_outside_snapped_back">La imagen volvió a los límites seguros de la página</string>
     <string name="image_rotation_angle">%1$d°</string>
     <string name="action_redo">Rehacer</string>
-    <string name="action_add">Añadir</string>
+    <string name="action_add">Insertar</string>
     <string name="place_slot_select">Seleccionar y mover</string>
     <string name="place_options_close">Cerrar opciones</string>
     <string name="place_width_label">Grosor</string>
