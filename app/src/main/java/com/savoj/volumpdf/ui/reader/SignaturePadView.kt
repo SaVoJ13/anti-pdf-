@@ -43,6 +43,9 @@ class SignaturePadView @JvmOverloads constructor(
     /** Остання точка поточного контуру в пікселях поля (для дописування без перебудови, Н-8 QA). */
     private var pathX = 0f
     private var pathY = 0f
+    /** Де фактично закінчується [currentPath]; хвіст до [pathX], [pathY] малюється окремо (Н-9 QA). */
+    private var tailX = 0f
+    private var tailY = 0f
 
     var strokeColor: Int = Color.BLACK
     var strokeWidthPx: Float = 5f
@@ -102,6 +105,9 @@ class SignaturePadView @JvmOverloads constructor(
         }
         pathX = lx
         pathY = ly
+        val n = view.size
+        tailX = if (n >= 4) (view[n - 4] + lx) / 2f else lx
+        tailY = if (n >= 4) (view[n - 3] + ly) / 2f else ly
         currentPath = path
     }
 
@@ -112,7 +118,9 @@ class SignaturePadView @JvmOverloads constructor(
         val f = model.fitFor(width, height)
         val x = f.x(last[0])
         val y = f.y(last[1])
-        p.quadTo(pathX, pathY, (pathX + x) / 2f, (pathY + y) / 2f)
+        tailX = (pathX + x) / 2f
+        tailY = (pathY + y) / 2f
+        p.quadTo(pathX, pathY, tailX, tailY)
         pathX = x
         pathY = y
     }
@@ -128,7 +136,11 @@ class SignaturePadView @JvmOverloads constructor(
         paint.color = strokeColor
         paint.strokeWidth = strokeWidthPx
         for (p in paths) canvas.drawPath(p, paint)
-        currentPath?.let { if (!it.isEmpty) canvas.drawPath(it, paint) }
+        currentPath?.let {
+            if (!it.isEmpty) canvas.drawPath(it, paint)
+            // Хвіст до пальця (як завершальний lineTo у buildPath); при одній точці — крапка (круглий кінець).
+            canvas.drawLine(tailX, tailY, pathX, pathY, paint)
+        }
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

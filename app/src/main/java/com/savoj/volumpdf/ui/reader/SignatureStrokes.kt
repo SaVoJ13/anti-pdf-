@@ -193,7 +193,7 @@ class SignatureStrokes {
         private fun clamp(v: Float, max: Int): Float = v.coerceIn(0f, max.toFloat())
 
         /** Притискає масив x, y підряд до поля [w]×[h] (на місці). */
-        fun clampAll(xy: FloatArray, w: Int, h: Int): FloatArray {
+        private fun clampAll(xy: FloatArray, w: Int, h: Int): FloatArray {
             for (k in xy.indices) xy[k] = clamp(xy[k], if (k % 2 == 0) w else h)
             return xy
         }
