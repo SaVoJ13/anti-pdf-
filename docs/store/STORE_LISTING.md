@@ -200,8 +200,19 @@
 
 ## 3a. Release notes / What's new (max 500 characters per language)
 
-> **Чинні примітки до поточного випуску 1.0.2:** `docs/store/RELEASE_NOTES_RC3.md` (лише `<uk>`; надіслано Власником у Play 2026-11-26, `CURRENT_STATE.md`). Тут їх не дублюю.
+> **Примітки до випуску 1.0.3 (RC4, 5 мов, uk 417 / en 407 / de 457 / ru 436 / es 432 символів):** `docs/store/RELEASE_NOTES_RC4.md` (звірено з кодом; ще не вставлено в Play).
+>
+> **Примітки до попереднього випуску 1.0.2:** `docs/store/RELEASE_NOTES_RC3.md` (лише `<uk>`; надіслано Власником у Play 2026-11-26, `CURRENT_STATE.md`). Тут їх не дублюю.
 > Нижче **архівний** текст першого випуску 1.0.0 (історія). У v2 виправлено одне твердження: вибір мови застосунку в налаштуваннях Android працює лише на Android 13+ (`res/xml/locales_config.xml:2`, `AndroidManifest.xml:17`). Решту звірено: текст, підпис, малюнки, зображення (`A/ui/reader/PlaceMarkupLogic.kt:12`), форми (`A/ui/reader/ReaderActivity.kt:388`), об'єднання/розділення/стиснення (`A/ui/tools/ToolsAdapter.kt:57, 63, 99`), сканування (`A/ui/scanner/ScanDocumentActivity.kt:100`).
+
+### Примітки до випуску 1.0.3 (RC4)
+- **uk:** Що нового в 1.0.3: нова панель редагування з двома режимами — «Заповнення» (текст, галочка, хрестик, підпис) і «Малювання» (ручка, хайлайтер, гумка). Підпис тепер має окрему кнопку. Натисніть інструмент ще раз, щоб змінити колір і товщину. Гумка стирає лінію цілком. Можна зберегти до 3 підписів і ставити їх одним дотиком. Меню «Вставити» з короткими назвами пунктів. Нічна тема зберігає відтінки кольорів документа.
+- **en-US:** What's new in 1.0.3: a new editing toolbar with two modes — Fill in (text, checkmark, cross, signature) and Draw (pen, highlighter, eraser). Signature now has its own button. Tap a tool again to change its colour and thickness. The eraser removes a whole stroke. Save up to 3 signatures and place them with one tap. The Insert menu has shorter item names. Night theme keeps the colour hues of your document.
+- **de-DE:** Neu in 1.0.3: eine neue Bearbeitungsleiste mit zwei Modi – Ausfüllen (Text, Häkchen, Kreuz, Unterschrift) und Zeichnen (Stift, Textmarker, Radierer). Die Unterschrift hat jetzt eine eigene Schaltfläche. Tippen Sie erneut auf ein Werkzeug, um Farbe und Stärke zu ändern. Der Radierer entfernt eine ganze Linie. Bis zu 3 Unterschriften speichern und mit einem Tipp einfügen. Kürzere Namen im Menü „Einfügen“. Das Nachtdesign behält die Farbtöne des Dokuments.
+- **ru-RU:** Что нового в 1.0.3: новая панель редактирования с двумя режимами — «Заполнение» (текст, галочка, крестик, подпись) и «Рисование» (ручка, выделитель, ластик). У подписи теперь отдельная кнопка. Нажмите инструмент ещё раз, чтобы изменить цвет и толщину. Ластик стирает линию целиком. Можно сохранить до 3 подписей и ставить их одним касанием. Меню «Вставить» с короткими названиями пунктов. Ночная тема сохраняет оттенки цветов документа.
+- **es-ES:** Novedades de la 1.0.3: nueva barra de edición con dos modos: Rellenar (texto, marca ✓, cruz, firma) y Dibujar (bolígrafo, resaltador, borrador). La firma tiene ahora su propio botón. Toca de nuevo una herramienta para cambiar su color y grosor. El borrador elimina un trazo entero. Guarda hasta 3 firmas y colócalas con un toque. El menú Insertar tiene nombres más cortos. El tema nocturno conserva los tonos de color del documento.
+
+### Архів: перший випуск 1.0.0
 
 - **en:** First release of Anti PDF: read and edit PDF files, add text, a signature, drawings and images, fill in forms, merge, split, compress, scan documents. The app is now available in English, Ukrainian, German, Russian and Spanish; on Android 13+ you can pick the language in Android settings for this app.
 - **uk:** Перший випуск Anti PDF: читання й редагування PDF, текст, підпис, малюнки й зображення, заповнення форм, об'єднання, розділення, стиснення, сканування документів. Застосунок доступний українською, англійською, німецькою, російською та іспанською; на Android 13+ мову можна обрати в налаштуваннях Android для цього застосунку.
