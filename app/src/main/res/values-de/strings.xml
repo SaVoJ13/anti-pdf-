@@ -230,6 +230,7 @@
     <string name="place_unsaved_title">Nicht gespeicherte Änderungen</string>
     <string name="place_unsaved_message">Änderungen speichern?</string>
     <string name="place_discard">Nicht speichern</string>
+    <string name="unsaved_bar_discard">Verwerfen</string>
     <string name="place_delete">Löschen</string>
     <string name="place_edit_text">Text ändern</string>
     <string name="place_change_to_check">Zu ✓ ändern</string>

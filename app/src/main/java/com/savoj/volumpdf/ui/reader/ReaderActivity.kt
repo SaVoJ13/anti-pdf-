@@ -1130,16 +1130,14 @@ class ReaderActivity : AppCompatActivity() {
      * вони лишаються в незбереженому і видимі на панелі «Зберегти / Не зберігати».
      */
     private fun leavePlaceThen(action: () -> Unit) {
-        if (!viewModel.placeModeActive) {
-            action()
-            return
+        when (ReaderChromeLogic.leaveEdit(viewModel.placeModeActive, viewModel.editor.value.items.size)) {
+            ReaderChromeLogic.LeaveEdit.NOT_EDITING -> action()
+            ReaderChromeLogic.LeaveEdit.EXIT -> {
+                hidePlaceUi()
+                action()
+            }
+            ReaderChromeLogic.LeaveEdit.ASK -> showUnsavedDialog(action)
         }
-        if (viewModel.editor.value.items.isEmpty()) {
-            hidePlaceUi()
-            action()
-            return
-        }
-        showUnsavedDialog(action)
     }
 
     /** Вихід із читача (кнопка «назад» у тулбарі): будь-які незбережені зміни — об'єкти чи форми — запитують. */

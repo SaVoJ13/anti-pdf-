@@ -230,6 +230,7 @@
     <string name="place_unsaved_title">Unsaved changes</string>
     <string name="place_unsaved_message">Save changes?</string>
     <string name="place_discard">Don\'t save</string>
+    <string name="unsaved_bar_discard">Discard</string>
     <string name="place_delete">Delete</string>
     <string name="place_edit_text">Edit text</string>
     <string name="place_change_to_check">Change to ✓</string>

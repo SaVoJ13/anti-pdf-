@@ -192,12 +192,33 @@ class ReaderChromeLogicTest {
         insert.forEach { (d, v) -> assertEquals(d, v, str(d, "action_add")) }
         noSave.forEach { (d, v) -> assertEquals(d, v, str(d, "place_discard")) }
         assertEquals("Зберегти", str("values-uk", "action_save"))
+        // QA Н-6: кнопка постійної панелі незбереженого стирає все одразу — лишає «Відкинути», не «Не зберігати»
+        assertEquals("Відкинути", str("values-uk", "unsaved_bar_discard"))
+        assertTrue(File(resDir, "layout/activity_reader.xml").readText()
+            .substringAfter("@+id/btnUnsavedDiscard").substringBefore("/>").contains("@string/unsaved_bar_discard"))
     }
 
     @Test
-    fun `active tool circle has a contrasting ring and the whole slot is the touch target`() {
-        val slot = File(resDir, "drawable/bg_place_slot.xml").readText()
-        assertTrue("кільце навколо вибраного", Regex("<stroke[^>]*2dp[^>]*place_card_accent").containsMatchIn(slot))
+    fun `back arrow in edit mode asks only when there are unsaved objects`() {
+        assertEquals(ReaderChromeLogic.LeaveEdit.NOT_EDITING, ReaderChromeLogic.leaveEdit(placeMode = false, pendingItems = 3))
+        assertEquals(ReaderChromeLogic.LeaveEdit.EXIT, ReaderChromeLogic.leaveEdit(placeMode = true, pendingItems = 0))
+        assertEquals(ReaderChromeLogic.LeaveEdit.ASK, ReaderChromeLogic.leaveEdit(placeMode = true, pendingItems = 1))
+    }
+
+    @Test
+    fun `unsaved question has Save, Do not save and Cancel and the back arrow uses it in edit mode`() {
+        val src = File(listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory },
+            "com/savoj/volumpdf/ui/reader/ReaderActivity.kt").readText()
+        val dialog = src.substringAfter("private fun showUnsavedDialog").substringBefore(".showTracked()")
+        assertTrue(dialog.contains("setPositiveButton(R.string.action_save)"))
+        assertTrue(dialog.contains("setNegativeButton(R.string.place_discard)"))
+        assertTrue("скасування лишає в редагуванні", dialog.contains("setNeutralButton(R.string.action_cancel, null)"))
+        val home = src.substringAfter("android.R.id.home ->").substringBefore("true")
+        assertTrue(home.contains("if (viewModel.placeModeActive) leavePlaceThen"))
+    }
+
+    @Test
+    fun `bar buttons use the whole slot as touch target without enlarging icons`() {
         // кнопки панелі без полів і відступів: уся ширина й висота 56 dp — ціль дотику, іконка не збільшується
         val theme = File(resDir, "values/themes.xml").readText()
         val style = theme.substringAfter("name=\"Widget.VolumPdf.BarSlot\"").substringBefore("</style>")

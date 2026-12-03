@@ -230,6 +230,7 @@
     <string name="place_unsaved_title">Незбережені зміни</string>
     <string name="place_unsaved_message">Зберегти зміни?</string>
     <string name="place_discard">Не зберігати</string>
+    <string name="unsaved_bar_discard">Відкинути</string>
     <string name="place_delete">Видалити</string>
     <string name="place_edit_text">Змінити текст</string>
     <string name="place_change_to_check">Змінити на ✓</string>

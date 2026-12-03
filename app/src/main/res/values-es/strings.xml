@@ -230,6 +230,7 @@
     <string name="place_unsaved_title">Cambios sin guardar</string>
     <string name="place_unsaved_message">¿Guardar los cambios?</string>
     <string name="place_discard">No guardar</string>
+    <string name="unsaved_bar_discard">Descartar</string>
     <string name="place_delete">Eliminar</string>
     <string name="place_edit_text">Editar texto</string>
     <string name="place_change_to_check">Cambiar a ✓</string>
