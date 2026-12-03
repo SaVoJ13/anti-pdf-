@@ -4,6 +4,14 @@
 > Що змінено: підпис тепер окрема кнопка внизу. Нижня панель має два режими — «Заповнення» (текст, галочка, хрестик, підпис, виділити) і «Малювання» (ручка, хайлайтер, гумка, виділити). Налаштування інструмента відкриваються повторним натисканням на нього. Нова гумка стирає намальовану лінію цілком.
 > Точний коміт, файл QA-копії й команда встановлення — у `docs/project_log.md` (запис агента «Android і UI» 2026-12-03, D6 фаза 2) і в `docs/governance/CURRENT_STATE.md`.
 
+> Код `5f5d74f`; QA коло 1 на `4cd7cc2` — **QA Verified (код)**, коло 2 (виправлення Н-2) — гілка `qa/edit-toolbar-v2`. QA-копія: `C:\Users\cocro\AndroidStudioProjects\qa-apks\anti-pdf-barqa-5f5d74f.apk` (`com.savoj.volumpdf.anti.barqa`, 3/1.0.2, SHA-256 `1f3146e42b0a3e0673623386f446384be0c1efc7ae6e2d9f3a43538cbaf6d771`). **Уже встановлено** агентом 2026-12-03 і `edit-demo.pdf` покладено в `Download` (SHA-256 `e38f19f3…0402`).
+
+## Встановлення (лише якщо треба повторити; одна команда PowerShell, телефон підключений кабелем і розблокований)
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s RZCX326349A install --user 0 "C:\Users\cocro\AndroidStudioProjects\qa-apks\anti-pdf-barqa-5f5d74f.apk"; & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s RZCX326349A push "C:\Users\cocro\AndroidStudioProjects\qa-apks\edit-demo.pdf" /sdcard/Download/edit-demo.pdf
+```
+Очікується `Success` і `1 file pushed`. Play-версію команда не чіпає.
+
 ## Що потрібно
 - QA-копія `com.savoj.volumpdf.anti.barqa` стоїть **поруч** із Play-версією й її не зачіпає. На телефоні будуть дві іконки Anti PDF: перевіряємо в новій (відкривайте файл саме з неї).
 - Тестовий файл: вигаданий `edit-demo.pdf` (2 сторінки: поле «Підпис: ____», кілька рядків тексту, квадратики для ✓/✗; особистих даних немає). Лежить у `Download`.
