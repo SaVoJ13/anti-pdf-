@@ -192,6 +192,15 @@
     <string name="signature_insert">Insertar</string>
     <string name="signature_error_empty">Dibuja tu firma antes de insertarla</string>
     <string name="signature_success">Firma añadida correctamente</string>
+    <string name="signature_saved_title">Firmas guardadas</string>
+    <string name="signature_saved_item_desc">Firma guardada %1$d</string>
+    <string name="signature_saved_delete_desc">Eliminar firma guardada %1$d</string>
+    <string name="signature_save_for_next">Guardar para la próxima vez</string>
+    <string name="signature_save_replaces_oldest">La nueva firma reemplazará a la guardada más antigua.</string>
+    <string name="signature_delete_title">¿Eliminar la firma?</string>
+    <string name="signature_delete_message">Esta firma guardada se eliminará de este dispositivo.</string>
+    <string name="signature_save_failed">No se pudo guardar la firma para la próxima vez</string>
+    <string name="signature_load_failed">No se pudo abrir la firma guardada</string>
     <string name="text_input_hint">Escribe el texto de la anotación</string>
     <string name="text_error_empty">El texto no puede estar vacío</string>
     <string name="drawing_success">Dibujo guardado correctamente</string>

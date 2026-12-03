@@ -104,6 +104,10 @@ class ReaderActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Шторка підпису, відновлена після завершення процесу, отримує колбек знову (інакше «Вставити» нічого не робить).
+        supportFragmentManager.addFragmentOnAttachListener { _, fragment ->
+            if (fragment is SignatureBottomSheetDialogFragment) fragment.onSignatureConfirmed = { bitmap -> armSignature(bitmap) }
+        }
         super.onCreate(savedInstanceState)
         lastConfig = Configuration(resources.configuration)
         binding = ActivityReaderBinding.inflate(layoutInflater)
