@@ -1,3 +1,26 @@
+## 2026-12-03 — Керівник проєкту (Агент 0): RC4 (1.0.3, код 4) — гілка `release/rc4`, AAB підписано, R8-копія `rc4qa` на телефоні
+
+**Простими словами**
+- Підготовлено випуск 1.0.3 для закритого тесту: версія піднята, примітки «Що нового» 5 мовами, підписаний AAB зібрано.
+- Примітки описують лише те, що справді є в коді: нова панель редагування, окрема кнопка «Підпис», гумка, до 3 збережених підписів, нічна тема з кольорами, меню «Вставити».
+- Поворот у «Зображення в PDF» у примітки не ввійшов: для користувача він працює так само, як у 1.0.2.
+- Окрема копія з R8 (`rc4qa`) уже на телефоні поруч із Play-версією; чекліст для Власника — `docs/release/RC4_CHECKLIST.md`, розд. B (12 пунктів).
+- Перед цим злито маленький PR із чисткою двох зауважень QA.
+
+**Що зроблено:**
+1. `chore/qa-notes-cleanup` (`686bc97`): 3 застарілі коментарі в `ReaderActivity.kt`; `ReaderChromeLogic.runLeaveEdit` + поведінковий тест (Н-8, Н-9). QA Verified (`5d6042c`, мутації ловляться). PR #84 → `0703b1e`, QA PR #85 → `84e20e3`.
+2. `release/rc4` від `84e20e3` (перша спроба помилково від застарілого `origin/main` `ff4ece8` — помічено за числом тестів 524 замість 525; гілку переставлено на `84e20e3` ДО коміту, AAB перезібрано, перший AAB не використовується).
+3. `124a8e6`: версія 4 / 1.0.3; `docs/store/RELEASE_NOTES_RC4.md` (таблиця «пункт → підтвердження в коді», довжини uk 417, en 407, de 457, ru 436, es 432); `STORE_LISTING.md` розд. 3a.
+4. `bundleRelease` з ключем завантаження (`keystore.properties`; ключ і паролі не виводились, у лозі 0 збігів «password»): AAB 16 425 203 байти, SHA-256 `e5d1712808727b624ca51a77bbdf9c0ae5acb33aa9713edcb05da71d2d0a9217`, `jar verified.`; маніфест AAB: `com.savoj.volumpdf.anti`, 1.0.3, без `debuggable`, правила бекапу є. AAB і `mapping-1.0.3-4.txt` (SHA-256 `e0e0548e…9c4e85`) — у `C:\Users\cocro\AndroidStudioProjects\anti-pdf-releases\rc4-1.0.3\` (поза репозиторієм).
+5. `rc4qa`: тимчасовий `applicationIdSuffix ".rc4qa"` у `release` → `assembleRelease` (R8, non-debuggable) → відкат (`git status` порожній). `anti-pdf-rc4qa-124a8e6.apk`, SHA-256 `3eef4cc5…de170f`; `aapt2`: `com.savoj.volumpdf.anti.rc4qa` 4/1.0.3. `adb devices -l` → `RZCX326349A`; `install --user 0` → Success.
+6. `docs/release/RC4_CHECKLIST.md`: розд. A (автоматичне), B (12 пунктів на телефоні, з усіма пунктами беклогу RC4), C (після Alpha).
+
+**Числа (XML, JDK 21, `--max-workers=2 --rerun-tasks`, на `84e20e3` + версія):** app 525/0/0/0; core-pdf 137/0/0/1 (debug і release); lint 0 errors / 0 fatal / 137 warnings; `minifyReleaseWithR8` без помилок; `BUILD SUCCESSFUL`.
+
+**Що передати далі:** незалежний QA `release/rc4` → злиття в main окремим PR. Власнику: розд. B на `rc4qa`; потім завантаження AAB у Alpha (розд. C).
+
+**НЕ ПЕРЕВІРЕНО:** розд. B на телефоні; бойова реклама (у збірці тестові ID); TalkBack; Android 9–11; планшет; екрани < 384 dp і великий шрифт; CI.
+
 ## 2026-12-03 — QA і безпека: `chore/qa-notes-cleanup` (`686bc97`) — **QA Verified (код)**, дефектів немає
 
 **Простими словами**
