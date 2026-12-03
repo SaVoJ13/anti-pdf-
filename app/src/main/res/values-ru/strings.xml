@@ -272,7 +272,11 @@
     <string name="tool_create_blank_desc">Создать новый пустой документ для заметок и текста</string>
     <string name="tool_add_page">+ Стр.</string>
     <string name="tool_add_page_desc">Добавить пустую страницу к документу</string>
-    <string name="place_add_page_short">Пустая страница</string>
+    <!-- Меню «+» («Вставити») у режимі редагування: коротко, без дієслова (рішення Власника 2026-12-03) -->
+    <string name="insert_menu_image">Изображение</string>
+    <string name="insert_menu_blank_page">Пустая страница</string>
+    <string name="insert_menu_pages_from_file">Страницы из файла</string>
+    <string name="insert_menu_scan">Скан с камеры</string>
     <string name="tool_insert_file">Добавить файл</string>
     <string name="tool_insert_file_desc">Добавить страницы из PDF или изображений</string>
     <string name="action_tools">Страницы/файл</string>

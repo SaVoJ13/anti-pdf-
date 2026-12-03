@@ -272,7 +272,11 @@
     <string name="tool_create_blank_desc">Crea un documento en blanco para notas y texto</string>
     <string name="tool_add_page">+ Página</string>
     <string name="tool_add_page_desc">Añade una página en blanco al documento</string>
-    <string name="place_add_page_short">Página en blanco</string>
+    <!-- Меню «+» («Вставити») у режимі редагування: коротко, без дієслова (рішення Власника 2026-12-03) -->
+    <string name="insert_menu_image">Imagen</string>
+    <string name="insert_menu_blank_page">Página en blanco</string>
+    <string name="insert_menu_pages_from_file">Páginas de un archivo</string>
+    <string name="insert_menu_scan">Escaneo con la cámara</string>
     <string name="tool_insert_file">Añadir archivo</string>
     <string name="tool_insert_file_desc">Añade páginas de un PDF o de imágenes</string>
     <string name="action_tools">Páginas y archivo</string>

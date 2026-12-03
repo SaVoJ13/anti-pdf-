@@ -272,7 +272,11 @@
     <string name="tool_create_blank_desc">Create a new blank document for notes and text</string>
     <string name="tool_add_page">+ Page</string>
     <string name="tool_add_page_desc">Add a blank page to document</string>
-    <string name="place_add_page_short">Add blank page</string>
+    <!-- Меню «+» («Вставити») у режимі редагування: коротко, без дієслова (рішення Власника 2026-12-03) -->
+    <string name="insert_menu_image">Image</string>
+    <string name="insert_menu_blank_page">Blank page</string>
+    <string name="insert_menu_pages_from_file">Pages from file</string>
+    <string name="insert_menu_scan">Scan with camera</string>
     <string name="tool_insert_file">Add file</string>
     <string name="tool_insert_file_desc">Append pages from PDF or images</string>
     <string name="action_tools">Pages &amp; file</string>
