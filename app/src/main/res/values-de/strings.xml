@@ -272,7 +272,11 @@
     <string name="tool_create_blank_desc">Neues leeres Dokument für Notizen und Text erstellen</string>
     <string name="tool_add_page">+ Seite</string>
     <string name="tool_add_page_desc">Leere Seite zum Dokument hinzufügen</string>
-    <string name="place_add_page_short">Leere Seite</string>
+    <!-- Меню «+» («Вставити») у режимі редагування: коротко, без дієслова (рішення Власника 2026-12-03) -->
+    <string name="insert_menu_image">Bild</string>
+    <string name="insert_menu_blank_page">Leere Seite</string>
+    <string name="insert_menu_pages_from_file">Seiten aus Datei</string>
+    <string name="insert_menu_scan">Mit Kamera scannen</string>
     <string name="tool_insert_file">Datei hinzufügen</string>
     <string name="tool_insert_file_desc">Seiten aus PDF oder Bildern anfügen</string>
     <string name="action_tools">Seiten &amp; Datei</string>

@@ -3065,10 +3065,12 @@ class ReaderActivity : AppCompatActivity() {
         val anchor = binding.toolbar.findViewById<View>(R.id.action_add) ?: binding.toolbar
         val popup = android.widget.PopupMenu(this, anchor)
         // D6: «Зображення» першим — його прибрано з нижньої панелі (кнопки «дія» більше немає).
-        popup.menu.add(0, 2, 0, R.string.action_add_image)
-        popup.menu.add(0, 1, 1, R.string.place_add_page_short)
-        popup.menu.add(0, 3, 2, R.string.tool_insert_file)
-        popup.menu.add(0, 4, 3, R.string.tool_scan_title)
+        // Окремі короткі рядки меню «Вставити» (рішення Власника 2026-12-03): спільні action_add_image,
+        // tool_insert_file, tool_scan_title лишаються в шторці інструментів і на екрані сканування.
+        popup.menu.add(0, 2, 0, R.string.insert_menu_image)
+        popup.menu.add(0, 1, 1, R.string.insert_menu_blank_page)
+        popup.menu.add(0, 3, 2, R.string.insert_menu_pages_from_file)
+        popup.menu.add(0, 4, 3, R.string.insert_menu_scan)
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 1 -> addNewBlankPage()

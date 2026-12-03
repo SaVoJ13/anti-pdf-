@@ -229,4 +229,25 @@ class ReaderChromeLogicTest {
             .substringAfter("android:id=\"@+id/placeToolBar\"").substringBefore("</LinearLayout>")
         assertFalse("між кнопками немає полів", bar.contains("layout_margin") || bar.contains("android:padding"))
     }
+
+    @Test
+    fun `insert menu has short noun labels in 5 languages and keeps shared tool strings`() {
+        // Рішення Власника 2026-12-03: меню «+» («Вставити») — коротко, без дієслова «Додати»
+        val expected = mapOf(
+            "values" to listOf("Image", "Blank page", "Pages from file", "Scan with camera"),
+            "values-uk" to listOf("Зображення", "Порожня сторінка", "Сторінки з файлу", "Скан із камери"),
+            "values-de" to listOf("Bild", "Leere Seite", "Seiten aus Datei", "Mit Kamera scannen"),
+            "values-ru" to listOf("Изображение", "Пустая страница", "Страницы из файла", "Скан с камеры"),
+            "values-es" to listOf("Imagen", "Página en blanco", "Páginas de un archivo", "Escanear con la cámara"))
+        val keys = listOf("insert_menu_image", "insert_menu_blank_page", "insert_menu_pages_from_file", "insert_menu_scan")
+        expected.forEach { (d, v) -> keys.zip(v).forEach { (k, value) -> assertEquals("$d/$k", value, str(d, k)) } }
+        val src = File(listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory },
+            "com/savoj/volumpdf/ui/reader/ReaderActivity.kt").readText()
+        val menu = src.substringAfter("private fun showAddMenu()").substringBefore("popup.setOnMenuItemClickListener")
+        keys.forEach { assertTrue(it, menu.contains("R.string.$it")) }
+        // спільні рядки шторки інструментів і екрана сканування не змінені
+        assertEquals("Додати зображення", str("values-uk", "action_add_image"))
+        assertEquals("Додати файл", str("values-uk", "tool_insert_file"))
+        assertEquals("Сканувати документ", str("values-uk", "tool_scan_title"))
+    }
 }

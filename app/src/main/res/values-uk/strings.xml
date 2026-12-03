@@ -272,7 +272,11 @@
     <string name="tool_create_blank_desc">Створити новий порожній документ для нотаток і тексту</string>
     <string name="tool_add_page">+ Стор.</string>
     <string name="tool_add_page_desc">Додати порожню сторінку до документа</string>
-    <string name="place_add_page_short">Порожня сторінка</string>
+    <!-- Меню «+» («Вставити») у режимі редагування: коротко, без дієслова (рішення Власника 2026-12-03) -->
+    <string name="insert_menu_image">Зображення</string>
+    <string name="insert_menu_blank_page">Порожня сторінка</string>
+    <string name="insert_menu_pages_from_file">Сторінки з файлу</string>
+    <string name="insert_menu_scan">Скан із камери</string>
     <string name="tool_insert_file">Додати файл</string>
     <string name="tool_insert_file_desc">Додати сторінки з PDF або зображень</string>
     <string name="action_tools">Сторінки й файл</string>
