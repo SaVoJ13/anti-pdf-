@@ -2466,7 +2466,8 @@ class ReaderActivity : AppCompatActivity() {
         if (!viewModel.placeModeActive) {
             enterPlaceMode()
         }
-        viewModel.placeTool = PlaceTool.HAND
+        // IMAGE → «Виділити» навіть з активної гумки (QA Н-2), щоб вставлене зображення можна було тягнути
+        viewModel.placeTool = PlaceTool.IMAGE
         viewModel.edit { PlaceEditor.select(it, itemId) }
         renderEditor(viewModel.editor.value)
     }

@@ -86,6 +86,8 @@ class EditToolbarLogicTest {
         // гумка — теж «рука», не скидається
         val eraser = EditToolbarLogic.select(fill, BarTool.ERASER)
         assertSame(eraser, EditToolbarLogic.fromPlaceTool(eraser, PlaceTool.HAND))
+        // QA Н-2: вставлене зображення скидає гумку на «Виділити», щоб його можна було тягнути
+        assertEquals(BarTool.SELECT, EditToolbarLogic.fromPlaceTool(eraser, PlaceTool.IMAGE).active)
     }
 
     // --- натискання й картка ----------------------------------------------------------------------
