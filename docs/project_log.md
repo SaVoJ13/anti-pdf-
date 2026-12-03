@@ -1,3 +1,27 @@
+## 2026-12-03 — QA і безпека, коло 2: `feature/insert-menu-labels` (`2380183`) — **QA Verified (код)**, D1 закрито, нових дефектів немає
+
+**Простими словами**
+- Автор виправив дефект D1 з кола 1. Тепер у німецькій і іспанській пункт сканування в меню «+» теж іменник, як інші пункти: de «Scan mit Kamera», es «Escaneo con la cámara».
+- Нові назви узгоджені з наявними рядками застосунку. Зайвого в зміні немає.
+- Збірка, 524 тести й lint зелені, числа ті самі, що й у колі 1.
+- На телефоні не перевіряли: це вже є в беклозі RC4.
+
+**Що перевірено:**
+1. Дифф `3dfa4f0..2380183`: 1 коміт (`2380183 fix(reader): noun-style scan label in de/es Insert menu (QA D1)`), 4 файли, +5/−5. Змінено: `values-de/strings.xml:279`, `values-es/strings.xml:279`, очікування в `ReaderChromeLogicTest.kt:239,241` і один рядок у `CURRENT_STATE.md`. `3dfa4f0` є предком гілки, тобто історію не переписано. Код Kotlin, `core-pdf`, залежності, AGENTS.md, CLAUDE.md, конституцію й профіль не змінено.
+2. D1 закрито. de «Scan mit Kamera»: іменник `Scan` той самий, що в `scan_added_to_new_page` («Scan auf neuer Seite hinzugefügt») і `filename_scanned` (`Scan_%1$s.pdf`). es «Escaneo con la cámara»: іменник `Escaneo` той самий, що в `scan_added_to_new_page` («Escaneo añadido en una página nueva»), `filename_scanned` і `err_save_scan` («el escaneo»). Обидві назви природні й за будовою відповідають uk/ru («Скан із камери», «Скан с камеры»). Дієслівні `action_scan_short`, `tool_scan_title` і `scan_empty_action` не змінено, бо це кнопки дій поза меню.
+3. Тест оновлено синхронно з рядками: `ReaderChromeLogicTest` очікує нові значення de/es, en/uk/ru не змінено. Тест `insert menu has short noun labels in 5 languages and keeps shared tool strings` пройшов.
+4. `CURRENT_STATE.md`: змінено лише рядок «Рішення Власника 2026-12-03», доданий у цій же гілці (у `origin/main` розділу `insert-menu-labels` немає). Тепер він відповідає значенням у коді.
+5. CRLF: у диффі 0 рядків з CR (`awk '/\r$/'`). Диффів на весь файл немає (+5/−5), `git diff --check` чистий. В індексі всі 4 файли LF.
+6. Маркерів конфлікту на початку рядка в `app/src` і `docs/` немає. Секретів (паролі, ключі, токени) у диффі немає.
+
+**Числа (XML-звіти, JDK 21 `jbr-21.0.11`, `--max-workers=2 --rerun-tasks :app:testDebugUnitTest :app:lintDebug`, на `2380183`):** BUILD SUCCESSFUL. app 524 tests / 0 failures / 0 errors / 0 skipped. lint 0 errors / 0 fatal / 137 warnings. Збігається з очікуванням. Перший запуск обірвався ззовні («Gradle build daemon has been stopped: stop command received»: демон зупинив інший процес, це не збій коду). Повторний запуск тією ж командою пройшов.
+
+**Дефекти:** немає. D1 з кола 1 закрито.
+
+**Зауваження з кола 1 (не дефекти) без змін:** шапку «Останній запис» у `CURRENT_STATE.md` не оновлено. Тест перевіряє незмінність спільних рядків лише для uk.
+
+**НЕ ПЕРЕВІРЕНО:** поведінка на телефоні (4 пункти, назви, обрізання довших de/es у меню) — беклог RC4; CI.
+
 ## 2026-12-03 — QA і безпека: `feature/insert-menu-labels` (`3dfa4f0`) — **QA Verified (код)**, 1 незначний дефект перекладу (не блокує)
 
 **Простими словами**
