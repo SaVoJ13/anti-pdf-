@@ -889,7 +889,7 @@ class ReaderActivity : AppCompatActivity() {
         }
     }
 
-    /** «Зберегти» у панелі режиму і панель «Зберегти / Відкинути» поза режимом: показуються при будь-яких незбережених змінах. */
+    /** «Зберегти» у панелі режиму і панель «Зберегти / Не зберігати» поза режимом: показуються при будь-яких незбережених змінах. */
     private fun renderUnsavedUi() {
         val unsaved = viewModel.hasUnsaved.value
         binding.unsavedBar.visibility = if (unsaved && !viewModel.placeModeActive) View.VISIBLE else View.GONE
@@ -1067,7 +1067,7 @@ class ReaderActivity : AppCompatActivity() {
                 val access = obtainAccess()
                 if (access == null) {
                     // Пароль скасовано або документ не відкрито: режим не вмикаємо, незбережене НЕ чіпаємо
-                    // (воно лишається на панелі «Зберегти / Відкинути» й у сховищі).
+                    // (воно лишається на панелі «Зберегти / Не зберігати» й у сховищі).
                     viewModel.placeModeActive = false
                     return@launch
                 }
@@ -1126,20 +1126,18 @@ class ReaderActivity : AppCompatActivity() {
 
     /**
      * Виходить із режиму «Поставити» й виконує [action]. Якщо в режимі є незбережені об'єкти — діалог
-     * «Зберегти / Відкинути / Скасувати» (він враховує й зміни форм). Лише зміни форм виходу з режиму не блокують:
-     * вони лишаються в незбереженому і видимі на панелі «Зберегти / Відкинути».
+     * «Зберегти / Не зберігати / Скасувати» (він враховує й зміни форм). Лише зміни форм виходу з режиму не блокують:
+     * вони лишаються в незбереженому і видимі на панелі «Зберегти / Не зберігати».
      */
     private fun leavePlaceThen(action: () -> Unit) {
-        if (!viewModel.placeModeActive) {
-            action()
-            return
+        when (ReaderChromeLogic.leaveEdit(viewModel.placeModeActive, viewModel.editor.value.items.size)) {
+            ReaderChromeLogic.LeaveEdit.NOT_EDITING -> action()
+            ReaderChromeLogic.LeaveEdit.EXIT -> {
+                hidePlaceUi()
+                action()
+            }
+            ReaderChromeLogic.LeaveEdit.ASK -> showUnsavedDialog(action)
         }
-        if (viewModel.editor.value.items.isEmpty()) {
-            hidePlaceUi()
-            action()
-            return
-        }
-        showUnsavedDialog(action)
     }
 
     /** Вихід із читача (кнопка «назад» у тулбарі): будь-які незбережені зміни — об'єкти чи форми — запитують. */
@@ -2466,7 +2464,8 @@ class ReaderActivity : AppCompatActivity() {
         if (!viewModel.placeModeActive) {
             enterPlaceMode()
         }
-        viewModel.placeTool = PlaceTool.HAND
+        // IMAGE → «Виділити» навіть з активної гумки (QA Н-2), щоб вставлене зображення можна було тягнути
+        viewModel.placeTool = PlaceTool.IMAGE
         viewModel.edit { PlaceEditor.select(it, itemId) }
         renderEditor(viewModel.editor.value)
     }
@@ -3148,7 +3147,7 @@ class ReaderActivity : AppCompatActivity() {
             }
             android.R.id.home -> {
                 // D6: у режимі «Редагувати» «←» виходить із режиму (окремої ✓ «Готово» немає), як системне «Назад»:
-                // за незбереженого — наявне питання «Зберегти / Відкинути / Скасувати».
+                // за незбереженого — наявне питання «Зберегти / Не зберігати / Скасувати».
                 // M2: у читанні «вгору» — той самий вихід, що й «Назад»: за незбережених змін (об'єкти чи форми) діалог.
                 if (viewModel.placeModeActive) leavePlaceThen { } else exitReaderThen { finish() }
                 true

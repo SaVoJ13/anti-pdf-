@@ -229,7 +229,8 @@
     <string name="place_blocked_unreadable">Не вдалося відкрити документ для редагування.</string>
     <string name="place_unsaved_title">Незбережені зміни</string>
     <string name="place_unsaved_message">Зберегти зміни?</string>
-    <string name="place_discard">Відкинути</string>
+    <string name="place_discard">Не зберігати</string>
+    <string name="unsaved_bar_discard">Відкинути</string>
     <string name="place_delete">Видалити</string>
     <string name="place_edit_text">Змінити текст</string>
     <string name="place_change_to_check">Змінити на ✓</string>
@@ -307,7 +308,7 @@
     <string name="place_drag_outside_snapped_back">Зображення повернуто в межі сторінки</string>
     <string name="image_rotation_angle">%1$d°</string>
     <string name="action_redo">Повторити</string>
-    <string name="action_add">Додати</string>
+    <string name="action_add">Вставити</string>
     <string name="place_slot_select">Виділення й переміщення</string>
     <string name="place_options_close">Закрити параметри</string>
     <string name="place_width_label">Товщина</string>

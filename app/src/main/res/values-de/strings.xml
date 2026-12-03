@@ -229,7 +229,8 @@
     <string name="place_blocked_unreadable">Das Dokument konnte nicht zur Bearbeitung geöffnet werden.</string>
     <string name="place_unsaved_title">Nicht gespeicherte Änderungen</string>
     <string name="place_unsaved_message">Änderungen speichern?</string>
-    <string name="place_discard">Verwerfen</string>
+    <string name="place_discard">Nicht speichern</string>
+    <string name="unsaved_bar_discard">Verwerfen</string>
     <string name="place_delete">Löschen</string>
     <string name="place_edit_text">Text ändern</string>
     <string name="place_change_to_check">Zu ✓ ändern</string>
@@ -307,7 +308,7 @@
     <string name="place_drag_outside_snapped_back">Bild in den Seitenbereich zurückgesetzt</string>
     <string name="image_rotation_angle">%1$d°</string>
     <string name="action_redo">Wiederholen</string>
-    <string name="action_add">Hinzufügen</string>
+    <string name="action_add">Einfügen</string>
     <string name="place_slot_select">Auswählen und verschieben</string>
     <string name="place_options_close">Optionen schließen</string>
     <string name="place_width_label">Stärke</string>
