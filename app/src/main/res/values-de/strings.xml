@@ -276,7 +276,7 @@
     <string name="insert_menu_image">Bild</string>
     <string name="insert_menu_blank_page">Leere Seite</string>
     <string name="insert_menu_pages_from_file">Seiten aus Datei</string>
-    <string name="insert_menu_scan">Mit Kamera scannen</string>
+    <string name="insert_menu_scan">Scan mit Kamera</string>
     <string name="tool_insert_file">Datei hinzufügen</string>
     <string name="tool_insert_file_desc">Seiten aus PDF oder Bildern anfügen</string>
     <string name="action_tools">Seiten &amp; Datei</string>

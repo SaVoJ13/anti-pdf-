@@ -4,7 +4,7 @@
 > Джерела: `docs/research/MARKUP_STAGES.md`, `docs/project_log.md`, `docs/governance/DECISIONS.md`, `docs/research/LARGE_FILES_REPORT.md`, `docs/THIRD_PARTY.md`. Що там не підтверджено, позначено «НЕ ПЕРЕВІРЕНО».
 
 ## Оновлення 2026-12-03: назви пунктів меню «+» («Вставити») — гілка `feature/insert-menu-labels`
-- Рішення Власника 2026-12-03: пункти меню «+» коротко, без «Додати». uk: «Зображення», «Порожня сторінка», «Сторінки з файлу», «Скан із камери»; en: Image, Blank page, Pages from file, Scan with camera; de: Bild, Leere Seite, Seiten aus Datei, Mit Kamera scannen; ru: Изображение, Пустая страница, Страницы из файла, Скан с камеры; es: Imagen, Página en blanco, Páginas de un archivo, Escanear con la cámara.
+- Рішення Власника 2026-12-03: пункти меню «+» коротко, без «Додати». uk: «Зображення», «Порожня сторінка», «Сторінки з файлу», «Скан із камери»; en: Image, Blank page, Pages from file, Scan with camera; de: Bild, Leere Seite, Seiten aus Datei, Scan mit Kamera; ru: Изображение, Пустая страница, Страницы из файла, Скан с камеры; es: Imagen, Página en blanco, Páginas de un archivo, Escaneo con la cámara.
 - Окремі рядки `insert_menu_*` (спільні `action_add_image`, `tool_insert_file`, `tool_scan_title` лишились у шторці інструментів, на вкладці «Інструменти» й екрані сканування без змін); невикористаний `place_add_page_short` замінено `insert_menu_blank_page`.
 - **Беклог для RC4 (телефон):** у редагуванні «+» показує 4 пункти з новими назвами (окрема QA-копія не потрібна — змінено лише тексти). При створенні `RC4_CHECKLIST.md` додати до розд. B.
 

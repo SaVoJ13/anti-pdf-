@@ -236,9 +236,9 @@ class ReaderChromeLogicTest {
         val expected = mapOf(
             "values" to listOf("Image", "Blank page", "Pages from file", "Scan with camera"),
             "values-uk" to listOf("Зображення", "Порожня сторінка", "Сторінки з файлу", "Скан із камери"),
-            "values-de" to listOf("Bild", "Leere Seite", "Seiten aus Datei", "Mit Kamera scannen"),
+            "values-de" to listOf("Bild", "Leere Seite", "Seiten aus Datei", "Scan mit Kamera"),
             "values-ru" to listOf("Изображение", "Пустая страница", "Страницы из файла", "Скан с камеры"),
-            "values-es" to listOf("Imagen", "Página en blanco", "Páginas de un archivo", "Escanear con la cámara"))
+            "values-es" to listOf("Imagen", "Página en blanco", "Páginas de un archivo", "Escaneo con la cámara"))
         val keys = listOf("insert_menu_image", "insert_menu_blank_page", "insert_menu_pages_from_file", "insert_menu_scan")
         expected.forEach { (d, v) -> keys.zip(v).forEach { (k, value) -> assertEquals("$d/$k", value, str(d, k)) } }
         val src = File(listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory },
