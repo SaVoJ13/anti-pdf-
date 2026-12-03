@@ -35,6 +35,24 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">?attr/colorSurface</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <!-- D6: текстові кнопки верхньої панелі («Зберегти») звичайним регістром, не капсом -->
+        <item name="actionMenuTextAppearance">@style/TextAppearance.VolumPdf.ActionMenu</item>
+    </style>
+
+    <style name="TextAppearance.VolumPdf.ActionMenu" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <!-- D6: кнопка нижньої панелі редагування: рівна частка ширини (один ряд без прокрутки), висота 56 dp,
+         активний інструмент — коло (bg_place_slot). Довге натискання показує назву (tooltipText у розмітці). -->
+    <style name="Widget.VolumPdf.BarSlot" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_place_slot</item>
+        <item name="android:scaleType">center</item>
+        <item name="tint">@color/place_slot_tint</item>
     </style>
 
     <!-- P1-7: короткі (150 мс) плавні переходи між екранами замість стандартного зсуву -->

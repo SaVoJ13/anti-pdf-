@@ -368,51 +368,29 @@
                     app:tint="@color/place_card_on" />
             </LinearLayout>
 
-            <!-- Вибір дії: ✓, ✗, підпис, зображення -->
-            <LinearLayout
-                android:id="@+id/placeSecChooser"
-                android:layout_width="match_parent"
+            <!-- Тип ручки (D6): ручка / маркер; хайлайтер — окрема кнопка панелі -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/placeInkPresetGroup"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingStart="0dp"
-                android:paddingEnd="12dp">
-                <ImageButton
-                    android:id="@+id/btnToolCheck"
-                    android:layout_width="@dimen/place_slot_min_size"
-                    android:layout_height="@dimen/place_slot_min_size"
-                    android:background="@drawable/bg_place_slot"
-                    android:contentDescription="@string/place_tool_check"
-                    android:scaleType="center"
-                    android:src="@drawable/ic_check"
-                    app:tint="@color/place_card_icon_tint" />
-                <ImageButton
-                    android:id="@+id/btnToolCross"
-                    android:layout_width="@dimen/place_slot_min_size"
-                    android:layout_height="@dimen/place_slot_min_size"
-                    android:background="@drawable/bg_place_slot"
-                    android:contentDescription="@string/place_tool_cross"
-                    android:scaleType="center"
-                    android:src="@drawable/ic_close"
-                    app:tint="@color/place_card_icon_tint" />
-                <ImageButton
-                    android:id="@+id/btnToolSignature"
-                    android:layout_width="@dimen/place_slot_min_size"
-                    android:layout_height="@dimen/place_slot_min_size"
-                    android:background="@drawable/bg_place_slot"
-                    android:contentDescription="@string/place_tool_signature"
-                    android:scaleType="center"
-                    android:src="@drawable/ic_signature"
-                    app:tint="@color/place_card_icon_tint" />
-                <ImageButton
-                    android:id="@+id/btnToolImage"
-                    android:layout_width="@dimen/place_slot_min_size"
-                    android:layout_height="@dimen/place_slot_min_size"
-                    android:background="@drawable/bg_place_slot"
-                    android:contentDescription="@string/place_tool_image"
-                    android:scaleType="center"
-                    android:src="@drawable/ic_image"
-                    app:tint="@color/place_card_icon_tint" />
-            </LinearLayout>
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="12dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnInkPen"
+                    style="@style/Widget.VolumPdf.CardChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/brush_pen" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnInkMarker"
+                    style="@style/Widget.VolumPdf.CardChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/brush_marker" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <!-- Товщина / розмір: кнопки «−» та «+» обабіч слайдера зі значенням у кружечку на повзунку -->
             <LinearLayout
@@ -423,12 +401,29 @@
                 android:paddingStart="0dp"
                 android:paddingEnd="12dp">
 
-                <TextView
-                    android:id="@+id/tvSizeLabel"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-                    android:textColor="@color/place_card_muted" />
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvSizeLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                        android:textColor="@color/place_card_muted" />
+
+                    <!-- Число товщини/розміру видно завжди (не лише під час перетягування повзунка) -->
+                    <TextView
+                        android:id="@+id/tvSizeValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:importantForAccessibility="no"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                        android:textColor="@color/place_card_on" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -461,7 +456,7 @@
                         android:valueFrom="0.5"
                         android:valueTo="40"
                         app:haloColor="#33BAC3FF"
-                        app:labelBehavior="visible"
+                        app:labelBehavior="gone"
                         app:thumbColor="@color/place_card_accent"
                         app:tickVisible="false"
                         app:trackColorActive="@color/place_card_accent"
@@ -482,44 +477,6 @@
                         tools:ignore="HardcodedText" />
                 </LinearLayout>
             </LinearLayout>
-
-            <!-- Кольори: 9 + власний, у два рядки по 5 -->
-            <GridLayout
-                android:id="@+id/placeColorGrid"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:columnCount="5"
-                android:orientation="horizontal" />
-
-            <!-- Пресети товщини/прозорості пера (наявні: ручка, маркер, хайлайтер) -->
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/placeInkPresetGroup"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginEnd="12dp"
-                app:selectionRequired="false"
-                app:singleSelection="true">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnInkPen"
-                    style="@style/Widget.VolumPdf.CardChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/brush_pen" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnInkMarker"
-                    style="@style/Widget.VolumPdf.CardChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/brush_marker" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnInkHighlighter"
-                    style="@style/Widget.VolumPdf.CardChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/brush_highlighter" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <!-- «Випрямлення ліній» -->
             <LinearLayout
@@ -546,6 +503,48 @@
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/place_slot_min_size"
                     android:contentDescription="@string/place_straighten" />
+            </LinearLayout>
+
+            <!-- Кольори: 9 + власний, у два рядки по 5. Підпис над сіткою — лише для тексту («Колір шрифту») -->
+            <TextView
+                android:id="@+id/tvColorLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/place_text_color_toggle"
+                android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                android:textColor="@color/place_card_muted"
+                android:visibility="gone" />
+
+            <GridLayout
+                android:id="@+id/placeColorGrid"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:columnCount="5"
+                android:orientation="horizontal" />
+
+            <!-- Фон шрифту (лише текст): 7 кольорів, «без фону» і власний -->
+            <LinearLayout
+                android:id="@+id/placeSecTextBg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/place_text_bg_color_toggle"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                    android:textColor="@color/place_card_muted" />
+
+                <GridLayout
+                    android:id="@+id/placeTextBgGrid"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:columnCount="5"
+                    android:orientation="horizontal" />
             </LinearLayout>
 
             <!-- Керування виділеним зображенням: поворот, кут, на всю сторінку -->
@@ -598,16 +597,6 @@
                     app:icon="@drawable/ic_fit_page" />
             </LinearLayout>
 
-            <!-- Індикатор сторінок налаштувань (крапки); лише коли сторінок більше однієї -->
-            <LinearLayout
-                android:id="@+id/placeDots"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="horizontal"
-                android:paddingStart="0dp"
-                android:paddingEnd="12dp"
-                android:visibility="gone" />
         </LinearLayout>
         </ScrollView>
 
@@ -688,132 +677,104 @@
             android:text="@string/action_save" />
     </LinearLayout>
 
-    <!-- Єдиний нижній рядок інструментів режиму «Редагувати»: на всю ширину, над системною навігацією.
-         Порядок: текст, перо, [маркер: місце зарезервоване, A2 потребує ядра], видалити, виділення, дія, скасувати,
-         повторити, параметри. Слоти ≥ 48 dp; на вузьких екранах рядок прокручується. -->
-    <HorizontalScrollView
+    <!-- D6 (рішення Власника 2026-12-03): нижня панель редагування — темна, ОДИН ряд без прокрутки, лише іконки.
+         Ліворуч кругла кнопка перемикання режиму, далі інструменти режиму, праворуч «Скасувати», «Повторити».
+         «Заповнення»: текст, галочка, хрестик, підпис, виділити. «Малювання»: ручка, хайлайтер, гумка, виділити.
+         Кнопки іншого режиму приховані (GONE); позиції в межах режиму не змінюються. Повторне натискання на
+         активний інструмент відкриває картку параметрів. -->
+    <LinearLayout
         android:id="@+id/placeToolBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/place_bar_bg"
-        android:fillViewport="true"
-        android:scrollbars="none"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:visibility="gone">
 
-        <LinearLayout
-            android:id="@+id/placeToolBarRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+        <ImageButton
+            android:id="@+id/btnModeToggle"
+            style="@style/Widget.VolumPdf.BarSlot"
+            android:background="@drawable/bg_mode_toggle"
+            android:contentDescription="@string/edit_mode_to_draw"
+            android:src="@drawable/ic_brush"
+            android:tooltipText="@string/edit_mode_to_draw"
+            app:tint="@color/place_card_on" />
 
-            <ImageButton
-                android:id="@+id/btnSlotText"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:minWidth="@dimen/place_slot_min_size"
-                android:background="@drawable/bg_place_slot"
-                android:contentDescription="@string/place_tool_text"
-                android:scaleType="center"
-                android:src="@drawable/ic_text_fields"
-                app:tint="@color/place_slot_tint" />
+        <ImageButton
+            android:id="@+id/btnBarText"
+            style="@style/Widget.VolumPdf.BarSlot"
+            android:contentDescription="@string/place_tool_text"
+            android:src="@drawable/ic_text_fields"
+            android:tooltipText="@string/place_tool_text" />
 
-            <ImageButton
-                android:id="@+id/btnSlotPen"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:minWidth="@dimen/place_slot_min_size"
-                android:background="@drawable/bg_place_slot"
-                android:contentDescription="@string/place_tool_ink"
-                android:scaleType="center"
-                android:src="@drawable/ic_draw"
-                app:tint="@color/place_slot_tint" />
+        <ImageButton
+            android:id="@+id/btnBarCheck"
+            style="@style/Widget.VolumPdf.BarSlot"
+            android:contentDescription="@string/place_tool_check"
+            android:src="@drawable/ic_check"
+            android:tooltipText="@string/place_tool_check" />
 
-            <!-- A2: тут буде «Маркер/підкреслення» (потрібне ядро); поки місце зарезервоване без кнопки -->
-            <Space
-                android:id="@+id/placeSlotMarkerReserved"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:visibility="gone" />
+        <ImageButton
+            android:id="@+id/btnBarCross"
+            style="@style/Widget.VolumPdf.BarSlot"
+            android:contentDescription="@string/place_tool_cross"
+            android:src="@drawable/ic_close"
+            android:tooltipText="@string/place_tool_cross" />
 
-            <ImageButton
-                android:id="@+id/btnSlotDelete"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:minWidth="@dimen/place_slot_min_size"
-                android:background="@drawable/bg_place_slot"
-                android:contentDescription="@string/place_delete"
-                android:scaleType="center"
-                android:src="@drawable/ic_delete"
-                app:tint="@color/place_slot_tint" />
+        <ImageButton
+            android:id="@+id/btnBarSignature"
+            style="@style/Widget.VolumPdf.BarSlot"
+            android:contentDescription="@string/place_tool_signature"
+            android:src="@drawable/ic_signature"
+            android:tooltipText="@string/place_tool_signature" />
 
-            <ImageButton
-                android:id="@+id/btnSlotSelect"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:minWidth="@dimen/place_slot_min_size"
-                android:background="@drawable/bg_place_slot"
-                android:contentDescription="@string/place_slot_select"
-                android:scaleType="center"
-                android:src="@drawable/ic_select"
-                app:tint="@color/place_slot_tint" />
+        <ImageButton
+            android:id="@+id/btnBarPen"
+            style="@style/Widget.VolumPdf.BarSlot"
+            android:contentDescription="@string/brush_pen"
+            android:src="@drawable/ic_draw"
+            android:tooltipText="@string/brush_pen"
+            android:visibility="gone" />
 
-            <ImageButton
-                android:id="@+id/btnSlotAction"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:minWidth="@dimen/place_slot_min_size"
-                android:background="@drawable/bg_place_slot"
-                android:contentDescription="@string/place_slot_action"
-                android:scaleType="center"
-                android:src="@drawable/ic_check"
-                app:tint="@color/place_slot_tint" />
+        <ImageButton
+            android:id="@+id/btnBarHighlighter"
+            style="@style/Widget.VolumPdf.BarSlot"
+            android:contentDescription="@string/brush_highlighter"
+            android:src="@drawable/ic_ink_highlighter"
+            android:tooltipText="@string/brush_highlighter"
+            android:visibility="gone" />
 
-            <ImageButton
-                android:id="@+id/btnPlaceUndo"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:minWidth="@dimen/place_slot_min_size"
-                android:background="@drawable/bg_place_slot"
-                android:contentDescription="@string/action_undo"
-                android:scaleType="center"
-                android:src="@drawable/ic_undo"
-                app:tint="@color/place_slot_tint"
-                android:enabled="false" />
+        <ImageButton
+            android:id="@+id/btnBarEraser"
+            style="@style/Widget.VolumPdf.BarSlot"
+            android:contentDescription="@string/edit_tool_eraser"
+            android:src="@drawable/ic_ink_eraser"
+            android:tooltipText="@string/edit_tool_eraser"
+            android:visibility="gone" />
 
-            <ImageButton
-                android:id="@+id/btnPlaceRedo"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:minWidth="@dimen/place_slot_min_size"
-                android:background="@drawable/bg_place_slot"
-                android:contentDescription="@string/action_redo"
-                android:scaleType="center"
-                android:src="@drawable/ic_redo"
-                app:tint="@color/place_slot_tint"
-                android:enabled="false" />
+        <ImageButton
+            android:id="@+id/btnBarSelect"
+            style="@style/Widget.VolumPdf.BarSlot"
+            android:contentDescription="@string/place_slot_select"
+            android:src="@drawable/ic_select"
+            android:tooltipText="@string/place_slot_select" />
 
-            <ImageButton
-                android:id="@+id/btnSlotOptions"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:minWidth="@dimen/place_slot_min_size"
-                android:background="@drawable/bg_place_slot"
-                android:contentDescription="@string/place_options"
-                android:scaleType="center"
-                android:src="@drawable/ic_tune"
-                app:tint="@color/place_slot_tint" />
+        <ImageButton
+            android:id="@+id/btnPlaceUndo"
+            style="@style/Widget.VolumPdf.BarSlot"
+            android:contentDescription="@string/action_undo"
+            android:src="@drawable/ic_undo"
+            android:tooltipText="@string/action_undo"
+            android:enabled="false" />
 
-        </LinearLayout>
-    </HorizontalScrollView>
+        <ImageButton
+            android:id="@+id/btnPlaceRedo"
+            style="@style/Widget.VolumPdf.BarSlot"
+            android:contentDescription="@string/action_redo"
+            android:src="@drawable/ic_redo"
+            android:tooltipText="@string/action_redo"
+            android:enabled="false" />
+    </LinearLayout>
 
     <!-- М1: нижньої панелі більше немає. Порожній відступ висотою в системну навігацію/клавіатуру (див. applyWindowInsets),
          щоб сторінка й панель «Зберегти / Відкинути» не заходили під жести. -->

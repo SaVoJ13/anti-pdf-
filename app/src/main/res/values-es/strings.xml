@@ -220,7 +220,6 @@
     <string name="place_tool_cross">Cruz</string>
     <string name="place_tool_text">Texto</string>
     <string name="place_size_format">%1$s pt</string>
-    <string name="place_done">Listo</string>
     <string name="place_text_title">Añadir texto</string>
     <string name="place_text_add">Añadir</string>
     <string name="place_text_unsupported">Estos caracteres no son compatibles: %1$s</string>
@@ -309,11 +308,8 @@
     <string name="image_rotation_angle">%1$d°</string>
     <string name="action_redo">Rehacer</string>
     <string name="action_add">Añadir</string>
-    <string name="place_slot_action">Marca, cruz, firma, imagen</string>
     <string name="place_slot_select">Seleccionar y mover</string>
-    <string name="place_options">Opciones de la herramienta</string>
     <string name="place_options_close">Cerrar opciones</string>
-    <string name="place_options_page">Página de ajustes %1$d de %2$d</string>
     <string name="place_width_label">Grosor</string>
     <string name="place_size_label">Tamaño</string>
     <string name="place_straighten">Enderezar líneas</string>
@@ -429,4 +425,11 @@
     <string name="save_copy_unsaved_message">Los cambios sin guardar no se incluirán en la copia. ¿Guardarlos primero?</string>
     <string name="save_copy_unsaved_save">Guardar cambios</string>
     <string name="save_copy_unsaved_as_is">Copiar tal cual</string>
+    <!-- D6: нова панель редагування (режими, гумка, підказка) -->
+    <string name="edit_mode_to_draw">Cambiar a dibujo</string>
+    <string name="edit_mode_to_fill">Cambiar a rellenar</string>
+    <string name="edit_tool_eraser">Borrador</string>
+    <string name="edit_toolbar_card_hint">Toca la herramienta otra vez para cambiar el color y el grosor</string>
+    <string name="color_pink">Rosa</string>
+    <string name="color_cyan">Cian</string>
 </resources>

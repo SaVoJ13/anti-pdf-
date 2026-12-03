@@ -370,10 +370,34 @@ class ReaderViewModel(
         get() = savedStateHandle.get<Boolean>(KEY_AWAITING_COPY) ?: false
         set(value) { savedStateHandle[KEY_AWAITING_COPY] = value }
 
+    /**
+     * D6: стан нижньої панелі (режим і останній інструмент кожного режиму). Переживає поворот (SavedStateHandle) і
+     * пам'ятається в межах сеансу застосунку ([EditBarMemory]) — наступний документ відкривається з тим самим інструментом.
+     */
+    var editBar: EditBarState
+        get() {
+            val mode = savedStateHandle.get<String>(KEY_EDIT_MODE)?.let { n -> EditMode.values().firstOrNull { it.name == n } }
+            val fill = savedStateHandle.get<String>(KEY_FILL_TOOL)?.let { n -> BarTool.values().firstOrNull { it.name == n } }
+            val draw = savedStateHandle.get<String>(KEY_DRAW_TOOL)?.let { n -> BarTool.values().firstOrNull { it.name == n } }
+            if (mode == null || fill == null || draw == null) return EditBarMemory.state
+            return EditBarState(mode, fill, draw)
+        }
+        set(value) {
+            savedStateHandle[KEY_EDIT_MODE] = value.mode.name
+            savedStateHandle[KEY_FILL_TOOL] = value.fillTool.name
+            savedStateHandle[KEY_DRAW_TOOL] = value.drawTool.name
+            EditBarMemory.state = value
+        }
+
+    /** Інструмент сторінки: виводиться з [editBar]; запис ззовні панелі (підпис, зображення, вікно тексту) узгоджує панель. */
     var placeTool: PlaceTool
-        get() = savedStateHandle.get<String>(KEY_TOOL)
-            ?.let { name -> PlaceTool.values().firstOrNull { it.name == name } } ?: PlaceTool.CHECK
-        set(value) { savedStateHandle[KEY_TOOL] = value.name }
+        get() = EditToolbarLogic.placeToolOf(editBar.active)
+        set(value) {
+            if (placeTool != value || value == PlaceTool.IMAGE) editBar = EditToolbarLogic.fromPlaceTool(editBar, value)
+        }
+
+    /** Активна кнопка — хайлайтер (окремі товщина й колір). */
+    private val highlighterActive: Boolean get() = editBar.active == BarTool.HIGHLIGHTER
 
     var placeColor: Int
         get() = savedStateHandle.get<Int>(KEY_COLOR) ?: DEFAULT_PLACE_COLOR
@@ -387,38 +411,56 @@ class ReaderViewModel(
     /** Розмір окремо для ✓/✗, тексту й штриха (товщина, pt). */
     private fun sizeKey(tool: PlaceTool) = when (tool) {
         PlaceTool.TEXT -> KEY_TEXT_SIZE
-        PlaceTool.INK -> KEY_INK_WIDTH
+        PlaceTool.INK -> if (highlighterActive) KEY_HL_WIDTH else KEY_INK_WIDTH
         PlaceTool.SIGNATURE -> KEY_SIGNATURE_WIDTH
         else -> KEY_MARK_SIZE
     }
 
-    fun placeSize(tool: PlaceTool): Float =
-        PlaceMarkupLogic.clampSize(tool, savedStateHandle.get<Float>(sizeKey(tool)) ?: PlaceMarkupLogic.defaultSize(tool))
+    fun placeSize(tool: PlaceTool): Float {
+        val fallback = if (tool == PlaceTool.INK && highlighterActive) EditToolbarLogic.DEFAULT_HIGHLIGHTER_WIDTH_PT
+        else PlaceMarkupLogic.defaultSize(tool)
+        return PlaceMarkupLogic.clampSize(tool, savedStateHandle.get<Float>(sizeKey(tool)) ?: fallback)
+    }
 
     fun setPlaceSize(tool: PlaceTool, value: Float) {
         savedStateHandle[sizeKey(tool)] = PlaceMarkupLogic.clampSize(tool, value)
     }
 
-    /** Пресет пензля (ручка / маркер / хайлайтер): задає альфу нових штрихів; товщина — [placeSize] (INK). */
+    /** Тип ручки (D6): ручка чи маркер (обидва непрозорі); хайлайтер — окрема кнопка панелі. Товщина — [placeSize] (INK). */
     var inkPreset: InkPreset
         get() = savedStateHandle.get<String>(KEY_INK_PRESET)
-            ?.let { name -> InkPreset.values().firstOrNull { it.name == name } } ?: InkPreset.PEN
+            ?.let { name -> InkPreset.values().firstOrNull { it.name == name } }
+            ?.takeIf { it != InkPreset.HIGHLIGHTER } ?: InkPreset.PEN
         set(value) { savedStateHandle[KEY_INK_PRESET] = value.name }
+
+    /** Колір хайлайтера (RGB; альфа штриха — [EditToolbarLogic.HIGHLIGHTER_ALPHA]). */
+    var highlighterColor: Int
+        get() = savedStateHandle.get<Int>(KEY_HL_COLOR) ?: EditToolbarLogic.DEFAULT_HIGHLIGHTER_COLOR
+        set(value) { savedStateHandle[KEY_HL_COLOR] = value }
 
     /** «Випрямлення ліній» пера: майже прямий штрих стає відрізком ([InkStraighten]); лише вигляд, формат не змінюється. */
     var straightenInk: Boolean
         get() = savedStateHandle.get<Boolean>(KEY_STRAIGHTEN) ?: false
         set(value) { savedStateHandle[KEY_STRAIGHTEN] = value }
 
-    /** Колір нових штрихів: RGB з палітри й альфа пресета. */
-    fun newInkColor(): Int = ((inkPreset.alpha and 0xFF) shl 24) or (placeColor and 0x00FFFFFF)
+    /** Колір нових штрихів: ручка/маркер — колір палітри непрозорий; хайлайтер — свій колір напівпрозорий. */
+    fun newInkColor(): Int = EditToolbarLogic.inkColor(editBar.active, placeColor, highlighterColor)
+
+    /** Колір, який показує й змінює картка для поточного інструмента (без виділення). */
+    var toolColor: Int
+        get() = if (highlighterActive) highlighterColor else placeColor
+        set(value) { if (highlighterActive) highlighterColor = value else placeColor = value }
 
     companion object {
         private const val TAG = "ReaderViewModel"
         private const val KEY_URI = "saved_document_uri"
         private const val KEY_PLACE_MODE = "place_mode"
         private const val KEY_AWAITING_COPY = "awaiting_copy_location"
-        private const val KEY_TOOL = "place_tool"
+        private const val KEY_EDIT_MODE = "edit_bar_mode"
+        private const val KEY_FILL_TOOL = "edit_bar_fill_tool"
+        private const val KEY_DRAW_TOOL = "edit_bar_draw_tool"
+        private const val KEY_HL_WIDTH = "place_highlighter_width"
+        private const val KEY_HL_COLOR = "place_highlighter_color"
         private const val KEY_COLOR = "place_color"
         private const val KEY_TEXT_BG_COLOR = "place_text_bg_color"
         private const val KEY_TEXT_SIZE = "place_text_size"
@@ -429,4 +471,10 @@ class ReaderViewModel(
         private const val KEY_STRAIGHTEN = "place_straighten_ink"
         const val DEFAULT_PLACE_COLOR = 0xFFD32F2F.toInt()
     }
+}
+
+/** Пам'ять панелі редагування в межах сеансу застосунку (процесу): лише режим і інструменти, без даних документа. */
+object EditBarMemory {
+    @Volatile
+    var state: EditBarState = EditBarState()
 }

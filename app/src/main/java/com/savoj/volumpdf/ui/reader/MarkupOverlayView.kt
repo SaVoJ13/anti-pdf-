@@ -64,6 +64,9 @@ class MarkupOverlayView @JvmOverloads constructor(
 
         /** Зміна тексту або розміру вікна з текстом (ресайз маркерів). */
         fun onItemTextChanged(id: String, newText: String, rawText: String? = null)
+
+        /** D6: гумка стерла штрихи [ids] за один жест (від дотику до відпускання). Лише штрихи ([PlaceTool.INK]). */
+        fun onInkErased(ids: Set<String>) {}
     }
 
     var bridge: PdfViewerBridge? = null
@@ -77,6 +80,8 @@ class MarkupOverlayView @JvmOverloads constructor(
     var items: List<PendingMarkup> = emptyList()
         set(value) {
             field = value
+            // Гумка: після жесту стан редактора вже без стертих штрихів — сховані id більше не потрібні.
+            if (erasePointerId < 0 && erasedLive.isNotEmpty()) erasedLive.clear()
             invalidate()
         }
 
@@ -93,6 +98,7 @@ class MarkupOverlayView @JvmOverloads constructor(
             if (!value) {
                 cancelGesture()
                 cancelStroke()
+                cancelErase()
             }
         }
 
@@ -100,6 +106,17 @@ class MarkupOverlayView @JvmOverloads constructor(
     var drawingEnabled: Boolean = false
         set(value) {
             if (field && !value) cancelStroke()
+            field = value
+            invalidate()
+        }
+
+    /**
+     * D6: інструмент «Гумка» — кожен дотик і протягування стирає штрихи під пальцем (цілком). Інші об'єкти не чіпає,
+     * не виділяє й не рухає; документ не прокручується одним пальцем (як і при малюванні).
+     */
+    var erasingEnabled: Boolean = false
+        set(value) {
+            if (field && !value) cancelErase()
             field = value
             invalidate()
         }
@@ -304,6 +321,7 @@ class MarkupOverlayView @JvmOverloads constructor(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!editingEnabled) return false
+        if (erasingEnabled) return onEraseTouch(event)
         if (drawingEnabled) return onDrawTouch(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -923,6 +941,102 @@ class MarkupOverlayView @JvmOverloads constructor(
         return drawPointerId >= 0
     }
 
+    // --- гумка (D6, п. E) -------------------------------------------------------------------------
+
+    /** Стерті в поточному жесті штрихи: ховаються одразу, у стан редактора йдуть одним кроком при відпусканні. */
+    private val erasedLive = LinkedHashSet<String>()
+    private var erasePointerId = -1
+    private var eraseLastX = 0f
+    private var eraseLastY = 0f
+    private var eraseShowX = Float.NaN
+    private var eraseShowY = Float.NaN
+
+    private val eraserPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1.5f * density
+        color = 0x99757575.toInt()
+    }
+
+    private fun eraseAlong(x0: Float, y0: Float, x1: Float, y1: Float) {
+        val inkIds = items.filter { it.tool == PlaceTool.INK && it.id !in erasedLive }.map { it.id }.toSet()
+        if (inkIds.isEmpty()) return
+        val hit = InkEraser.hits(targetsNow(), inkIds, x0, y0, x1, y1, InkEraser.RADIUS_DP * density)
+        if (hit.isNotEmpty()) {
+            erasedLive += hit
+            invalidate()
+        }
+    }
+
+    private fun onEraseTouch(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                erasedLive.clear()
+                erasePointerId = event.getPointerId(0)
+                eraseLastX = event.x
+                eraseLastY = event.y
+                eraseShowX = event.x
+                eraseShowY = event.y
+                parent?.requestDisallowInterceptTouchEvent(true)
+                eraseAlong(event.x, event.y, event.x, event.y)
+                invalidate()
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (erasePointerId < 0) return false
+                val idx = event.findPointerIndex(erasePointerId)
+                if (idx < 0) return true
+                for (h in 0 until event.historySize) {
+                    val hx = event.getHistoricalX(idx, h)
+                    val hy = event.getHistoricalY(idx, h)
+                    eraseAlong(eraseLastX, eraseLastY, hx, hy)
+                    eraseLastX = hx
+                    eraseLastY = hy
+                }
+                val x = event.getX(idx)
+                val y = event.getY(idx)
+                eraseAlong(eraseLastX, eraseLastY, x, y)
+                eraseLastX = x
+                eraseLastY = y
+                eraseShowX = x
+                eraseShowY = y
+                invalidate()
+                return true
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> return erasePointerId >= 0 // другий палець ігноруємо
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                if (erasePointerId < 0) return false
+                if (event.actionMasked == MotionEvent.ACTION_POINTER_UP &&
+                    event.getPointerId(event.actionIndex) != erasePointerId) return true
+                finishErase()
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                if (erasePointerId < 0) return false
+                cancelErase()
+                return true
+            }
+        }
+        return erasePointerId >= 0
+    }
+
+    private fun finishErase() {
+        val ids = LinkedHashSet(erasedLive)
+        erasePointerId = -1
+        eraseShowX = Float.NaN
+        eraseShowY = Float.NaN
+        // Стерті лишаються схованими, доки стан редактора не прийде без них (items сеттер очищує набір).
+        if (ids.isNotEmpty()) editListener?.onInkErased(ids) else erasedLive.clear()
+        invalidate()
+    }
+
+    private fun cancelErase() {
+        erasedLive.clear()
+        erasePointerId = -1
+        eraseShowX = Float.NaN
+        eraseShowY = Float.NaN
+        invalidate()
+    }
+
     private fun cancelStroke() {
         liveCount = 0
         drawPointerId = -1
@@ -966,6 +1080,7 @@ class MarkupOverlayView @JvmOverloads constructor(
         val offset = b.offsetTo(this) ?: return
         val zoom = b.zoom
         for (item in list) {
+            if (item.id in erasedLive) continue // стерто гумкою в поточному жесті
             val o = originPx(item, offset) ?: continue
             val activeItem = if ((isResizing && item.id == resizeId) || (isPinching && item.id == (dragId ?: selectedId))) {
                 var cur = item
@@ -984,6 +1099,9 @@ class MarkupOverlayView @JvmOverloads constructor(
             }
         }
         if (live) drawLiveStroke(canvas, zoom)
+        if (erasingEnabled && !eraseShowX.isNaN()) {
+            canvas.drawCircle(eraseShowX, eraseShowY, InkEraser.RADIUS_DP * density, eraserPaint)
+        }
 
         // Візуальні межі сторінки безпечного перетягування (DEF-03)
         if (moved && dragId != null) {

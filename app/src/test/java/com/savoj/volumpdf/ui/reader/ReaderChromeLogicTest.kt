@@ -38,7 +38,6 @@ class ReaderChromeLogicTest {
         assertFalse("пошук лише лупа в пігулці", m.searchInOverflow)
         assertFalse("«+» перенесено в «Сторінки й файл»", m.add)
         assertFalse(m.placeSave)
-        assertFalse(m.placeDone)
         assertTrue("тема читання в меню ⋮", m.readingTheme)
         assertTrue(m.documentActions)
         assertFalse(m.forms)
@@ -54,9 +53,9 @@ class ReaderChromeLogicTest {
     }
 
     @Test
-    fun `place mode keeps save done add and search in the top bar`() {
+    fun `place mode keeps save add and search in the top bar`() {
+        // D6 (рішення Власника 2026-12-03): окремої ✓ «Готово» поруч із «Зберегти» немає — вихід стрілкою «←».
         val clean = ReaderChromeLogic.menuState(true, false, 0, false, false)
-        assertTrue(clean.placeDone)
         assertTrue(clean.add)
         assertTrue("у режимі «Редагувати» пігулки немає, пошук у меню ⋮", clean.searchInOverflow)
         assertTrue("R1: «Зберегти» у режимі «Редагувати» видно завжди", clean.placeSave)
@@ -105,13 +104,15 @@ class ReaderChromeLogicTest {
             "action_tools", "action_organize_pages", "action_details", "action_reading_theme")
         assertTrue("усі очікувані пункти є в меню", order.containsAll(expected))
         assertEquals(expected, expected.sortedBy { at(it) })
-        listOf("action_search", "action_forms", "action_place_save", "action_place_done", "action_add").forEach { at(it) }
+        listOf("action_search", "action_forms", "action_place_save", "action_add").forEach { at(it) }
+        // D6: окремої ✓ «Готово» поруч із «Зберегти» немає
+        assertFalse("action_place_done" in order)
     }
 
     @Test
     fun `open failure hides every document action`() {
         val m = ReaderChromeLogic.menuState(placeMode = false, hasUnsaved = true, formFieldCount = 5, readOnlyDocument = true, openFailed = true)
-        assertEquals(ReaderChromeLogic.MenuState(false, false, false, false, false, false, false, false, false, false), m)
+        assertEquals(ReaderChromeLogic.MenuState(false, false, false, false, false, false, false, false, false), m)
     }
 
     @Test

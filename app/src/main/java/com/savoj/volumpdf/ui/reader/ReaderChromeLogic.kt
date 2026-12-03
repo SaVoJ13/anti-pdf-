@@ -32,7 +32,6 @@ object ReaderChromeLogic {
         val placeSave: Boolean,
         /** «Зберегти» активне лише за незбережених змін; без змін — сіре. */
         val placeSaveEnabled: Boolean,
-        val placeDone: Boolean,
         /** «+» у верхній панелі лише в режимі «Редагувати»; у читанні ці дії в «Сторінки й файл». */
         val add: Boolean,
         /** «Тема читання»: одне місце, меню ⋮, завжди. */
@@ -56,12 +55,11 @@ object ReaderChromeLogic {
         openFailed: Boolean,
     ): MenuState {
         if (openFailed) {
-            return MenuState(false, false, false, false, false, false, false, false, false, false)
+            return MenuState(false, false, false, false, false, false, false, false, false)
         }
         return MenuState(
             placeSave = placeMode,
             placeSaveEnabled = placeMode && hasUnsaved,
-            placeDone = placeMode,
             add = placeMode,
             readingTheme = true,
             searchInOverflow = placeMode,

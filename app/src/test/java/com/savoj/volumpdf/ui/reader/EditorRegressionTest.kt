@@ -156,6 +156,12 @@ class EditorRegressionTest {
             val fill = textFillRgb(page)
             assertNotNull(fill)
             assertRgb(blue, fill!!)
+            // QA Н-1: розмір шрифту й положення після руху/зміни розміру доходять до PDF
+            val first = textPositions(pdf).first()
+            val item = s.items.single()
+            assertEquals(20f, first.fontSizeInPt, 0.5f)
+            assertEquals(item.x, first.xDirAdj, 1f)
+            assertEquals(item.y + MarkupLayout.TEXT_ASCENT_RATIO * 20f, first.yDirAdj, 1f)
         }
     }
 
@@ -187,7 +193,16 @@ class EditorRegressionTest {
         PDDocument.load(save(s.items)).use { pdf ->
             val strokes = strokes(pdf.getPage(0))
             assertEquals(2, strokes.size)
-            strokes.forEach { assertRgb(blue, it.rgb); assertEquals(2, it.vertices.size) }
+            strokes.forEach {
+                assertRgb(blue, it.rgb)
+                assertEquals(2, it.vertices.size)
+                assertEquals(MarkupLayout.MARK_STROKE_RATIO * 30f, it.width, 0.01f) // QA Н-1: товщина ✗
+                // центр ✗ після руху: (230, 340) видимих → PDF y = 800 − 340
+                it.vertices.forEach { (vx, vy) ->
+                    assertTrue(vx in 230f - 15f..230f + 15f)
+                    assertTrue(vy in PAGE_H - 340f - 15f..PAGE_H - 340f + 15f)
+                }
+            }
         }
     }
 
@@ -200,6 +215,9 @@ class EditorRegressionTest {
             assertEquals(3f, st.width, 0.01f)
             assertRgb(blue, st.rgb)
             assertEquals(1f, st.alpha, 0.01f)
+            // QA Н-1: положення ручки після руху (+30, +40): перша точка (130, 440) → PDF (130, 800 − 440)
+            assertEquals(130f, st.vertices.first().first, 0.5f)
+            assertEquals(PAGE_H - 440f, st.vertices.first().second, 0.5f)
         }
     }
 
@@ -212,6 +230,7 @@ class EditorRegressionTest {
             val st = strokes(pdf.getPage(0)).single()
             assertEquals(8f, st.width, 0.01f)
             assertEquals(1f, st.alpha, 0.01f)
+            assertRgb(blue, st.rgb) // QA Н-1: колір маркера
         }
     }
 
@@ -451,6 +470,18 @@ class EditorRegressionTest {
             } else operands.add(t)
         }
         return out
+    }
+
+    private fun textPositions(doc: PDDocument): List<com.tom_roush.pdfbox.text.TextPosition> {
+        val all = ArrayList<com.tom_roush.pdfbox.text.TextPosition>()
+        val stripper = object : PDFTextStripper() {
+            override fun writeString(string: String, textPositions: MutableList<com.tom_roush.pdfbox.text.TextPosition>) {
+                all.addAll(textPositions)
+                super.writeString(string, textPositions)
+            }
+        }
+        stripper.getText(doc)
+        return all.filter { !it.unicode.isBlank() }
     }
 
     private fun textOps(page: PDPage): Int =

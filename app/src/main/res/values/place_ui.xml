@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Токени режиму «Редагувати» (етап A1): темна плаваюча картка параметрів, нижній рядок інструментів, палітра. -->
 <resources>
-    <dimen name="place_card_radius">24dp</dimen>
+    <dimen name="place_card_radius">16dp</dimen>
     <dimen name="place_card_elevation">8dp</dimen>
     <dimen name="place_card_margin">8dp</dimen>
-    <dimen name="place_card_max_width">420dp</dimen>
+    <dimen name="place_card_max_width">400dp</dimen>
     <dimen name="place_slot_min_size">48dp</dimen>
     <dimen name="place_swatch_size">48dp</dimen>
     <dimen name="place_card_padding">16dp</dimen>
