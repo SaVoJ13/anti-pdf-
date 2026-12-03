@@ -25,6 +25,18 @@ object ReaderChromeLogic {
     }
 
     /**
+     * Виконує рішення [leaveEdit]: поза редагуванням — лише [then]; без незбережених об'єктів — [exitEdit], потім [then];
+     * інакше — [ask] (питання «Зберегти / Не зберігати / Скасувати» саме викликає [then] після вибору).
+     */
+    fun runLeaveEdit(placeMode: Boolean, pendingItems: Int, exitEdit: () -> Unit, ask: () -> Unit, then: () -> Unit) {
+        when (leaveEdit(placeMode, pendingItems)) {
+            LeaveEdit.NOT_EDITING -> then()
+            LeaveEdit.EXIT -> { exitEdit(); then() }
+            LeaveEdit.ASK -> ask()
+        }
+    }
+
+    /**
      * Плаваюча кнопка «Редагувати» показується лише в чистому читанні: не в режимі «Редагувати» (там темна
      * панель), не коли документ не відкрився і не під час текстового пошуку (пігулка теж ховається).
      */

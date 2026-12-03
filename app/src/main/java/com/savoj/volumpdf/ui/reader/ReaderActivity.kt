@@ -889,7 +889,7 @@ class ReaderActivity : AppCompatActivity() {
         }
     }
 
-    /** «Зберегти» у панелі режиму і панель «Зберегти / Не зберігати» поза режимом: показуються при будь-яких незбережених змінах. */
+    /** «Зберегти» у панелі режиму і панель «Зберегти / Відкинути» поза режимом: показуються при будь-яких незбережених змінах. */
     private fun renderUnsavedUi() {
         val unsaved = viewModel.hasUnsaved.value
         binding.unsavedBar.visibility = if (unsaved && !viewModel.placeModeActive) View.VISIBLE else View.GONE
@@ -1067,7 +1067,7 @@ class ReaderActivity : AppCompatActivity() {
                 val access = obtainAccess()
                 if (access == null) {
                     // Пароль скасовано або документ не відкрито: режим не вмикаємо, незбережене НЕ чіпаємо
-                    // (воно лишається на панелі «Зберегти / Не зберігати» й у сховищі).
+                    // (воно лишається на панелі «Зберегти / Відкинути» й у сховищі).
                     viewModel.placeModeActive = false
                     return@launch
                 }
@@ -1127,17 +1127,16 @@ class ReaderActivity : AppCompatActivity() {
     /**
      * Виходить із режиму «Поставити» й виконує [action]. Якщо в режимі є незбережені об'єкти — діалог
      * «Зберегти / Не зберігати / Скасувати» (він враховує й зміни форм). Лише зміни форм виходу з режиму не блокують:
-     * вони лишаються в незбереженому і видимі на панелі «Зберегти / Не зберігати».
+     * вони лишаються в незбереженому і видимі на панелі «Зберегти / Відкинути».
      */
     private fun leavePlaceThen(action: () -> Unit) {
-        when (ReaderChromeLogic.leaveEdit(viewModel.placeModeActive, viewModel.editor.value.items.size)) {
-            ReaderChromeLogic.LeaveEdit.NOT_EDITING -> action()
-            ReaderChromeLogic.LeaveEdit.EXIT -> {
-                hidePlaceUi()
-                action()
-            }
-            ReaderChromeLogic.LeaveEdit.ASK -> showUnsavedDialog(action)
-        }
+        ReaderChromeLogic.runLeaveEdit(
+            placeMode = viewModel.placeModeActive,
+            pendingItems = viewModel.editor.value.items.size,
+            exitEdit = ::hidePlaceUi,
+            ask = { showUnsavedDialog(action) },
+            then = action
+        )
     }
 
     /** Вихід із читача (кнопка «назад» у тулбарі): будь-які незбережені зміни — об'єкти чи форми — запитують. */
