@@ -91,7 +91,9 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
     /**
      * Активність сама обробляє поворот (configChanges), тому вікно не перестворюється: розкладку під
-     * орієнтацію застосовуємо програмно. Ландшафт: шторка на всю висоту, полотно гнучке, кнопки внизу видимі.
+     * орієнтацію застосовуємо програмно. Ландшафт: шторка на всю висоту, дві колонки — ліворуч поле
+     * для малювання (на всю висоту, не менше 160 dp), праворуч збережені підписи, галочка й попередження;
+     * кнопки внизу. Якщо вміст однаково не вміщується (великий шрифт), він прокручується.
      */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
@@ -103,15 +105,32 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         val d = dialog as? BottomSheetDialog ?: return
         val sheet = d.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet) ?: return
         val density = resources.displayMetrics.density
-        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val landscape = isLandscape()
 
-        val rootLp = b.signatureRoot.layoutParams
-        rootLp.height = if (landscape) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
-        b.signatureRoot.layoutParams = rootLp
         val pad = ((if (landscape) 12 else 20) * density).toInt()
         // Відступи від системних панелей: кнопки завжди над навігацією, шторка не лізе під рядок стану.
         b.signatureRoot.setPadding(pad + edges.left, if (landscape) edges.top else pad, pad + edges.right, pad + edges.bottom)
         b.dragHandle.visibility = if (landscape) View.GONE else View.VISIBLE
+        b.signatureHint.visibility = if (landscape) View.GONE else View.VISIBLE
+
+        // Ті самі об'єкти переносяться між колонками: стан галочки й намальоване не губляться.
+        if (landscape) {
+            moveTo(b.savedSignaturesBlock, b.signatureSide, 0)
+            moveTo(b.checkSaveSignature, b.signatureSide, 1)
+            moveTo(b.saveReplaceHint, b.signatureSide, 2)
+        } else {
+            moveTo(b.savedSignaturesBlock, b.signatureMain, 0)
+            moveTo(b.checkSaveSignature, b.signatureMain, 2)
+            moveTo(b.saveReplaceHint, b.signatureMain, 3)
+        }
+        b.signatureSide.isVisible = landscape
+        (b.savedSignaturesBlock.layoutParams as LinearLayout.LayoutParams).topMargin =
+            ((if (landscape) 8 else 12) * density).toInt()
+
+        val bodyLp = b.signatureBody.layoutParams as LinearLayout.LayoutParams
+        bodyLp.height = if (landscape) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
+        bodyLp.weight = if (landscape) 1f else 0f
+        b.signatureBody.layoutParams = bodyLp
 
         val cardLp = b.signaturePadCard.layoutParams as LinearLayout.LayoutParams
         if (landscape) {
@@ -126,12 +145,25 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         b.signaturePadCard.layoutParams = cardLp
         renderSaved()
 
-        sheet.layoutParams.height = if (landscape) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
+        val fill = if (landscape) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
+        b.signatureScroll.layoutParams = b.signatureScroll.layoutParams.apply { height = fill }
+        sheet.layoutParams.height = fill
         sheet.requestLayout()
         val behavior = BottomSheetBehavior.from(sheet)
         behavior.skipCollapsed = true
         behavior.isFitToContents = true
+        // Ландшафт: шторку не стягнути випадково, прокручуючи вміст; закривається кнопкою «Назад» або дотиком поза нею.
+        behavior.isDraggable = !landscape
         behavior.state = BottomSheetBehavior.STATE_EXPANDED
+    }
+
+    private fun isLandscape(): Boolean =
+        resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    private fun moveTo(view: View, parent: ViewGroup, index: Int) {
+        if (view.parent === parent) return
+        (view.parent as? ViewGroup)?.removeView(view)
+        parent.addView(view, index.coerceAtMost(parent.childCount))
     }
 
     /** Читає список і мініатюри у фоні (файли малі, до 3 шт.). */
@@ -150,14 +182,18 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         }
     }
 
-    /** Мініатюри; порожньо: блок прихований (без пояснювального тексту). Ландшафт: картка й кнопка в рядок. */
+    /**
+     * Мініатюри; порожньо: блок прихований (без пояснювального тексту).
+     * Ландшафт (права колонка): мініатюри одна під одною, картка й кнопка видалення в рядок.
+     */
     private fun renderSaved() {
         val b = _binding ?: return
         val row = b.savedSignaturesRow
         row.removeAllViews()
         b.savedSignaturesBlock.isVisible = saved.isNotEmpty()
         val density = resources.displayMetrics.density
-        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val landscape = isLandscape()
+        row.orientation = if (landscape) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
         saved.forEachIndexed { index, entry ->
             val item = ItemSavedSignatureBinding.inflate(layoutInflater, row, false)
             val number = index + 1
@@ -174,7 +210,14 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
             }
             item.savedSignatureCard.layoutParams = cardLp
             val itemLp = item.root.layoutParams as LinearLayout.LayoutParams
-            if (index > 0) itemLp.marginStart = (8 * density).toInt()
+            if (landscape) {
+                itemLp.width = LinearLayout.LayoutParams.MATCH_PARENT
+                itemLp.height = LinearLayout.LayoutParams.WRAP_CONTENT
+                itemLp.weight = 0f
+                if (index > 0) itemLp.topMargin = (4 * density).toInt()
+            } else if (index > 0) {
+                itemLp.marginStart = (8 * density).toInt()
+            }
             item.root.layoutParams = itemLp
             item.savedSignatureImage.setImageBitmap(thumbs[entry.id])
             item.savedSignatureCard.contentDescription = getString(R.string.signature_saved_item_desc, number)

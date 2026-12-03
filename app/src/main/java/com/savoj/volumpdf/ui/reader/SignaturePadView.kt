@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PointF
 import android.os.Bundle
 import android.os.Parcelable
 import android.util.AttributeSet
@@ -15,15 +14,18 @@ import android.view.View
 import kotlin.math.abs
 
 private const val STATE_SUPER = "super"
-private const val STATE_COUNTS = "counts"
-private const val STATE_XY = "xy"
+// Формат 2: точки в пікселях опорного розміру. Ключі формату 1 ("counts"/"xy", частки 0..1) свідомо інші:
+// старий збережений стан просто не знаходиться й ігнорується.
+private const val STATE_REF = "v2_ref"
+private const val STATE_COUNTS = "v2_counts"
+private const val STATE_XY = "v2_xy"
 /** Межа для збереження стану (≈ 160 КБ у Bundle); довший розпис після завершення процесу не відновлюється. */
 private const val MAX_SAVED_POINTS = 20_000
 
 /**
  * Спеціалізоване полотно для створення підпису (рукописний розпис пальцем або стилусом).
- * Штрихи зберігаються в нормалізованих координатах (0..1 відносно розмірів полотна) і перемасштабовуються
- * при зміні розміру (поворот екрана); bitmap генерується за поточним розміром.
+ * Штрихи й геометрія — у [SignatureStrokes]: при зміні розміру поля (поворот екрана) підпис масштабується
+ * однаково по обох осях і центрується, пропорції не змінюються. Bitmap генерується за поточним розміром.
  * Надає метод експорту [getTransparentSignatureBitmap] з прозорим фоном та авто-обрізкою країв.
  */
 class SignaturePadView @JvmOverloads constructor(
@@ -32,11 +34,10 @@ class SignaturePadView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    /** Точки штриха в нормалізованих координатах; [path] — кеш у пікселях поточного розміру. */
-    private class SignatureStroke(val norm: MutableList<PointF>, var path: Path = Path())
-
-    private val strokes = mutableListOf<SignatureStroke>()
-    private var current: SignatureStroke? = null
+    private val model = SignatureStrokes()
+    /** Кеш контурів завершених штрихів у пікселях поточного розміру. */
+    private val paths = mutableListOf<Path>()
+    private var currentPath: Path? = null
     private var lastX = 0f
     private var lastY = 0f
 
@@ -51,39 +52,48 @@ class SignaturePadView @JvmOverloads constructor(
         strokeCap = Paint.Cap.ROUND
     }
 
-    private fun toNormX(x: Float) = if (width > 0) x / width else 0f
-    private fun toNormY(y: Float) = if (height > 0) y / height else 0f
-
-    /** Контур штриха в пікселях за нормалізованими точками й розміром [w]×[h]. */
-    private fun buildPath(norm: List<PointF>, w: Int, h: Int): Path {
+    /** Контур штриха з точок поля (x, y підряд). */
+    private fun buildPath(xy: FloatArray): Path {
         val path = Path()
-        if (norm.isEmpty()) return path
-        var lx = norm[0].x * w
-        var ly = norm[0].y * h
+        if (xy.size < 2) return path
+        var lx = xy[0]
+        var ly = xy[1]
         path.moveTo(lx, ly)
-        for (i in 1 until norm.size) {
-            val x = norm[i].x * w
-            val y = norm[i].y * h
+        var i = 2
+        while (i + 1 < xy.size) {
+            val x = xy[i]
+            val y = xy[i + 1]
             path.quadTo(lx, ly, (lx + x) / 2f, (ly + y) / 2f)
             lx = x
             ly = y
+            i += 2
         }
         path.lineTo(lx, ly)
         return path
     }
 
+    private fun rebuildPaths() {
+        paths.clear()
+        for (i in 0 until model.strokeCount) paths.add(buildPath(model.toView(model.stroke(i), width, height)))
+        rebuildCurrent()
+    }
+
+    private fun rebuildCurrent() {
+        currentPath = model.currentStroke()?.let { buildPath(model.toView(it, width, height)) }
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        for (s in strokes) s.path = buildPath(s.norm, w, h)
-        current?.let { it.path = buildPath(it.norm, w, h) }
+        model.onResize(w, h)
+        rebuildPaths()
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         paint.color = strokeColor
         paint.strokeWidth = strokeWidthPx
-        for (stroke in strokes) canvas.drawPath(stroke.path, paint)
-        current?.let { if (!it.path.isEmpty) canvas.drawPath(it.path, paint) }
+        for (p in paths) canvas.drawPath(p, paint)
+        currentPath?.let { if (!it.isEmpty) canvas.drawPath(it, paint) }
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -94,9 +104,10 @@ class SignaturePadView @JvmOverloads constructor(
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                val s = SignatureStroke(mutableListOf(PointF(toNormX(x), toNormY(y))))
-                s.path.moveTo(x, y)
-                current = s
+                val rebase = model.refWidth != width || model.refHeight != height
+                if (!model.beginStroke(x, y, width, height)) return true
+                // Поле іншого розміру, ніж там, де малювали: усе намальоване переведено в цей розмір.
+                if (rebase) rebuildPaths() else rebuildCurrent()
                 lastX = x
                 lastY = y
                 invalidate()
@@ -104,12 +115,12 @@ class SignaturePadView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_MOVE -> {
-                val s = current ?: return true
+                if (!model.hasCurrent) return true
                 val dx = abs(x - lastX)
                 val dy = abs(y - lastY)
                 if (dx >= 2f || dy >= 2f) {
-                    s.path.quadTo(lastX, lastY, (lastX + x) / 2f, (lastY + y) / 2f)
-                    s.norm.add(PointF(toNormX(x), toNormY(y)))
+                    model.addPoint(x, y, width, height)
+                    rebuildCurrent()
                     lastX = x
                     lastY = y
                     invalidate()
@@ -118,17 +129,18 @@ class SignaturePadView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_UP -> {
-                val s = current ?: return true
-                s.path.lineTo(x, y)
-                s.norm.add(PointF(toNormX(x), toNormY(y)))
-                strokes.add(s)
-                current = null
+                if (!model.hasCurrent) return true
+                model.addPoint(x, y, width, height)
+                model.endStroke()
+                currentPath = null
+                paths.add(buildPath(model.toView(model.stroke(model.strokeCount - 1), width, height)))
                 invalidate()
                 return true
             }
 
             MotionEvent.ACTION_CANCEL -> {
-                current = null
+                model.cancelStroke()
+                currentPath = null
                 invalidate()
                 return true
             }
@@ -137,22 +149,16 @@ class SignaturePadView @JvmOverloads constructor(
         return super.onTouchEvent(event)
     }
 
-    fun isEmpty(): Boolean = strokes.isEmpty() && current == null
+    fun isEmpty(): Boolean = model.isEmpty()
 
     /** Намальоване переживає завершення процесу (поворот і так не перестворює вікно). */
     override fun onSaveInstanceState(): Parcelable {
         val state = Bundle()
         state.putParcelable(STATE_SUPER, super.onSaveInstanceState())
-        val total = strokes.sumOf { it.norm.size }
-        if (total in 1..MAX_SAVED_POINTS) {
-            state.putIntArray(STATE_COUNTS, IntArray(strokes.size) { strokes[it].norm.size })
-            val xy = FloatArray(total * 2)
-            var i = 0
-            for (s in strokes) for (pt in s.norm) {
-                xy[i++] = pt.x
-                xy[i++] = pt.y
-            }
-            state.putFloatArray(STATE_XY, xy)
+        model.toState(MAX_SAVED_POINTS)?.let { s ->
+            state.putIntArray(STATE_REF, intArrayOf(s.refWidth, s.refHeight))
+            state.putIntArray(STATE_COUNTS, s.counts)
+            state.putFloatArray(STATE_XY, s.xy)
         }
         return state
     }
@@ -164,22 +170,20 @@ class SignaturePadView @JvmOverloads constructor(
         }
         @Suppress("DEPRECATION")
         super.onRestoreInstanceState(state.getParcelable(STATE_SUPER))
+        val ref = state.getIntArray(STATE_REF) ?: return
         val counts = state.getIntArray(STATE_COUNTS) ?: return
         val xy = state.getFloatArray(STATE_XY) ?: return
-        if (counts.any { it <= 0 } || counts.sum() * 2 != xy.size) return
-        strokes.clear()
-        var i = 0
-        for (n in counts) {
-            val pts = MutableList(n) { PointF(xy[i + it * 2], xy[i + it * 2 + 1]) }
-            i += n * 2
-            strokes.add(SignatureStroke(pts, buildPath(pts, width, height)))
-        }
+        if (ref.size != 2) return
+        if (!model.restore(SignatureStrokes.State(ref[0], ref[1], counts, xy))) return
+        if (width > 0 && height > 0) rebuildPaths()
         invalidate()
     }
 
     fun clear() {
-        strokes.clear()
-        current = null
+        model.clear()
+        model.onResize(width, height)
+        paths.clear()
+        currentPath = null
         invalidate()
     }
 
@@ -188,7 +192,7 @@ class SignaturePadView @JvmOverloads constructor(
      * із автоматичною обрізкою порожніх полів довкола штрихів. Розмір — поточний розмір полотна.
      */
     fun getTransparentSignatureBitmap(paddingPx: Int = 20): Bitmap? {
-        if (isEmpty() || width <= 0 || height <= 0) return null
+        if (model.strokeCount == 0 || width <= 0 || height <= 0) return null
 
         val fullBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(fullBitmap)
@@ -208,15 +212,18 @@ class SignaturePadView @JvmOverloads constructor(
         var maxX = -Float.MAX_VALUE
         var maxY = -Float.MAX_VALUE
 
-        for (stroke in strokes) {
-            canvas.drawPath(buildPath(stroke.norm, width, height), renderPaint)
-            for (pt in stroke.norm) {
-                val px = pt.x * width
-                val py = pt.y * height
+        for (i in 0 until model.strokeCount) {
+            val xy = model.toView(model.stroke(i), width, height)
+            canvas.drawPath(buildPath(xy), renderPaint)
+            var k = 0
+            while (k + 1 < xy.size) {
+                val px = xy[k]
+                val py = xy[k + 1]
                 if (px < minX) minX = px
                 if (px > maxX) maxX = px
                 if (py < minY) minY = py
                 if (py > maxY) maxY = py
+                k += 2
             }
         }
 

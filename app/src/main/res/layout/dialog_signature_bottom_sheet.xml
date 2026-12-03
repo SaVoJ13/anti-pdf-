@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    android:id="@+id/signatureRoot"
+<!--
+  Вміст шторки прокручується, якщо не вміщується (великий шрифт, малий екран у горизонтальному положенні).
+  Горизонтальне положення: код переносить збережені підписи, галочку й попередження в праву колонку
+  (signatureSide), поле для малювання займає ліву колонку на всю висоту (не менше 160 dp), кнопки внизу.
+-->
+<androidx.core.widget.NestedScrollView
+    android:id="@+id/signatureScroll"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true">
+
+<LinearLayout
+    android:id="@+id/signatureRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -21,6 +32,7 @@
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
     <TextView
+        android:id="@+id/signatureHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
@@ -28,65 +40,93 @@
         android:textAppearance="@style/TextAppearance.Material3.BodySmall"
         android:textColor="?android:attr/textColorSecondary" />
 
-    <!-- Збережені підписи (до 3): блок прихований, коли їх немає. Мініатюри додаються з коду. -->
     <LinearLayout
-        android:id="@+id/savedSignaturesBlock"
+        android:id="@+id/signatureBody"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/savedSignaturesTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/signature_saved_title"
-            android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
+        android:orientation="horizontal">
 
         <LinearLayout
-            android:id="@+id/savedSignaturesRow"
-            android:layout_width="match_parent"
+            android:id="@+id/signatureMain"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="3"
+            android:orientation="vertical">
+
+            <!-- Збережені підписи (до 3): блок прихований, коли їх немає. Мініатюри додаються з коду. -->
+            <LinearLayout
+                android:id="@+id/savedSignaturesBlock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/savedSignaturesTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/signature_saved_title"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
+
+                <LinearLayout
+                    android:id="@+id/savedSignaturesRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal" />
+
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/signaturePadCard"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_marginTop="16dp"
+                android:minHeight="160dp"
+                app:cardBackgroundColor="@android:color/white"
+                app:cardCornerRadius="12dp"
+                app:strokeColor="?attr/colorOutline"
+                app:strokeWidth="1dp">
+
+                <com.savoj.volumpdf.ui.reader.SignaturePadView
+                    android:id="@+id/signaturePadView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/checkSaveSignature"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:checked="true"
+                android:minHeight="48dp"
+                android:text="@string/signature_save_for_next" />
+
+            <TextView
+                android:id="@+id/saveReplaceHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/signature_save_replaces_oldest"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?android:attr/textColorSecondary"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <!-- Права колонка лише в горизонтальному положенні; вміст переносить код. -->
+        <LinearLayout
+            android:id="@+id/signatureSide"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal" />
+            android:layout_marginStart="16dp"
+            android:layout_weight="2"
+            android:orientation="vertical"
+            android:visibility="gone" />
 
     </LinearLayout>
-
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/signaturePadCard"
-        android:layout_width="match_parent"
-        android:layout_height="220dp"
-        android:layout_marginTop="16dp"
-        app:cardBackgroundColor="@android:color/white"
-        app:cardCornerRadius="12dp"
-        app:strokeColor="?attr/colorOutline"
-        app:strokeWidth="1dp">
-
-        <com.savoj.volumpdf.ui.reader.SignaturePadView
-            android:id="@+id/signaturePadView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-    </com.google.android.material.card.MaterialCardView>
-
-    <com.google.android.material.checkbox.MaterialCheckBox
-        android:id="@+id/checkSaveSignature"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:checked="true"
-        android:minHeight="48dp"
-        android:text="@string/signature_save_for_next" />
-
-    <TextView
-        android:id="@+id/saveReplaceHint"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/signature_save_replaces_oldest"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:textColor="?android:attr/textColorSecondary"
-        android:visibility="gone" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -122,3 +162,5 @@
     </LinearLayout>
 
 </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>
