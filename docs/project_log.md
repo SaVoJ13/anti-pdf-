@@ -1,3 +1,58 @@
+## 2026-12-03 — QA і безпека, коло 2: `feature/insert-menu-labels` (`2380183`) — **QA Verified (код)**, D1 закрито, нових дефектів немає
+
+**Простими словами**
+- Автор виправив дефект D1 з кола 1. Тепер у німецькій і іспанській пункт сканування в меню «+» теж іменник, як інші пункти: de «Scan mit Kamera», es «Escaneo con la cámara».
+- Нові назви узгоджені з наявними рядками застосунку. Зайвого в зміні немає.
+- Збірка, 524 тести й lint зелені, числа ті самі, що й у колі 1.
+- На телефоні не перевіряли: це вже є в беклозі RC4.
+
+**Що перевірено:**
+1. Дифф `3dfa4f0..2380183`: 1 коміт (`2380183 fix(reader): noun-style scan label in de/es Insert menu (QA D1)`), 4 файли, +5/−5. Змінено: `values-de/strings.xml:279`, `values-es/strings.xml:279`, очікування в `ReaderChromeLogicTest.kt:239,241` і один рядок у `CURRENT_STATE.md`. `3dfa4f0` є предком гілки, тобто історію не переписано. Код Kotlin, `core-pdf`, залежності, AGENTS.md, CLAUDE.md, конституцію й профіль не змінено.
+2. D1 закрито. de «Scan mit Kamera»: іменник `Scan` той самий, що в `scan_added_to_new_page` («Scan auf neuer Seite hinzugefügt») і `filename_scanned` (`Scan_%1$s.pdf`). es «Escaneo con la cámara»: іменник `Escaneo` той самий, що в `scan_added_to_new_page` («Escaneo añadido en una página nueva»), `filename_scanned` і `err_save_scan` («el escaneo»). Обидві назви природні й за будовою відповідають uk/ru («Скан із камери», «Скан с камеры»). Дієслівні `action_scan_short`, `tool_scan_title` і `scan_empty_action` не змінено, бо це кнопки дій поза меню.
+3. Тест оновлено синхронно з рядками: `ReaderChromeLogicTest` очікує нові значення de/es, en/uk/ru не змінено. Тест `insert menu has short noun labels in 5 languages and keeps shared tool strings` пройшов.
+4. `CURRENT_STATE.md`: змінено лише рядок «Рішення Власника 2026-12-03», доданий у цій же гілці (у `origin/main` розділу `insert-menu-labels` немає). Тепер він відповідає значенням у коді.
+5. CRLF: у диффі 0 рядків з CR (`awk '/\r$/'`). Диффів на весь файл немає (+5/−5), `git diff --check` чистий. В індексі всі 4 файли LF.
+6. Маркерів конфлікту на початку рядка в `app/src` і `docs/` немає. Секретів (паролі, ключі, токени) у диффі немає.
+
+**Числа (XML-звіти, JDK 21 `jbr-21.0.11`, `--max-workers=2 --rerun-tasks :app:testDebugUnitTest :app:lintDebug`, на `2380183`):** BUILD SUCCESSFUL. app 524 tests / 0 failures / 0 errors / 0 skipped. lint 0 errors / 0 fatal / 137 warnings. Збігається з очікуванням. Перший запуск обірвався ззовні («Gradle build daemon has been stopped: stop command received»: демон зупинив інший процес, це не збій коду). Повторний запуск тією ж командою пройшов.
+
+**Дефекти:** немає. D1 з кола 1 закрито.
+
+**Зауваження з кола 1 (не дефекти) без змін:** шапку «Останній запис» у `CURRENT_STATE.md` не оновлено. Тест перевіряє незмінність спільних рядків лише для uk.
+
+**НЕ ПЕРЕВІРЕНО:** поведінка на телефоні (4 пункти, назви, обрізання довших de/es у меню) — беклог RC4; CI.
+
+## 2026-12-03 — QA і безпека: `feature/insert-menu-labels` (`3dfa4f0`) — **QA Verified (код)**, 1 незначний дефект перекладу (не блокує)
+
+**Простими словами**
+- Перевірено нові короткі назви в меню «+»: «Зображення», «Порожня сторінка», «Сторінки з файлу», «Скан із камери». Українська й російська точно відповідають рішенню Власника.
+- Шторка інструментів, вкладка «Інструменти» й екран сканування мають ті самі назви, що й раніше: там використано старі рядки, а для меню створено окремі.
+- Збірка, 524 тести й lint зелені. Числа збігаються з тим, що написав автор.
+- Одне дрібне зауваження: у німецькій і іспанській назва сканування — дієслово («scannen», «Escanear»), а не іменник, як в інших пунктах. Пропоную «Kamera-Scan» і «Escaneo con la cámara». Це не заважає злиттю.
+- На телефоні не перевіряли: це внесено в беклог RC4.
+
+**Що перевірено:**
+1. Дифф `origin/main(516f883)...3dfa4f0`: 10 файлів, +71/−10. Змінено: рядки 5 мов (`values`, `-uk`, `-de`, `-ru`, `-es`, по +5/−1), 4 посилання в `showAddMenu()` (`ReaderActivity.kt:3070-3073`), 2 тести і 2 журнали. Нічого поза дозволеним. `core-pdf`, залежності, AGENTS.md, CLAUDE.md, конституція й профіль не змінені.
+2. Значення (`strings.xml:276-279` у кожній мові): uk збігається з рішенням дослівно. en: Image / Blank page / Pages from file / Scan with camera. de: Bild / Leere Seite / Seiten aus Datei / Mit Kamera scannen. ru: Изображение / Пустая страница / Страницы из файла / Скан с камеры. es: Imagen / Página en blanco / Páginas de un archivo / Escanear con la cámara. Терміни узгоджені з наявними рядками: Bild і Datei (`Bild hinzufügen`, `Datei hinzufügen`), imagen і archivo (`Añadir imagen`, `Añadir archivo`), «Скан» (`scan_added_to_new_page`).
+3. Спільні рядки `action_add_image`, `tool_insert_file`, `tool_scan_title` у 5 мовах не змінені. Пошук по `app/src`: `ReaderToolsBottomSheetDialogFragment.kt:57,63,117`, `ToolsActivity.kt:167-168`, `ToolsAdapter.kt:46` і `activity_scan_document.xml:21,78` беруть старі ключі. `insert_menu_*` використано лише в `showAddMenu()`.
+4. `place_add_page_short`: пошук по всьому `app/src` (main, test, усі `values*`, layout) нічого не знаходить. Збіги є лише в `docs/`. До зміни ключ використовувався тільки в `showAddMenu()`. Отже, вилучення безпечне, а збірка й lint це підтверджують.
+5. Тести змістовні. Новий `ReaderChromeLogicTest` перевіряє 20 значень у 5 мовах, наявність 4 нових ключів у тілі `showAddMenu()` і незмінність 3 спільних рядків (uk). `StringsParityTest` перевіряє наявність 4 ключів у 5 мовах.
+6. CRLF: CR немає ні в доданих, ні в контекстних рядках диффу. Перевірено `awk`, бо `grep $'\r'` у Git Bash дає хибні збіги. Диффів на весь файл немає, `git diff --check` чистий.
+7. Маркерів конфлікту на початку рядка в `app/`, `docs/`, AGENTS.md, CLAUDE.md немає. Секретів (паролі, ключі, токени) у диффі немає.
+8. `project_log.md` +13/−0, `CURRENT_STATE.md` +5/−0: зміни лише дописано. Беклог для RC4 («+» показує 4 пункти з новими назвами, додати до розд. B під час створення `RC4_CHECKLIST.md`) записано. Файлу `docs/release/RC4_CHECKLIST.md` ще немає, тож формулювання коректне.
+
+**Числа (XML-звіти, JDK 21 `jbr-21.0.11`, `--max-workers=2 --rerun-tasks :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`, на `3dfa4f0`):** BUILD SUCCESSFUL. app 524 tests / 0 failures / 0 errors / 0 skipped (56 XML). Новий тест `insert menu has short noun labels…` пройшов. lint 0 errors / 0 fatal / 137 warnings. Числа збігаються з очікуванням автора.
+
+**Дефекти:**
+- **D1 (незначний, переклад):** `app/src/main/res/values-de/strings.xml:279` «Mit Kamera scannen» і `app/src/main/res/values-es/strings.xml:279` «Escanear con la cámara» — це дієслівні форми. Решта пунктів меню й зразки uk/ru («Скан із камери», «Скан с камеры») є іменниками, тож стиль «коротко, без дієслова» тут порушено. Пропозиція: de «Kamera-Scan» або «Scan mit Kamera» (іменник `Scan` уже є в `scan_added_to_new_page`), es «Escaneo con la cámara» (іменник `Escaneo` уже є в `scan_added_to_new_page`). Якщо виправлятимуть, разом із цим оновити очікувані значення в `ReaderChromeLogicTest.kt:239,241`.
+
+**Зауваження (не дефекти):**
+- en `values/strings.xml:279` «Scan with camera»: «Scan» тут читається і як іменник, і як дієслово, тому це прийнятно. Ближче до uk було б «Scan from camera», але це на розсуд.
+- Тест перевіряє незмінність спільних рядків лише для uk і не перевіряє, що старі ключі зникли з `showAddMenu()`. Для цієї зміни цього досить.
+- Шапку «Останній запис» у `CURRENT_STATE.md` автор не оновив, тож новий розділ доданий лише в тіло файлу.
+
+**НЕ ПЕРЕВІРЕНО:** поведінка на телефоні (4 пункти, назви, обрізання довгих es/de у меню) — беклог RC4; CI.
+
 ## 2026-12-03 — Керівник проєкту (Агент 0): назви пунктів меню «+» («Вставити»), гілка `feature/insert-menu-labels`
 
 **Простими словами**
