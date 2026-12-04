@@ -27,7 +27,7 @@ class AdmobReleaseFallbackPolicyTest {
         return f.readText(Charsets.UTF_8)
     }
 
-    private val policyPath = "buildSrc/src/main/java/com/savoj/volumpdf/build/AdmobIdPolicy.java"
+    private val policyPath = "buildSrc/src/main/java/com/savoj/volumpdf/buildlogic/AdmobIdPolicy.java"
 
     @Test
     fun `without production flag every variant uses test ids and the file is not read`() {

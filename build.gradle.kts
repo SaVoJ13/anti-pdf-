@@ -7,7 +7,7 @@ plugins {
 
 // ---------------------------------------------------------------------------------------------
 // AdMob ID: тестові чи бойові (рішення Власника 2026-12-04, OWNER_INBOX п. 16, варіант А; DECISIONS.md).
-// Логіка й тести: buildSrc/src/main/java/com/savoj/volumpdf/build/AdmobIdPolicy.java (./gradlew -p buildSrc test).
+// Логіка й тести: buildSrc/src/main/java/com/savoj/volumpdf/buildlogic/AdmobIdPolicy.java (./gradlew -p buildSrc test).
 //  * Без -Pproduction=true КОЖНА збірка (debug, release, QA-копія, AAB закритого тесту) з тестовими ID Google;
 //    admob.properties не відкривається взагалі, навіть якщо лежить у корені.
 //  * -Pproduction=true: лише release бере бойові ID з admob.properties; немає файла/ключа, хибний формат

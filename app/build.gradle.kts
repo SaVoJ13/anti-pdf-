@@ -1,4 +1,4 @@
-import com.savoj.volumpdf.build.AdmobIdPolicy
+import com.savoj.volumpdf.buildlogic.AdmobIdPolicy
 import java.util.Properties
 
 plugins {

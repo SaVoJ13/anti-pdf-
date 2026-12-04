@@ -1,5 +1,5 @@
 import com.android.build.api.variant.BuildConfigField
-import com.savoj.volumpdf.build.AdmobIdPolicy
+import com.savoj.volumpdf.buildlogic.AdmobIdPolicy
 
 plugins {
     id("com.android.library")
