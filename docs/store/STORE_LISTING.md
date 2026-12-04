@@ -1,5 +1,6 @@
 # Google Play Store Listing: Anti PDF
 
+> **2026-12-04: підготовлено опис v3 (після 1.0.3) — розд. 11, 5 мов, у Play НЕ вставлено** (вставляє координатор або Власник). Розд. 1–10 нижче описують опублікований v2.
 > **СТАТУС (2026-12-02): ОПУБЛІКОВАНО в Play.** Надіслані зміни №6 (2026-12-02 20:20, «Дані для Google Play», статус «Опубліковано»; звірено в Play Console координатором). Назва варіант A, короткий і повний опис v2 на 5 мовах (uk, en-US, de-DE, ru-RU, es-ES). Рішення Власника за розд. 8: розд. 8 нижче і `DECISIONS.md` 2026-12-02. Що саме опубліковано й довжини: розд. 9.
 > _Попередній статус (до 2026-12-02 20:20, лишено як історію):_ Чернетка для Власника. Нічого не опубліковано, у Play Console нічого не вносилось.
 > **Версія 2 (2026-12-02, гілка `docs/store-listing-v2`).** Кожне твердження звірено з кодом `main` `590a617` (версія 1.0.2, код 3). Посилання на підтвердження: розд. 6 (таблиця «було → стало → підтвердження в коді»). Що з коду не підтверджується, позначено «НЕ ПЕРЕВІРЕНО» (розд. 7).
@@ -307,4 +308,209 @@
 - Країни закритого тесту Alpha (зміни №5, 2026-12-02 13:26, опубліковано 13:35): 26 (перелік у `CURRENT_STATE.md`). Мовної версії es-419 (Латинська Америка) немає, хоча є Мексика: питання Власнику `OWNER_INBOX.md` розд. «2026-12-02» п. 10.
 
 ## 10. Беклог опису (додано 2026-12-03)
-- **Після випуску RC4 у Play:** повернути в опис фразу про збережені підписи (наприклад, «Збережіть до 3 підписів і ставте їх одним дотиком»). Бібліотеку підписів злито в `main` 2026-12-03 (PR #72), тож після випуску фраза стане правдою. Перед поверненням: звірити з кодом (`A/ui/reader/SignatureLibrary.kt` `MAX_SIGNATURES = 3`; мініатюри й «Зберегти для наступного разу» в `A/ui/reader/SignatureBottomSheetDialogFragment.kt`), переконатися, що версія з бібліотекою реально вийшла в Play, оновити розд. 6 (рядок 2) і перекласти на всі 5 мов. Публікацію змін у Play виконує Власник.
+- **[ВИКОНАНО 2026-12-04: чернетка v3, розд. 11; рішення Власника — `OWNER_INBOX.md` п. 14]** **Після випуску RC4 у Play:** повернути в опис фразу про збережені підписи (наприклад, «Збережіть до 3 підписів і ставте їх одним дотиком»). Бібліотеку підписів злито в `main` 2026-12-03 (PR #72), тож після випуску фраза стане правдою. Перед поверненням: звірити з кодом (`A/ui/reader/SignatureLibrary.kt` `MAX_SIGNATURES = 3`; мініатюри й «Зберегти для наступного разу» в `A/ui/reader/SignatureBottomSheetDialogFragment.kt`), переконатися, що версія з бібліотекою реально вийшла в Play, оновити розд. 6 (рядок 2) і перекласти на всі 5 мов. Публікацію змін у Play виконує Власник.
+
+## 11. Опис v3 (після 1.0.3) — чернетка для Play, НЕ вставлено
+> Склав Керівник проєкту (Агент 0), 2026-12-04, гілка `docs/rc4-closed-prod-prep`, база `main` `8084530` (версія 1.0.3, код 4, у Play «Alpha» «Активні»). Рішення Власника 2026-12-04: `OWNER_INBOX.md` п. 14 — «так». У Play вставляє координатор або Власник; агент Play Console не відкривав.
+> **Plain text** (без markdown, Play не підтримує `**`): копіювати вміст блоків як є. Назва й короткий опис — **без змін** (розд. 1 варіант A, розд. 2). Порівняно з v2 змінено лише розділ «Редагування» і рядок про нічну тему; решту не чіпали (розд. 6 v2).
+
+### 11.1 Довжини (Python `len`; ліміти Play: повний ≤ 4000, короткий ≤ 80)
+| Мова в Play | Повний опис v3 | Повний v2 (було в Play) | Короткий (без змін) |
+|---|---|---|---|
+| uk (основна) | 2221 | 1773 | 68 |
+| en-US | 2154 | 1725 | 62 |
+| de-DE | 2341 | 1855 | 74 |
+| ru-RU | 2249 | 1798 | 68 |
+| es-ES | 2453 | 1996 | 67 |
+
+### 11.2 Що змінено і підтвердження в коді (`main` `8084530`)
+| # | Твердження v3 | Підтвердження (файл:рядок) |
+|---|---|---|
+| 1 | Панель редагування з двома режимами: «Заповнення» (текст, ✓, ✗, підпис) і «Малювання» (ручка, хайлайтер, гумка) | `A/ui/reader/EditToolbarLogic.kt:10` (`EditMode { FILL, DRAW }`), `:27-28` (`FILL_TOOLS` = TEXT, CHECK, CROSS, SIGNATURE, SELECT; `DRAW_TOOLS` = PEN, HIGHLIGHTER, ERASER, SELECT); панель `res/layout/activity_reader.xml:686` (`placeToolBar`), кнопка «Підпис» `:725` (`btnBarSignature`); перемикач режиму — рядки `edit_mode_to_fill`/`edit_mode_to_draw` (`res/values-uk/strings.xml:440-441`, `values-ru:440-441`, `values:428-429`, `values-de:428-429`, `values-es:434-435`). «Виділити» (SELECT) в описі не згадано — допоміжний інструмент |
+| 2 | Текст, ✓/✗, ручка/маркер/хайлайтер, зображення, збереження в PDF (з v2) | Без змін за змістом: `A/ui/reader/PlaceMarkupLogic.kt:23` (`PEN`, `MARKER`, `HIGHLIGHTER`); маркер — перемикач типу в картці ручки `A/ui/reader/PlaceBarController.kt:93-95`, `EditToolbarLogic.kt:105` (`INK_TYPE`); решта — розд. 6 рядки 4, 19, 20 (номери рядків там на `590a617`) |
+| 3 | Для тексту, позначок і ліній повторне натискання вибраного інструмента відкриває налаштування: колір і розмір | `EditToolbarLogic.kt:91` (`onToolTap`), `:105-108` (`toolSections`: PEN, HIGHLIGHTER, TEXT, CHECK/CROSS — усі мають `SIZE` і `COLOR`); `:109` — у підпису, «Виділити» й гумки картки немає, тому твердження обмежено текстом, позначками й лініями (зауваження QA З-1 до приміток 1.0.3) |
+| 4 | Гумка цілком стирає ще не збережені лінії | `EditToolbarLogic.kt:165-168` (`InkEraser`: весь штрих, лише незбережена розмітка сеансу; текст, ✓, ✗, підпис, зображення не чіпає); `A/ui/reader/PlaceEditor.kt:242` (`eraseInk`); `A/ui/reader/MarkupOverlayView.kt:80` (`items: List<PendingMarkup>` — лише незбережене) |
+| 5 | Підпис: намалювати, поставити, пересунути, змінити розмір (з v2) | Без змін: розд. 6 рядок 2 (переміщення й розмір `MarkupOverlayView`, номери на `590a617`) |
+| 6 | До 3 підписів можна зберегти | `A/ui/reader/SignatureLibrary.kt:90` (`MAX_SIGNATURES = 3`), `:35` (`willReplaceOldest`); галочка «Зберегти для наступного разу» `res/values-uk/strings.xml:198` (`signature_save_for_next`, 5 мов, рядок 198); збереження `A/ui/reader/SignatureBottomSheetDialogFragment.kt:284`; підказка про заміну найстарішого `:234` |
+| 7 | Зберігаються лише на цьому пристрої | Приватна папка застосунку: `SignatureLibrary.kt:6` (`filesDir/signatures/`), `:91` (`DIR_NAME`), `SignatureBottomSheetDialogFragment.kt:53-54`; виключено з хмарного бекапу й перенесення: `res/xml/data_extraction_rules.xml:8, 11`, `res/xml/backup_rules.xml:4`, `AndroidManifest.xml:13-15` (`allowBackup=false`); мережевих викликів у коді немає (розд. 6 рядок 14) |
+| 8 | Наступного разу потрібний підпис вибирається одним дотиком | Дотик по мініатюрі: `SignatureBottomSheetDialogFragment.kt:224` → `onSavedClicked` `:238-249` → `deliver`; далі `A/ui/reader/ReaderActivity.kt:668, 671-677` (`armSignature`) і підказка «Торкніться сторінки, щоб поставити підпис» (`res/values-uk/strings.xml:243`). Тобто одним дотиком підпис **вибирається**; на сторінку його ставить ще один дотик — тому в v3 «вибирається», а не «ставиться» (примітки 1.0.3 «ставити їх одним дотиком» — спрощення, див. `project_log.md` 2026-12-04) |
+| 9 | Нічна тема зберігає відтінки кольорів документа | `A/ui/reader/ReadingThemeLogic.kt:25-40` (інверсія + поворот відтінку на 180°); телефон «ок» (`NIGHT_THEME_DEVICE_CHECKLIST.md`, RC4 розд. B п. 10) |
+
+**НЕ ПЕРЕВІРЕНО (як у v2, розд. 7):** «Android 12+», виділення тексту, PDF із паролем, сканер. Нового непідтвердженого в v3 немає.
+
+### 11.3 Повний опис v3 (plain text для вставки)
+
+**uk (основна)** (2221 символів):
+
+```
+Anti PDF – це читалка й редактор PDF для щоденних документів. Файли відкриваються через системний вибір файлів Android, і застосунок обробляє їх на вашому пристрої. Застосунок не завантажує ваші документи на сервери й не потребує облікового запису.
+
+Читання
+- Плавне прокручування й масштабування жестами.
+- Теми читання: денна, нічна й сепія. Нічна тема зберігає відтінки кольорів документа.
+- Пошук і виділення тексту в документі (на Android 12+, де це підтримує системний переглядач). Пошук знаходить лише справжній текст: у сканах без текстового шару він не працює.
+- PDF із паролем.
+- Застосунок пам'ятає, де ви зупинилися.
+
+Редагування
+- Панель редагування з двома режимами: «Заповнення» (текст, ✓, ✗, підпис) і «Малювання» (ручка, хайлайтер, гумка).
+- Додавайте поверх сторінок текст, позначки ✓ і ✗, малюнки ручкою, маркером чи хайлайтером і зображення та зберігайте їх у PDF.
+- Для тексту, позначок і ліній натисніть вибраний інструмент ще раз, щоб відкрити налаштування: колір і розмір.
+- Гумка цілком стирає ще не збережені лінії.
+- Намалюйте підпис і поставте його на сторінку; його можна пересунути й змінити розмір. Можна зберегти до 3 підписів: вони зберігаються лише на цьому пристрої, а наступного разу потрібний вибирається одним дотиком.
+- Заповнюйте PDF-форми: текстові поля, прапорці й списки.
+
+Інструменти
+- Об'єднання, розділення, поворот, видалення й зміна порядку сторінок.
+- Зображення в PDF.
+- Водяні знаки (КОПІЯ, ЗРАЗОК, ЧЕРНЕТКА, КОНФІДЕНЦІЙНО або власний текст) і нумерація сторінок.
+- Стиснення PDF: три рівні, від високої якості до найменшого файлу.
+- Сканер документів: камерний сканер знаходить краї сторінки, вирівнює зображення й зберігає PDF.
+
+Реклама та приватність
+- Застосунок безкоштовний і містить рекламу (Google AdMob). Реклами немає під час читання документа й при відкритті файлу.
+- Там, де закон вимагає згоди (наприклад, у ЄЕЗ і Великій Британії), показується форма згоди Google (UMP). Вибір можна змінити в меню: «Налаштування конфіденційності».
+- Політика приватності доступна в меню: «Політика приватності».
+- Застосунок не просить широкого доступу до сховища: файли відкриваються через системний вибір.
+- Більшість функцій працює офлайн. Для реклами потрібен інтернет.
+```
+
+**en-US** (2154 символів):
+
+```
+Anti PDF is a PDF reader and editor for everyday documents. You open files through Android's system file picker, and the app processes them on your device. The app does not upload your documents to any server and does not need an account.
+
+Reading
+- Smooth scrolling and pinch-to-zoom.
+- Reading themes: day, night and sepia. The night theme keeps the colour hues of your document.
+- Text search and text selection in the document (on Android 12+, where the system viewer supports it). Search finds real text only: scanned pages without a text layer are not searchable.
+- Password-protected PDFs.
+- The app remembers where you stopped reading.
+
+Editing
+- An editing toolbar with two modes: Fill in (text, ✓, ✗, signature) and Draw (pen, highlighter, eraser).
+- Add text, ✓ and ✗ marks, pen, marker and highlighter drawings and images on top of pages, and save them into the PDF.
+- For text, marks and lines, tap the selected tool again to open its settings: colour and size.
+- The eraser removes whole strokes that have not been saved yet.
+- Draw a signature and place it on a page, then move it and change its size. Save up to 3 signatures: they are kept only on this device, and next time you pick one with a single tap.
+- Fill in PDF forms: text fields, checkboxes and lists.
+
+Tools
+- Merge, split, rotate, delete and reorder pages.
+- Images to PDF.
+- Watermarks (COPY, SAMPLE, DRAFT, CONFIDENTIAL or your own text) and page numbers.
+- Compress PDF to a smaller size: three levels, from high quality to the smallest file.
+- Document scanner: the camera scanner finds the page edges, straightens the image and saves a PDF.
+
+Ads and privacy
+- The app is free and contains ads (Google AdMob). There are no ads while you read a document or when you open a file.
+- Where the law requires consent (for example, in the EEA and the UK), a Google consent form (UMP) is shown. You can change your choice any time in the menu: "Privacy settings".
+- The privacy policy is available in the menu: "Privacy policy".
+- The app does not ask for broad storage access: files are opened through the system file picker.
+- Most features work offline. Ads need the internet.
+```
+
+**de-DE** (2341 символів):
+
+```
+Anti PDF ist ein PDF-Reader und -Editor für den Alltag. Dateien werden über die Android-Dateiauswahl geöffnet, und die App verarbeitet sie auf Ihrem Gerät. Die App lädt Ihre Dokumente nicht auf Server hoch und benötigt kein Konto.
+
+Lesen
+- Flüssiges Scrollen und Pinch-to-Zoom.
+- Lesemodi: Tag, Nacht und Sepia. Der Nachtmodus behält die Farbtöne des Dokuments.
+- Textsuche und Textauswahl im Dokument (ab Android 12, wo der System-Viewer dies unterstützt). Die Suche findet nur echten Text: In Scans ohne Textebene funktioniert sie nicht.
+- Passwortgeschützte PDFs.
+- Die App merkt sich die zuletzt gelesene Stelle.
+
+Bearbeiten
+- Bearbeitungsleiste mit zwei Modi: Ausfüllen (Text, ✓, ✗, Unterschrift) und Zeichnen (Stift, Textmarker, Radierer).
+- Text, Häkchen (✓) und Kreuze (✗), Zeichnungen mit Stift, Marker oder Textmarker und Bilder auf Seiten einfügen und im PDF speichern.
+- Für Text, Zeichen und Linien erneut auf das gewählte Werkzeug tippen, um die Einstellungen zu öffnen: Farbe und Größe.
+- Der Radierer löscht noch nicht gespeicherte Linien ganz.
+- Unterschrift zeichnen und auf eine Seite setzen, danach verschieben und die Größe ändern. Bis zu 3 Unterschriften lassen sich speichern: Sie bleiben nur auf diesem Gerät, und beim nächsten Mal wählen Sie eine mit einem Tipp aus.
+- PDF-Formulare ausfüllen: Textfelder, Kontrollkästchen und Listen.
+
+Werkzeuge
+- Seiten zusammenführen, teilen, drehen, löschen und neu ordnen.
+- Bilder zu PDF.
+- Wasserzeichen (KOPIE, MUSTER, ENTWURF, VERTRAULICH oder eigener Text) und Seitenzahlen.
+- PDF komprimieren: drei Stufen, von hoher Qualität bis zur kleinsten Datei.
+- Dokumentenscanner: Der Kamera-Scanner erkennt die Seitenränder, begradigt das Bild und speichert ein PDF.
+
+Werbung und Datenschutz
+- Die App ist kostenlos und enthält Werbung (Google AdMob). Beim Lesen und beim Öffnen einer Datei wird keine Werbung gezeigt.
+- Wo das Gesetz eine Einwilligung verlangt (zum Beispiel im EWR und in Großbritannien), wird ein Google-Einwilligungsformular (UMP) angezeigt. Ihre Wahl können Sie jederzeit im Menü ändern: "Datenschutzeinstellungen".
+- Die Datenschutzerklärung finden Sie im Menü: "Datenschutzerklärung".
+- Die App verlangt keinen umfassenden Speicherzugriff: Dateien werden über die Systemauswahl geöffnet.
+- Die meisten Funktionen arbeiten offline. Werbung benötigt Internet.
+```
+
+**ru-RU** (2249 символів):
+
+```
+Anti PDF это программа для чтения и редактирования PDF. Файлы открываются через системный выбор файлов Android, и приложение обрабатывает их на вашем устройстве. Приложение не загружает документы на серверы и не требует учётной записи.
+
+Чтение
+- Плавная прокрутка и масштабирование жестами.
+- Темы чтения: дневная, ночная и сепия. Ночная тема сохраняет оттенки цветов документа.
+- Поиск и выделение текста в документе (на Android 12+, где это поддерживает системный просмотрщик). Поиск находит только настоящий текст: в сканах без текстового слоя он не работает.
+- PDF с паролем.
+- Приложение помнит, где вы остановились.
+
+Редактирование
+- Панель редактирования с двумя режимами: «Заполнение» (текст, ✓, ✗, подпись) и «Рисование» (ручка, выделитель, ластик).
+- Добавляйте поверх страниц текст, отметки ✓ и ✗, рисунки ручкой, маркером или выделителем и изображения и сохраняйте их в PDF.
+- Для текста, отметок и линий нажмите выбранный инструмент ещё раз, чтобы открыть настройки: цвет и размер.
+- Ластик целиком стирает ещё не сохранённые линии.
+- Нарисуйте подпись и поставьте её на страницу; её можно передвинуть и изменить размер. Можно сохранить до 3 подписей: они хранятся только на этом устройстве, а в следующий раз нужная выбирается одним касанием.
+- Заполняйте PDF-формы: текстовые поля, флажки и списки.
+
+Инструменты
+- Объединение, разделение, поворот, удаление и перестановка страниц.
+- Изображения в PDF.
+- Водяные знаки (КОПИЯ, ОБРАЗЕЦ, ЧЕРНОВИК, КОНФИДЕНЦИАЛЬНО или свой текст) и нумерация страниц.
+- Сжатие PDF: три уровня, от высокого качества до самого маленького файла.
+- Сканер документов: камерный сканер находит края страницы, выравнивает изображение и сохраняет PDF.
+
+Реклама и конфиденциальность
+- Приложение бесплатное и содержит рекламу (Google AdMob). Рекламы нет во время чтения документа и при открытии файла.
+- Там, где закон требует согласия (например, в ЕЭЗ и Великобритании), показывается форма согласия Google (UMP). Выбор можно изменить в меню: «Настройки конфиденциальности».
+- Политика конфиденциальности доступна в меню: «Политика конфиденциальности».
+- Приложение не просит широкого доступа к хранилищу: файлы открываются через системный выбор.
+- Большинство функций работает офлайн. Для рекламы нужен интернет.
+```
+
+**es-ES** (2453 символів):
+
+```
+Anti PDF es un lector y editor de PDF para documentos de uso diario. Los archivos se abren con el selector de archivos del sistema Android y la aplicación los procesa en tu dispositivo. La aplicación no sube tus documentos a ningún servidor y no necesita una cuenta.
+
+Lectura
+- Desplazamiento fluido y zoom con los dedos.
+- Temas de lectura: día, noche y sepia. El tema nocturno conserva los tonos de color del documento.
+- Búsqueda y selección de texto en el documento (en Android 12 o superior, donde lo admite el visor del sistema). La búsqueda solo encuentra texto real: no funciona en escaneos sin capa de texto.
+- PDF protegidos con contraseña.
+- La aplicación recuerda dónde dejaste de leer.
+
+Edición
+- Barra de edición con dos modos: Rellenar (texto, ✓, ✗, firma) y Dibujar (bolígrafo, resaltador, borrador).
+- Añade sobre las páginas texto, marcas ✓ y ✗, dibujos con bolígrafo, rotulador o resaltador e imágenes, y guárdalos en el PDF.
+- Para texto, marcas y líneas, toca de nuevo la herramienta elegida para abrir sus ajustes: color y tamaño.
+- El borrador elimina enteros los trazos aún no guardados.
+- Dibuja tu firma y colócala en una página; después puedes moverla y cambiar su tamaño. Puedes guardar hasta 3 firmas: se quedan solo en este dispositivo y la próxima vez eliges la que necesites con un toque.
+- Rellena formularios PDF: campos de texto, casillas y listas.
+
+Herramientas
+- Combina, divide, gira, elimina y reordena páginas.
+- Imágenes a PDF.
+- Marcas de agua (COPIA, MUESTRA, BORRADOR, CONFIDENCIAL o un texto propio) y números de página.
+- Comprime el PDF para que pese menos: tres niveles, desde alta calidad hasta el archivo más pequeño.
+- Escáner de documentos: el escáner con la cámara detecta los bordes de la página, endereza la imagen y guarda un PDF.
+
+Anuncios y privacidad
+- La aplicación es gratuita y contiene anuncios (Google AdMob). No se muestran anuncios mientras lees un documento ni al abrir un archivo.
+- Donde la ley exige consentimiento (por ejemplo, en el EEE y el Reino Unido) se muestra un formulario de consentimiento de Google (UMP). Puedes cambiar tu elección en cualquier momento en el menú: «Ajustes de privacidad».
+- La política de privacidad está disponible en el menú: «Política de privacidad».
+- La aplicación no pide acceso amplio al almacenamiento: los archivos se abren con el selector del sistema.
+- La mayoría de las funciones se pueden usar sin conexión. Los anuncios necesitan internet.
+```
