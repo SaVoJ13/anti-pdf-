@@ -1,3 +1,4 @@
+import com.savoj.volumpdf.build.AdmobIdPolicy
 import java.util.Properties
 
 plugins {
@@ -48,15 +49,9 @@ android {
         }
     }
 
-    // AdMob Application ID у маніфест: debug завжди тестовий, release з admob.properties (див. кореневий build.gradle.kts)
-    @Suppress("UNCHECKED_CAST")
-    val admob = rootProject.extra["admob"] as Map<String, String>
+    // AdMob Application ID у маніфест ставить androidComponents.onVariants нижче (правило AdmobIdPolicy, варіант А).
     buildTypes {
-        debug {
-            manifestPlaceholders["admobAppId"] = admob.getValue("testAppId")
-        }
         release {
-            manifestPlaceholders["admobAppId"] = admob.getValue("releaseAppId")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -119,49 +114,73 @@ dependencies {
     testImplementation("org.mockito:mockito-core:5.15.2")
 }
 
-// Перевірка склеєного маніфесту: debug лише тестовий AdMob Application ID, release збігається з конфігурацією.
-// Падає при розбіжності. Підключено до check і (після збірки) до assemble/bundleRelease.
-@Suppress("UNCHECKED_CAST")
-val admobCfg = rootProject.extra["admob"] as Map<String, String>
+
+// AdMob Application ID (рішення Власника 2026-12-04, OWNER_INBOX п. 16, варіант А; логіка й тести: buildSrc AdmobIdPolicy).
+//  * Без -Pproduction=true усі варіанти тестові; admob.properties не відкривається.
+//  * -Pproduction=true: бойовий лише release (файл читається ліниво, коли збирається саме release).
+//  * -Pproduction=true + applicationIdSuffix / змінений applicationId (QA-копія): збірка падає одразу.
+// verifyAdmob<Variant>Manifest перевіряє склеєний маніфест і (через :core-ads) ID блоків у BuildConfig;
+// у лог іде лише «тестовий»/«бойовий», без кодів. Запускається після assemble/bundle кожного варіанта і в check.
+val admobProduction = AdmobIdPolicy.isProductionFlag(findProperty("production"))
+val admobFile: File = rootProject.file("admob.properties")
 
 abstract class VerifyAdmobManifestTask : DefaultTask() {
     @get:InputFile abstract val manifest: RegularFileProperty
-    @get:Input abstract val expectedAppId: Property<String>
     @get:Input abstract val variantName: Property<String>
-    @get:Input abstract val testPublisher: Property<String>
-    @get:Input abstract val mustBeTest: Property<Boolean>
+    @get:Input abstract val release: Property<Boolean>
+    @get:Input abstract val production: Property<Boolean>
+    @get:Input abstract val applicationId: Property<String>
+    @get:Internal abstract val admobFile: RegularFileProperty
+
+    init {
+        outputs.upToDateWhen { false }
+    }
 
     @TaskAction
     fun verify() {
+        val v = variantName.get()
         val text = manifest.get().asFile.readText()
-        val m = Regex("""com\.google\.android\.gms\.ads\.APPLICATION_ID"\s+android:value="([^"]*)"""").find(text)
-            ?: throw GradleException("AdMob: у склеєному маніфесті ${variantName.get()} немає APPLICATION_ID")
-        val actual = m.groupValues[1]
-        if (actual != expectedAppId.get()) {
-            throw GradleException("AdMob: Application ID у маніфесті ${variantName.get()} не збігається з очікуваним")
-        }
-        if (mustBeTest.get() && !actual.startsWith(testPublisher.get())) {
-            throw GradleException("AdMob: у ${variantName.get()} знайдено НЕ тестовий Application ID")
-        }
-        println("AdMob: маніфест ${variantName.get()} OK (${if (actual.startsWith(testPublisher.get())) "тестовий" else "бойовий"} Application ID)")
+        val actual = Regex("""com\.google\.android\.gms\.ads\.APPLICATION_ID"\s+android:value="([^"]*)"""")
+            .find(text)?.groupValues?.get(1).orEmpty()
+        val qaCopy = AdmobIdPolicy.isQaCopy(null, applicationId.get())
+        val ids = AdmobIdPolicy.select(production.get(), release.get(), qaCopy, admobFile.get().asFile)
+        val label = AdmobIdPolicy.verify("Application ID у склеєному маніфесті", v, actual, ids, ids.appId)
+        println("AdMob: маніфест $v OK ($label Application ID)")
     }
 }
 
 androidComponents {
-    onVariants { variant ->
-        val isDebug = variant.buildType == "debug"
-        val cap = variant.name.replaceFirstChar { it.uppercase() }
-        val t = tasks.register<VerifyAdmobManifestTask>("verifyAdmob${cap}Manifest") {
-            manifest.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST))
-            expectedAppId.set(if (isDebug) admobCfg.getValue("testAppId") else admobCfg.getValue("releaseAppId"))
-            variantName.set(variant.name)
-            testPublisher.set(admobCfg.getValue("testPublisher"))
-            mustBeTest.set(isDebug)
+    // Прапорець + будь-який applicationIdSuffix або змінений applicationId = QA-копія з бойовою рекламою: заборонено.
+    finalizeDsl { ext ->
+        if (admobProduction) {
+            val suffixes = listOfNotNull(ext.defaultConfig.applicationIdSuffix) +
+                ext.buildTypes.mapNotNull { it.applicationIdSuffix } +
+                ext.productFlavors.mapNotNull { it.applicationIdSuffix }
+            val otherIds = listOfNotNull(ext.defaultConfig.applicationId) + ext.productFlavors.mapNotNull { it.applicationId }
+            AdmobIdPolicy.requireNotQaCopy(
+                true,
+                suffixes.any { it.isNotBlank() } || otherIds.any { it != AdmobIdPolicy.BASE_APPLICATION_ID }
+            )
         }
-        if (isDebug) {
+    }
+    onVariants { variant ->
+        val isRelease = variant.buildType == "release"
+        val cap = variant.name.replaceFirstChar { it.uppercase() }
+        variant.manifestPlaceholders.put("admobAppId", variant.applicationId.map { appId ->
+            AdmobIdPolicy.select(admobProduction, isRelease, AdmobIdPolicy.isQaCopy(null, appId), admobFile).appId
+        })
+        val t = tasks.register<VerifyAdmobManifestTask>("verifyAdmob${cap}Manifest") {
+            dependsOn(":core-ads:verifyAdmob${cap}AdUnits")
+            manifest.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST))
+            variantName.set(variant.name)
+            release.set(isRelease)
+            production.set(admobProduction)
+            applicationId.set(variant.applicationId)
+            admobFile.set(rootProject.layout.projectDirectory.file("admob.properties"))
+        }
+        tasks.matching { it.name == "assemble$cap" || it.name == "bundle$cap" }.configureEach { finalizedBy(t) }
+        if (!isRelease) {
             tasks.matching { it.name == "check" }.configureEach { dependsOn(t) }
-        } else {
-            tasks.matching { it.name == "assemble$cap" || it.name == "bundle$cap" }.configureEach { finalizedBy(t) }
         }
     }
 }
