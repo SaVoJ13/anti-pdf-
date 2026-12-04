@@ -7,10 +7,13 @@ import org.junit.Test
 import java.io.File
 
 /**
- * «Release без admob.properties»: у репозиторії не має бути бойових AdMob ID, а кореневий build.gradle.kts
- * має лишатися політикою «немає файла => release з тестовими ID Google; -Pproduction=true => збірка падає».
- * Тест читає вихідний код (сканер), а не запускає Gradle; фактичний release-маніфест перевіряє задача
- * :app:verifyAdmobReleaseManifest (див. запис у docs/project_log.md).
+ * Правило AdMob ID (рішення Власника 2026-12-04, варіант А): бойові ID лише з -Pproduction=true і лише в release;
+ * без прапорця всі збірки тестові, admob.properties не читається; прапорець + QA-копія => збірка падає.
+ * Повна матриця перевіряється юніт-тестами логіки: buildSrc/src/test/.../AdmobIdPolicyTest.java
+ * (./gradlew -p buildSrc test). Цей тест читає вихідний код (сканер) і стежить, щоб Gradle-скрипти
+ * брали ID лише через AdmobIdPolicy, а в репозиторії не було бойових ID. Фактичні маніфест і BuildConfig
+ * перевіряють задачі :app:verifyAdmob<Variant>Manifest і :core-ads:verifyAdmob<Variant>AdUnits.
+ * (Попередній контракт «немає файла => тестові, файл є => бойові навіть без прапорця» замінено, DECISIONS.md 2026-12-04.)
  */
 class AdmobReleaseFallbackPolicyTest {
 
@@ -24,21 +27,34 @@ class AdmobReleaseFallbackPolicyTest {
         return f.readText(Charsets.UTF_8)
     }
 
+    private val policyPath = "buildSrc/src/main/java/com/savoj/volumpdf/buildlogic/AdmobIdPolicy.java"
+
     @Test
-    fun `without admob properties release falls back to Google test ids`() {
-        val gradle = text("build.gradle.kts")
-        val noFile = gradle.substringAfter("if (!file.isFile) {").substringBefore("} else {")
-        assertTrue("fallback має брати тестові ID", noFile.contains("release = test"))
-        assertTrue("fallback має позначати releaseIsTest", noFile.contains("releaseIsTest = true"))
-        assertFalse("fallback не має читати бойових значень", noFile.contains("getProperty"))
+    fun `without production flag every variant uses test ids and the file is not read`() {
+        val policy = text(policyPath)
+        val select = policy.substringAfter("public static AdmobIds select(").substringBefore("public static void requireNotQaCopy(")
+        assertTrue(select.contains("if (!productionFlag || !release) {"))
+        assertTrue("без прапорця має повертатися TEST до читання файла",
+            select.indexOf("return TEST;") in 0 until select.indexOf("readProduction("))
+        // Скрипти беруть ID лише через AdmobIdPolicy і самі admob.properties не розбирають.
+        listOf("build.gradle.kts", "app/build.gradle.kts", "core-ads/build.gradle.kts").forEach { path ->
+            val gradle = text(path)
+            assertFalse("$path не має читати ключів admob.* напряму", gradle.contains("getProperty(\"admob."))
+            assertFalse("$path не має старої карти rootProject.extra[\"admob\"]", gradle.contains("extra[\"admob\"]"))
+        }
+        assertTrue(text("app/build.gradle.kts").contains("AdmobIdPolicy.select(admobProduction"))
+        assertTrue(text("core-ads/build.gradle.kts").contains("AdmobIdPolicy.select(admobProduction"))
     }
 
     @Test
-    fun `production flag fails the build when admob properties is missing or has test ids`() {
-        val gradle = text("build.gradle.kts")
-        val noFile = gradle.substringAfter("if (!file.isFile) {").substringBefore("release = test")
-        assertTrue(noFile.contains("if (production)") && noFile.contains("fail("))
-        assertTrue(gradle.contains("if (releaseIsTest && production) fail("))
+    fun `production flag fails without file and with a qa copy`() {
+        val policy = text(policyPath)
+        assertTrue(policy.contains("-Pproduction=true, але немає admob.properties"))
+        assertTrue(policy.contains("-Pproduction=true, але в admob.properties тестові ID Google."))
+        assertTrue(policy.contains("Бойова реклама в QA-копії заборонена"))
+        val app = text("app/build.gradle.kts")
+        assertTrue("finalizeDsl має забороняти прапорець із applicationIdSuffix",
+            app.contains("finalizeDsl") && app.contains("AdmobIdPolicy.requireNotQaCopy("))
     }
 
     @Test
@@ -53,7 +69,7 @@ class AdmobReleaseFallbackPolicyTest {
     @Test
     fun `source code has no non-test ad mob ids`() {
         val idRe = Regex("""ca-app-pub-(\d{16})[~/]\d{10}""")
-        val dirs = listOf("app/src", "core-ads/src", "core-pdf/src")
+        val dirs = listOf("app/src", "core-ads/src", "core-pdf/src", "buildSrc/src/main")
         val offenders = ArrayList<String>()
         dirs.forEach { d ->
             File(repoRoot, d).walkTopDown()
@@ -65,7 +81,8 @@ class AdmobReleaseFallbackPolicyTest {
                 }
         }
         assertEquals("бойові ID у коді: $offenders", emptyList<String>(), offenders)
-        val gradle = text("build.gradle.kts") + text("app/build.gradle.kts") + text("core-ads/build.gradle.kts")
+        val gradle = text("build.gradle.kts") + text("app/build.gradle.kts") + text("core-ads/build.gradle.kts") +
+            text("buildSrc/build.gradle.kts")
         idRe.findAll(gradle).forEach { assertEquals(testPublisher.removePrefix("ca-app-pub-"), it.groupValues[1]) }
     }
 }

@@ -6,9 +6,8 @@ import org.junit.Test
 
 /**
  * Захист від випадкових бойових ID у debug. Unit-тести виконуються на debug-варіанті, тож
- * BuildConfig тут завжди збирається з гілки debug (rootProject build.gradle.kts, блок «AdMob ID»).
- * Release без admob.properties перевіряється командами в docs/release/ADMOB_SETUP.md (розділ для розробника)
- * та Gradle-задачею :app:verifyAdmobReleaseManifest.
+ * BuildConfig тут завжди тестовий (правило buildSrc AdmobIdPolicy, варіант А; матриця в AdmobIdPolicyTest).
+ * Release перевіряють Gradle-задачі :core-ads:verifyAdmobReleaseAdUnits і :app:verifyAdmobReleaseManifest.
  */
 class AdIdsConfigTest {
 

@@ -1,7 +1,8 @@
 # Копія цього файла називається admob.properties (він у .gitignore і НІКОЛИ не потрапляє в git).
 # Заповни своїми значеннями з консолі AdMob. Реальні значення тут не вказуємо навмисно.
-# Без admob.properties release збирається з ТЕСТОВИМИ ID Google (з помітним попередженням).
-# debug завжди використовує тестові ID і цей файл ігнорує.
+# Файл читається ЛИШЕ release-збіркою з прапорцем -Pproduction=true (рішення Власника 2026-12-04, варіант А).
+# Будь-яка інша збірка (debug, release без прапорця, QA-копія, AAB закритого тесту) бере тестові ID Google
+# і цей файл ігнорує. -Pproduction=true без файла, без ключа або разом з applicationIdSuffix: збірка падає.
 # Покрокова інструкція: docs/release/ADMOB_SETUP.md
 
 # ID застосунку AdMob (Android). Має вигляд ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY (із тильдою ~)

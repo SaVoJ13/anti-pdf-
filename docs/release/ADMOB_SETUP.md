@@ -3,9 +3,10 @@
 > Простими словами: зараз у застосунку **тестова реклама** Google (безпечна, грошей не приносить). Щоб реклама приносила дохід, треба один раз створити застосунок і два рекламні блоки в AdMob і вписати три числові коди у файл на комп'ютері. Нічого програмувати не потрібно. Усі дії в AdMob виконує лише Власник (розд. 3.2 конституції). Реальні коди **не** надсилай у чат і не додавай у git.
 
 ## Що працює за замовчуванням
-- **Debug-збірка** (для перевірок і телефона) завжди має тестові коди Google. Файл `admob.properties` вона ігнорує.
-- **Release без файла `admob.properties`** збирається з тестовими кодами і показує в консолі помітне попередження («УВАГА (AdMob)…»).
-- **Release з `-Pproduction=true`** збирається ЛИШЕ з вашими справжніми кодами. Якщо файла немає, він неповний або в ньому тестові коди, збірка зупиняється з поясненням. Це захист від помилкового випуску без реклами.
+- **Правило з 2026-12-04 (рішення Власника, варіант А):** ваші справжні коди потрапляють у збірку **лише** з прапорцем `-Pproduction=true` і лише в release.
+- **Debug-збірка** (для перевірок і телефона) завжди має тестові коди Google, з прапорцем теж.
+- **Release без `-Pproduction=true`** (зокрема QA-копії й AAB для закритих тестів) завжди з тестовими кодами, навіть якщо `admob.properties` лежить у корені: файл навіть не відкривається.
+- **Release з `-Pproduction=true`** збирається ЛИШЕ з вашими справжніми кодами. Якщо файла немає, не вистачає рядка, він хибний або в ньому тестові коди, збірка зупиняється з поясненням. Прапорець разом із QA-суфіксом (`applicationIdSuffix`) теж зупиняє збірку.
 
 ## Крок 1. Створи застосунок і блоки в AdMob (у браузері, акаунт AdMob)
 Назви кнопок у консолі AdMob можуть трохи відрізнятися; шукай схожі.
@@ -43,7 +44,7 @@ $env:JAVA_HOME = "C:\Users\cocro\.jdks\jbr-21.0.11"
 .\gradlew.bat :app:bundleRelease -Pproduction=true
 ```
 
-Успіх: у кінці `BUILD SUCCESSFUL` і рядок `AdMob: маніфест release OK (бойовий Application ID)`. Готовий файл: `app\build\outputs\bundle\release\app-release.aab`.
+Успіх: у кінці `BUILD SUCCESSFUL` і рядки `AdMob: ID блоків release OK (бойовий)` та `AdMob: маніфест release OK (бойовий Application ID)`. Готовий файл: `app\build\outputs\bundle\release\app-release.aab`.
 Якщо збірка зупинилась з повідомленням, що починається з «AdMob:», у ньому написано, що виправити (немає файла, не вистачає рядка, переплутано `~` і `/`, у файлі тестові коди).
 
 ## Чого НЕ робити
@@ -52,6 +53,6 @@ $env:JAVA_HOME = "C:\Users\cocro\.jdks\jbr-21.0.11"
 - Після зміни кодів новий блок може починати показувати рекламу не одразу (AdMob потрібен час).
 
 ## Для розробника (довідка)
-- Логіка: кореневий `build.gradle.kts` (блок «AdMob ID»), `core-ads/build.gradle.kts` (BuildConfig `ADMOB_BANNER_AD_UNIT_ID`, `ADMOB_INTERSTITIAL_AD_UNIT_ID`, `ADMOB_USING_TEST_IDS`), `app/build.gradle.kts` (manifest placeholder `admobAppId`, задача `verifyAdmob<Variant>Manifest`).
-- Перевірки: `:core-ads:testDebugUnitTest` (`AdIdsConfigTest`: debug тільки тестові ID); `:app:verifyAdmobDebugManifest` (у склеєному маніфесті debug лише тестовий Application ID; входить у `:app:check`); `:app:verifyAdmobReleaseManifest` після `assembleRelease`/`bundleRelease`.
-- Сценарії (перевірено 2026-11-18, див. `project_log.md`): без файла release тестовий + попередження; `-Pproduction=true` без файла падає; неповний або хибний файл падає завжди; файл із тестовими ID + `-Pproduction=true` падає; debug завжди тестовий.
+- Логіка (з 2026-12-04): правило `AdmobIdPolicy` у `buildSrc/src/main/java/com/savoj/volumpdf/buildlogic/AdmobIdPolicy.java`; `core-ads/build.gradle.kts` (BuildConfig `ADMOB_BANNER_AD_UNIT_ID`, `ADMOB_INTERSTITIAL_AD_UNIT_ID`, `ADMOB_USING_TEST_IDS` через `androidComponents.onVariants`, задача `verifyAdmob<Variant>AdUnits`), `app/build.gradle.kts` (manifest placeholder `admobAppId`, заборона прапорця з суфіксом у `finalizeDsl`, задача `verifyAdmob<Variant>Manifest`).
+- Перевірки: `./gradlew -p buildSrc test` (`AdmobIdPolicyTest`, матриця 16 випадків на фейкових значеннях); `:core-ads:testDebugUnitTest` (`AdIdsConfigTest`: debug тільки тестові ID); `:app:testDebugUnitTest` (`AdmobReleaseFallbackPolicyTest`: бойових ID у репозиторії немає); `:app:verifyAdmob<Variant>Manifest` і `:core-ads:verifyAdmob<Variant>AdUnits` після `assemble`/`bundle` (debug ще й у `check`), у лозі лише «тестовий»/«бойовий».
+- Сценарії 2026-11-18 (історія, правило змінено 2026-12-04): без файла release тестовий + попередження; файл без прапорця давав бойові ID. Чинні сценарії: `docs/release/ADMOB_PRODUCTION_PLAN.md`, розд. 3.
