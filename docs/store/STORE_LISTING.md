@@ -310,7 +310,8 @@
 ## 10. Беклог опису (додано 2026-12-03)
 - **[ВИКОНАНО 2026-12-04: чернетка v3, розд. 11; рішення Власника — `OWNER_INBOX.md` п. 14]** **Після випуску RC4 у Play:** повернути в опис фразу про збережені підписи (наприклад, «Збережіть до 3 підписів і ставте їх одним дотиком»). Бібліотеку підписів злито в `main` 2026-12-03 (PR #72), тож після випуску фраза стане правдою. Перед поверненням: звірити з кодом (`A/ui/reader/SignatureLibrary.kt` `MAX_SIGNATURES = 3`; мініатюри й «Зберегти для наступного разу» в `A/ui/reader/SignatureBottomSheetDialogFragment.kt`), переконатися, що версія з бібліотекою реально вийшла в Play, оновити розд. 6 (рядок 2) і перекласти на всі 5 мов. Публікацію змін у Play виконує Власник.
 
-## 11. Опис v3 (після 1.0.3) — чернетка для Play, НЕ вставлено
+## 11. Опис v3 (після 1.0.3) — ВСТАВЛЕНО в Play 2026-12-04 (надіслані зміни №8, «Перевіряється»)
+> **Статус 2026-12-04 (рішення Власника, `OWNER_INBOX.md` п. 17):** координатор вставив v3 у Play 2026-12-04 — 5 мов, лише «Повний опис»; назва й короткий опис без змін. Надіслані зміни №8 о 7:22, статус «Перевіряється». Довжини в Play: uk 2221, es 2453, en 2154, de 2349, ru 2249 (збігаються з розд. 11.1). Німецький текст у Play вже з виправленням QA: «Für Text, Häkchen, Kreuze und Linien …» замість «Für Text, Zeichen und Linien …»; те саме виправлення застосовано нижче в 11.3 (гілка `feature/admob-production-flag`). Агент Play Console не відкривав; статус — зі слів координатора, НЕ ПЕРЕВІРЕНО агентом.
 > Склав Керівник проєкту (Агент 0), 2026-12-04, гілка `docs/rc4-closed-prod-prep`, база `main` `8084530` (версія 1.0.3, код 4, у Play «Alpha» «Активні»). Рішення Власника 2026-12-04: `OWNER_INBOX.md` п. 14 — «так». У Play вставляє координатор або Власник; агент Play Console не відкривав.
 > **Plain text** (без markdown, Play не підтримує `**`): копіювати вміст блоків як є. Назва й короткий опис — **без змін** (розд. 1 варіант A, розд. 2). Порівняно з v2 змінено лише розділ «Редагування» і рядок про нічну тему; решту не чіпали (розд. 6 v2).
 
@@ -319,7 +320,7 @@
 |---|---|---|---|
 | uk (основна) | 2221 | 1773 | 68 |
 | en-US | 2154 | 1725 | 62 |
-| de-DE | 2341 | 1855 | 74 |
+| de-DE | 2349 (було 2341 до виправлення QA) | 1855 | 74 |
 | ru-RU | 2249 | 1798 | 68 |
 | es-ES | 2453 | 1996 | 67 |
 
@@ -410,7 +411,7 @@ Ads and privacy
 - Most features work offline. Ads need the internet.
 ```
 
-**de-DE** (2341 символів):
+**de-DE** (2349 символів):
 
 ```
 Anti PDF ist ein PDF-Reader und -Editor für den Alltag. Dateien werden über die Android-Dateiauswahl geöffnet, und die App verarbeitet sie auf Ihrem Gerät. Die App lädt Ihre Dokumente nicht auf Server hoch und benötigt kein Konto.
@@ -425,7 +426,7 @@ Lesen
 Bearbeiten
 - Bearbeitungsleiste mit zwei Modi: Ausfüllen (Text, ✓, ✗, Unterschrift) und Zeichnen (Stift, Textmarker, Radierer).
 - Text, Häkchen (✓) und Kreuze (✗), Zeichnungen mit Stift, Marker oder Textmarker und Bilder auf Seiten einfügen und im PDF speichern.
-- Für Text, Zeichen und Linien erneut auf das gewählte Werkzeug tippen, um die Einstellungen zu öffnen: Farbe und Größe.
+- Für Text, Häkchen, Kreuze und Linien erneut auf das gewählte Werkzeug tippen, um die Einstellungen zu öffnen: Farbe und Größe.
 - Der Radierer löscht noch nicht gespeicherte Linien ganz.
 - Unterschrift zeichnen und auf eine Seite setzen, danach verschieben und die Größe ändern. Bis zu 3 Unterschriften lassen sich speichern: Sie bleiben nur auf diesem Gerät, und beim nächsten Mal wählen Sie eine mit einem Tipp aus.
 - PDF-Formulare ausfüllen: Textfelder, Kontrollkästchen und Listen.

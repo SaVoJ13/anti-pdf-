@@ -1,3 +1,58 @@
+## 2026-12-04 — Реклама і реліз: варіант А (бойові AdMob ID лише з `-Pproduction=true`), опис v3 у Play — гілка `feature/admob-production-flag`
+
+**Простими словами**
+- Тепер справжні рекламні коди потрапляють у застосунок лише тоді, коли збірку запущено з прапорцем `-Pproduction=true`, і лише в release.
+- Будь-яка інша збірка (debug, QA-копія для телефона, AAB для закритого тесту) завжди з тестовою рекламою Google, навіть якщо файл із кодами лежить у папці проєкту.
+- Прапорець разом з QA-суфіксом збірка відхиляє: справжньої реклами в QA-копії не буде.
+- Без файла чи з неповним файлом production-збірка зупиняється з поясненням; коди ніде не друкуються, у лозі лише «тестовий» або «бойовий».
+- Агент більше не читає `admob.properties`: production-AAB перевіряється лише як «тестових кодів 0» і «бойовий» у лозі.
+- Опис v3 у Play вставлено (зміни №8, «Перевіряється»); німецьке виправлення QA внесено і в репозиторій.
+
+**Що зроблено**
+1. Гілка `feature/admob-production-flag` від `main` `7480a57`. Код: `421e8ce`, `27caeef`.
+2. `buildSrc/src/main/java/com/savoj/volumpdf/buildlogic/AdmobIdPolicy.java` — правило вибору (чиста Java; `buildSrc` лише з плагіном `java` і JUnit 4.13.2 для тестів — нових залежностей немає). Пакет `buildlogic`, бо `build/` у `.gitignore` ховав каталог `.../build/`.
+3. `core-ads/build.gradle.kts`: ID блоків у `BuildConfig` через `androidComponents.onVariants` ліниво (файл читається лише коли збирається release з прапорцем; debug із прапорцем без файла збирається); задача `verifyAdmob<Variant>AdUnits`.
+4. `app/build.gradle.kts`: `admobAppId` через `variant.manifestPlaceholders` ліниво; `finalizeDsl` — прапорець + будь-який `applicationIdSuffix`/змінений `applicationId` = помилка; `verifyAdmob<Variant>Manifest` після `assemble`/`bundle` кожного варіанта (debug ще й у `check`), залежить від перевірки ID блоків.
+5. Кореневий `build.gradle.kts`: старий блок «AdMob ID» (читання файла, попередження, `rootProject.extra["admob"]`) прибрано, лишився коментар-довідка.
+6. Тести: новий `AdmobIdPolicyTest` (8 тестів; матриця {debug, release} × {без прапорця, з прапорцем} × {є файл, немає} × {суфікс, без} = 16 випадків; ФЕЙКОВІ значення видавця `0000000000000001` у тимчасовому файлі; перевірка, що повідомлення не містять ID). `AdmobReleaseFallbackPolicyTest` переписано під новий контракт (обґрунтування: `DECISIONS.md` 2026-12-04), скан бойових ID розширено на `buildSrc`. `AdIdsConfigTest` — лише коментар.
+7. Документи: `ADMOB_PRODUCTION_PLAN.md` (розд. 3, 5, 8 під варіант А; крок «агент читає `admob.properties`» прибрано; Р-1/Р-2 закрито), `RC_CHECKLIST_TEMPLATE.md` (розд. A п. 6, розд. P), `ADMOB_SETUP.md`, `admob.properties.example`, `STORE_LISTING.md` розд. 11 (статус «вставлено», de-виправлення, de 2341 → 2349), `DECISIONS.md`, `OWNER_INBOX.md` п. 16–17 (закрито), `CURRENT_STATE.md`.
+
+**Матриця (юніт-тест `AdmobIdPolicyTest.fullMatrixOf16Cases`)**
+| Тип | Прапорець | Файл | Суфікс | Результат |
+|---|---|---|---|---|
+| debug | ні | є / немає | ні / так | тестові |
+| debug | так | є / немає | ні | тестові |
+| debug | так | є / немає | так | помилка |
+| release | ні | є / немає | ні / так | тестові (файл не відкривається) |
+| release | так | є | ні | **бойові** (єдиний випадок) |
+| release | так | немає | ні | помилка |
+| release | так | є / немає | так | помилка |
+Окремо: зламаний файл чи каталог замість файла без прапорця — тестові, без помилки; з прапорцем: немає ключа (називає лише ключ), хибний формат, різні видавці, тестові ID, порожні значення — помилка.
+
+**Перевірки (JDK 21 `jbr-21.0.11`, `--max-workers=2`, `--offline`; числа з XML-звітів)**
+- `./gradlew -p buildSrc test`: 8 тестів, 0 збоїв, 0 помилок, 0 пропущено.
+- `:app:assembleDebug :app:testDebugUnitTest :core-pdf:test :core-ads:testDebugUnitTest :app:lintDebug` — `BUILD SUCCESSFUL`. app: 525 тестів (56 файлів), 0 збоїв, 0 помилок, 0 пропущено. core-pdf: debug 137, release 137, по 1 пропущеному, 0 збоїв. core-ads: 9, 0 збоїв. lint (`lint-results-debug.xml`): 0 помилок, 137 попереджень.
+- `:app:assembleRelease` без прапорця (`admob.properties` у корені немає — лише `Test-Path`, вміст не читався): `BUILD SUCCESSFUL`, «AdMob: ID блоків release OK (тестовий)», «AdMob: маніфест release OK (тестовий Application ID)».
+- Головне дерево, без файла: `:app:verifyAdmobDebugManifest -Pproduction=true` — «тестовий», успіх; `:app:verifyAdmobReleaseManifest -Pproduction=true` — падіння «AdMob: -Pproduction=true, але немає admob.properties у корені проєкту…» (без кодів).
+- Тимчасовий worktree `pdf-admob-e2e` з ФЕЙКОВИМ `admob.properties` (потім видалено): без прапорця release «тестовий»; з прапорцем release «бойовий» (входжень тестового видавця в склеєному маніфесті 0, у `BuildConfig` 0) і debug «тестовий»; тимчасовий `applicationIdSuffix ".e2eqa"` + прапорець — падіння в `finalizeDsl`; суфікс без прапорця — «тестовий».
+
+**Рішення**
+- Варіант А — рішення Власника (`DECISIONS.md` 2026-12-04). Логіку винесено в `buildSrc`, щоб тестувати матрицю звичайними юніт-тестами без Gradle TestKit і нових залежностей.
+- Прапорець + суфікс падає для будь-якого типу збірки (суворіше за мінімум «лише release»): QA-копія з прапорцем не має сенсу.
+- Хибний `admob.properties` без прапорця більше не ламає збірку (раніше ламав завжди): файл без прапорця не відкривається взагалі.
+
+**Що передати далі**
+- Незалежний QA гілки (не автор): логіка, матриця, відсутність друку секретів, документи. Після `QA Verified` — злиття окремими PR (звичайний merge).
+- Для production: команда `.\gradlew.bat :app:bundleRelease -Pproduction=true --max-workers=2`; агент перевіряє лише 0 тестових ID у AAB і мітку «бойовий».
+
+**Відкриті питання**
+- Немає нових питань до Власника щодо коду. Перед production лишаються кроки Власника в AdMob (план, розд. 1).
+
+**НЕ ПЕРЕВІРЕНО**
+- Production-збірка з реальним `admob.properties` (свідомо не запускалась); повний `bundleRelease -Pproduction=true` (AAB) — перевірено лише задачі `verify` на фейковому файлі, не dex.
+- Статус змін №8 у Play — зі слів координатора; агент Play Console не відкривав.
+- Бойова реклама, форма згоди з бойовим App ID, телефон — не перевірялись.
+
 ## 2026-12-04 — QA і безпека: `docs/rc4-closed-prod-prep` (`d7f98e9`) — **QA Verified**, дефектів немає
 
 **Простими словами**
