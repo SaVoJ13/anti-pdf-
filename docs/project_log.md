@@ -1,3 +1,32 @@
+## 2026-12-05 — Керівник проєкту (Агент 0): випуск 1.0.4 (production) — гілка `release/1.0.4`; production-AAB зупинено запобіжником AdMob
+
+**Простими словами**
+- Підготовлено версію 1.0.4 (код 5) для production: змінено лише номер версії, код той самий, що в 1.0.3.
+- Примітки до випуску 5 мовами (382–433 символи) — коротко, що вміє застосунок; кожне твердження звірено з кодом.
+- Тести й lint зелені: 8 + 525 + 137 + 137 + 9, 0 збоїв; lint 0 помилок.
+- Бойова збірка не зібралася: збірка не знайшла три коди в `admob.properties` і сама зупинилась, як і задумано. Кодів у лозі немає; файл агент не відкривав.
+- Потрібен один крок від Власника: перевірити й зберегти файл (`OWNER_INBOX.md` п. 18). Після цього — збірка, перевірки AAB, незалежний QA, злиття.
+- Рішення аудиту зростання (6 пунктів) записано; беклог після виходу: R3 → R4 → R5.
+
+**Що зроблено**
+1. Прочитано правила (CLAUDE.md, AGENTS.md, конституція, профіль, CURRENT_STATE, OWNER_INBOX, LESSONS) і документи AdMob/RC.
+2. `release/1.0.4` від `main` `cd69f1b`; коміт `4fdafe2`: `versionCode 5`, `versionName "1.0.4"` (`app/build.gradle.kts:33-34`). Інший код не змінено.
+3. Примітки `docs/store/RELEASE_NOTES_1.0.4.md` (таблиця file:line), `STORE_LISTING.md` розд. 3a. Довжини (Python `len`): uk 431, en-US 382, de-DE 433, ru-RU 433, es-ES 406.
+4. `docs/release/RELEASE_1.0.4_CHECKLIST.md` (розд. A, B — через внутрішнє тестування Play, C, P).
+5. `.\gradlew.bat :app:bundleRelease -Pproduction=true --max-workers=2` (JDK 21) → `BUILD FAILED`, `:core-ads:generateReleaseBuildConfig`: «AdMob: -Pproduction=true, але в admob.properties немає або порожні ключі: admob.appId, admob.bannerAdUnitId, admob.interstitialAdUnitId.» Файл є (розмір 1277 байтів проти 1335 у порожнього шаблону — лише метадані, вміст не читався).
+6. Тести (JDK 21, `--max-workers=2 --rerun-tasks`, XML): buildSrc 8/0/0/0; app 525/0/0/0; core-pdf debug 137/0/0/1, release 137/0/0/1; core-ads 9/0/0/0; lint 0 errors / 0 fatal / 137 warnings; `assembleDebug` OK, «тестовий».
+7. `docs/growth/GROWTH_READINESS_AUDIT.md` (заглушка з рішеннями Власника 2026-12-05), `DECISIONS.md`, `OWNER_INBOX.md` п. 18–20, `CURRENT_STATE.md`.
+
+**Що змінено:** `app/build.gradle.kts` (лише версія); документи вище. Дозволи, реклама (код), залежності, Play Console — без змін.
+
+**Рішення:** примітки — «що вміє застосунок» (рішення Керівника за делегуванням, `DECISIONS.md`); перевірка на телефоні — через внутрішнє тестування Play тим самим AAB, без QA-копії.
+
+**Що передати далі:** Власник — `OWNER_INBOX.md` п. 18; потім агент: повтор production-збірки, перевірки (мітки «бойовий», 0 тестових ID, `jarsigner`, версія/пакет, SHA-256), копія AAB і mapping у `anti-pdf-releases\1.0.4\`, незалежний QA, злиття окремими PR.
+
+**Відкриті питання:** `OWNER_INBOX.md` п. 18 (блокер), 19, 20.
+
+**НЕ ПЕРЕВІРЕНО:** production-AAB (не зібрано); бойова реклама й форма згоди з бойовим App ID; статус AdMob і віковий рейтинг T (зі слів координатора); незалежний QA (ще не проводився — чекає AAB).
+
 ## 2026-12-04 — QA і безпека: `feature/admob-production-flag` (`c39ee7b`) — **QA Verified**, 1 низьке зауваження
 
 **Простими словами**
