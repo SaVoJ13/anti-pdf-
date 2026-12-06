@@ -186,7 +186,7 @@ def compose_banner(raw_dir, lang):
     frag = shot.crop((0, 770, 1440, 1900))  # заголовок аркуша, збережені підписи й початок поля
     frag_h = int(frag.height * frag_w / frag.width)
     frag = frag.resize((frag_w, frag_h), Image.LANCZOS)
-    fx, fy = bw - margin + 0 - frag_w, (bh - frag_h) // 2
+    fx, fy = bw - margin - 3 - frag_w, (bh - frag_h) // 2
     d.rounded_rectangle([fx - 3, fy - 3, fx + frag_w + 2, fy + frag_h + 2], 18, outline=(197, 202, 233), width=2)
     img.paste(rounded(frag, 16).convert("RGB"), (fx, fy), rounded(frag, 16).split()[3])
     text_w = fx - 40 - margin
