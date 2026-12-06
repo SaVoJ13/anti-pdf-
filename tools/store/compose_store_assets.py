@@ -4,7 +4,7 @@
 Лише Python 3 + Pillow (Pillow у проєкт не додається: це утиліта на комп'ютері Власника) і системний шрифт Windows (Segoe UI).
 Сирі знімки з телефона НЕ комітяться: лежать поза репозиторієм. Використання:
     python tools/store/compose_store_assets.py <raw_dir> <out_dir>
-raw_dir має містити для мов uk, en-US, de-DE, es-ES файли <мова>_s1..s6.png, <мова>_s7n.png, <мова>_s7s.png, <мова>_s8.png (1440x3120 з S24 Ultra; ru-RU бере знімки uk).
+raw_dir має містити для кожної з 5 мов файли <мова>_s1..s6.png, <мова>_s7n.png, <мова>_s7s.png, <мова>_s8.png (1440x3120 з S24 Ultra, інтерфейс застосунку тією ж мовою).
 out_dir/<мова>/01.png ... 08.png і out_dir/<мова>/banner.png; мови: uk, en-US, de-DE, ru-RU, es-ES.
 Підписи й підтвердження кожного в коді: docs/store/STORE_ASSETS_DRAFT.md розд. 2.2.
 """
@@ -22,8 +22,8 @@ WHITE = (255, 255, 255)
 FONT_BOLD = "C:/Windows/Fonts/segoeuib.ttf"
 FONT_REG = "C:/Windows/Fonts/segoeui.ttf"
 LANGS = ["uk", "en-US", "de-DE", "ru-RU", "es-ES"]
-# Сирі знімки: у кожної мови з локалізованим інтерфейсом свій набір; ru-RU використовує знімки з україномовним інтерфейсом.
-RAW_LANG = {"uk": "uk", "en-US": "en-US", "de-DE": "de-DE", "ru-RU": "uk", "es-ES": "es-ES"}
+# Сирі знімки: у кожної мови з локалізованим інтерфейсом свій набір (uk, en-US, de-DE, ru-RU, es-ES).
+RAW_LANG = {"uk": "uk", "en-US": "en-US", "de-DE": "de-DE", "ru-RU": "ru-RU", "es-ES": "es-ES"}
 
 # Підписи до 5 слів, без «№1», «найкращий», «безкоштовно», «офлайн», «без реклами», без OCR.
 CAPTIONS = {
