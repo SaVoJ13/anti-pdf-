@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Компонування графіки Google Play для Anti PDF (R3, v3): 8 скриншотів 1080x1920 і банер 1024x500, 5 мов.
+"""Компонування графіки Google Play для Anti PDF (R3, v3.1): 8 скриншотів 1080x1920 і банер 1024x500, 5 мов.
 
 Лише Python 3 + Pillow (Pillow у проєкт не додається: це утиліта на комп'ютері Власника) і системний шрифт Windows (Segoe UI).
 Сирі знімки з телефона НЕ комітяться: лежать поза репозиторієм. Використання:
     python tools/store/compose_store_assets.py <raw_dir> <out_dir>
-raw_dir має містити s1.png, s2.png, s3.png, s4.png, s5.png, s6.png, s7n.png, s7s.png, s8.png (1440x3120 з S24 Ultra).
+raw_dir має містити для мов uk, en-US, de-DE, es-ES файли <мова>_s1..s6.png, <мова>_s7n.png, <мова>_s7s.png, <мова>_s8.png (1440x3120 з S24 Ultra; ru-RU бере знімки uk).
 out_dir/<мова>/01.png ... 08.png і out_dir/<мова>/banner.png; мови: uk, en-US, de-DE, ru-RU, es-ES.
 Підписи й підтвердження кожного в коді: docs/store/STORE_ASSETS_DRAFT.md розд. 2.2.
 """
@@ -22,6 +22,8 @@ WHITE = (255, 255, 255)
 FONT_BOLD = "C:/Windows/Fonts/segoeuib.ttf"
 FONT_REG = "C:/Windows/Fonts/segoeui.ttf"
 LANGS = ["uk", "en-US", "de-DE", "ru-RU", "es-ES"]
+# Сирі знімки: у кожної мови з локалізованим інтерфейсом свій набір; ru-RU використовує знімки з україномовним інтерфейсом.
+RAW_LANG = {"uk": "uk", "en-US": "en-US", "de-DE": "de-DE", "ru-RU": "uk", "es-ES": "es-ES"}
 
 # Підписи до 5 слів, без «№1», «найкращий», «безкоштовно», «офлайн», «без реклами», без OCR.
 CAPTIONS = {
@@ -83,6 +85,24 @@ def wrap_fit(draw, text, font_path, max_w, max_h, start=84, minimum=52):
     raise ValueError("Підпис не вміщується: " + text)
 
 
+def wrap_fit_n(draw, text, font_path, max_w, max_h, start=40, minimum=24):
+    """Як wrap_fit, але без обмеження на 2 рядки (для вузької колонки банера)."""
+    for size in range(start, minimum - 1, -2):
+        font = ImageFont.truetype(font_path, size)
+        lines, cur = [], ""
+        for w in text.split():
+            trial = (cur + " " + w).strip()
+            if draw.textlength(trial, font=font) <= max_w:
+                cur = trial
+            else:
+                lines.append(cur)
+                cur = w
+        lines.append(cur)
+        if all(draw.textlength(l, font=font) <= max_w for l in lines) and len(lines) * int(size * 1.3) <= max_h:
+            return font, lines
+    raise ValueError("Текст банера не вміщується: " + text)
+
+
 def rounded(img, radius):
     mask = Image.new("L", img.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, img.size[0] - 1, img.size[1] - 1], radius, fill=255)
@@ -127,10 +147,10 @@ def single_scene(raw_dir, name):
     return crop.resize((int(crop.width * scale), avail), Image.LANCZOS)
 
 
-def theme_collage(raw_dir):
+def theme_collage(raw_dir, raw_lang):
     """Сцена 7: три панелі того самого фрагмента екрана: денна, нічна, сепія (кожна з окремого справжнього знімка)."""
-    box = (0, 360, 1110, 975)
-    names = ("s6.png", "s7n.png", "s7s.png")
+    box = (0, 380, 1440, 1140)
+    names = (f"{raw_lang}_s6.png", f"{raw_lang}_s7n.png", f"{raw_lang}_s7s.png")
     gap = 14
     panel_h = (H - BAND_H - 80 - gap * 2) // 3
     panel_w = int((box[2] - box[0]) * panel_h / (box[3] - box[1]))
@@ -142,36 +162,41 @@ def theme_collage(raw_dir):
 
 
 def compose_scene(raw_dir, idx, lang):
+    raw_lang = RAW_LANG[lang]
     canvas = Image.new("RGBA", (W, H), PAGE_BG + (255,))
     draw_band(canvas, CAPTIONS[idx][lang])
     if idx == 7:
-        shot = theme_collage(raw_dir)
+        shot = theme_collage(raw_dir, raw_lang)
     else:
-        shot = single_scene(raw_dir, f"s{idx}.png" if idx < 7 else "s8.png")
+        shot = single_scene(raw_dir, f"{raw_lang}_s{idx}.png" if idx < 7 else f"{raw_lang}_s8.png")
     x = (W - shot.width) // 2
     y = BAND_H + (H - BAND_H - shot.height) // 2
     paste_with_frame(canvas, shot, x, y)
     return canvas.convert("RGB")
 
 
-def compose_banner(lang):
+def compose_banner(raw_dir, lang):
+    """Банер 1024x500: плоский фон кольору теми застосунку, ліворуч назва й обіцянка, праворуч справжній фрагмент екрана (аркуш підписів)."""
     bw, bh = 1024, 500
-    img = Image.new("RGB", (bw, bh))
-    px = img.load()
-    for yy in range(bh):  # суцільна плавна заливка #3949AB -> #283593
-        t = yy / (bh - 1)
-        c = tuple(int(INDIGO[i] + (INDIGO_DARK[i] - INDIGO[i]) * t) for i in range(3))
-        for xx in range(bw):
-            px[xx, yy] = c
+    img = Image.new("RGB", (bw, bh), INDIGO)
     d = ImageDraw.Draw(img)
-    title = ImageFont.truetype(FONT_BOLD, 120)
-    d.text((bw // 2, 150), "Anti PDF", font=title, fill=WHITE, anchor="mm")
-    d.line([(bw // 2 - 70, 235), (bw // 2 + 70, 235)], fill=(197, 202, 233), width=4)
-    font, lines = wrap_fit(d, BANNER[lang], FONT_REG, bw - 200, 160, start=44, minimum=30)
-    y = 270
+    margin = 64
+    frag_w = 430
+    shot = Image.open(os.path.join(raw_dir, f"{RAW_LANG[lang]}_s1.png")).convert("RGB")
+    frag = shot.crop((0, 770, 1440, 1900))  # заголовок аркуша, збережені підписи й початок поля
+    frag_h = int(frag.height * frag_w / frag.width)
+    frag = frag.resize((frag_w, frag_h), Image.LANCZOS)
+    fx, fy = bw - margin - 3 - frag_w, (bh - frag_h) // 2
+    d.rounded_rectangle([fx - 3, fy - 3, fx + frag_w + 2, fy + frag_h + 2], 18, outline=(197, 202, 233), width=2)
+    img.paste(rounded(frag, 16).convert("RGB"), (fx, fy), rounded(frag, 16).split()[3])
+    text_w = fx - 40 - margin
+    d.text((margin, margin + 10), "Anti PDF", font=ImageFont.truetype(FONT_BOLD, 88), fill=WHITE)
+    d.line([(margin, 200), (margin + 90, 200)], fill=(197, 202, 233), width=4)
+    font, lines = wrap_fit_n(d, BANNER[lang], FONT_REG, text_w, bh - 230 - margin, start=40, minimum=24)
+    y = 225
     for line in lines:
-        d.text((bw // 2, y), line, font=font, fill=WHITE, anchor="mt")
-        y += int(font.size * 1.25)
+        d.text((margin, y), line, font=font, fill=WHITE)
+        y += int(font.size * 1.3)
     return img
 
 
@@ -185,7 +210,7 @@ def main():
         os.makedirs(folder, exist_ok=True)
         for idx in range(1, 9):
             compose_scene(raw_dir, idx, lang).save(os.path.join(folder, f"{idx:02d}.png"), optimize=True)
-        compose_banner(lang).save(os.path.join(folder, "banner.png"), optimize=True)
+        compose_banner(raw_dir, lang).save(os.path.join(folder, "banner.png"), optimize=True)
         print("ok", lang)
     return 0
 
