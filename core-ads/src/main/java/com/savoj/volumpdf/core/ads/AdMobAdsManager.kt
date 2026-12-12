@@ -52,9 +52,6 @@ class AdMobAdsManager(
     @Volatile
     private var cachedInterstitialAd: InterstitialAd? = null
 
-    // Поточний банер: при перев'язці (наприклад, після «Налаштувань конфіденційності») попередній знищуємо.
-    private var currentBanner: AdView? = null
-
     @Volatile
     var lastInterstitialShowTimestamp: Long = 0L
         private set
@@ -138,13 +135,16 @@ class AdMobAdsManager(
         }
     }
 
-    /** Знищує попередній банер (якщо був) і запам'ятовує новий (або null). */
-    internal fun replaceBanner(newBanner: AdView?) {
-        val old = currentBanner
-        currentBanner = newBanner
-        if (old != null && old !== newBanner) {
+    /**
+     * Прибирає з контейнера всі `AdView` і знищує їх. Стан не глобальний: чіпаємо лише банери ЦЬОГО контейнера,
+     * бо `MainActivity` лишається в стеку під `ToolsActivity`, і її банер не можна знищувати з іншого екрана.
+     */
+    internal fun destroyBannersIn(container: ViewGroup) {
+        val banners = (0 until container.childCount).mapNotNull { container.getChildAt(it) as? AdView }
+        container.removeAllViews()
+        banners.forEach {
             try {
-                old.destroy()
+                it.destroy()
             } catch (_: Throwable) {
                 // Знищення банера не повинно валити застосунок
             }
@@ -157,15 +157,13 @@ class AdMobAdsManager(
         val consentInformation = consentInfoProvider(activity)
         if (consentInformation == null || !consentInformation.canRequestAds()) {
             container.visibility = View.GONE
-            container.removeAllViews()
-            replaceBanner(null)
+            destroyBannersIn(container)
             return
         }
 
         // Завжди ховаємо контейнер до успішного завантаження, щоб уникнути білих плям в офлайні
         container.visibility = View.GONE
-        container.removeAllViews()
-        replaceBanner(null)
+        destroyBannersIn(container)
 
         val adView = AdView(activity).apply {
             adUnitId = BuildConfig.ADMOB_BANNER_AD_UNIT_ID
@@ -189,12 +187,11 @@ class AdMobAdsManager(
 
             override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                 container.visibility = View.GONE
-                container.removeAllViews()
+                destroyBannersIn(container)
             }
         }
 
         container.addView(adView)
-        replaceBanner(adView)
         val adRequest = AdRequest.Builder().build()
         adView.loadAd(adRequest)
     }
