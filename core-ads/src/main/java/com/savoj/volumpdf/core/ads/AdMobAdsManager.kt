@@ -52,6 +52,9 @@ class AdMobAdsManager(
     @Volatile
     private var cachedInterstitialAd: InterstitialAd? = null
 
+    // Поточний банер: при перев'язці (наприклад, після «Налаштувань конфіденційності») попередній знищуємо.
+    private var currentBanner: AdView? = null
+
     @Volatile
     var lastInterstitialShowTimestamp: Long = 0L
         private set
@@ -113,11 +116,38 @@ class AdMobAdsManager(
     override fun showPrivacyOptionsForm(activity: Activity, onDone: () -> Unit) {
         try {
             UserMessagingPlatform.showPrivacyOptionsForm(activity) { _ ->
-                consentInfoProvider(activity)?.let { updateConsentStatus(it) }
+                consentInfoProvider(activity)?.let {
+                    onPrivacyOptionsClosed(it, activity.applicationContext ?: activity)
+                }
                 onDone()
             }
         } catch (_: Throwable) {
             onDone()
+        }
+    }
+
+    /**
+     * Після закриття форми «Налаштування конфіденційності»: оновлюємо статус згоди і, якщо тепер
+     * `canRequestAds()` = true, ініціалізуємо SDK (і початкове завантаження повноекранної реклами) без перезапуску.
+     * Повторний виклик безпечний: ініціалізація відбувається один раз.
+     */
+    internal fun onPrivacyOptionsClosed(info: ConsentInformation, appContext: Context) {
+        updateConsentStatus(info)
+        if (info.canRequestAds()) {
+            initializeMobileAds(appContext)
+        }
+    }
+
+    /** Знищує попередній банер (якщо був) і запам'ятовує новий (або null). */
+    internal fun replaceBanner(newBanner: AdView?) {
+        val old = currentBanner
+        currentBanner = newBanner
+        if (old != null && old !== newBanner) {
+            try {
+                old.destroy()
+            } catch (_: Throwable) {
+                // Знищення банера не повинно валити застосунок
+            }
         }
     }
 
@@ -127,12 +157,15 @@ class AdMobAdsManager(
         val consentInformation = consentInfoProvider(activity)
         if (consentInformation == null || !consentInformation.canRequestAds()) {
             container.visibility = View.GONE
+            container.removeAllViews()
+            replaceBanner(null)
             return
         }
 
         // Завжди ховаємо контейнер до успішного завантаження, щоб уникнути білих плям в офлайні
         container.visibility = View.GONE
         container.removeAllViews()
+        replaceBanner(null)
 
         val adView = AdView(activity).apply {
             adUnitId = BuildConfig.ADMOB_BANNER_AD_UNIT_ID
@@ -161,6 +194,7 @@ class AdMobAdsManager(
         }
 
         container.addView(adView)
+        replaceBanner(adView)
         val adRequest = AdRequest.Builder().build()
         adView.loadAd(adRequest)
     }
@@ -239,6 +273,9 @@ class AdMobAdsManager(
             else -> ConsentStatus.UNKNOWN
         }
     }
+
+    // Допоміжний метод для тестів
+    fun isMobileAdsInitializedForTesting(): Boolean = isMobileAdsInitialized.get()
 
     // Допоміжний метод для тестів
     fun setLastInterstitialShowTimestampForTesting(timestamp: Long) {

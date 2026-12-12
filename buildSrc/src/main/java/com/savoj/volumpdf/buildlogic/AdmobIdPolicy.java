@@ -17,6 +17,8 @@ import java.util.regex.Pattern;
  *       офіційні тестові ID Google. Файл {@code admob.properties} при цьому не відкривається взагалі.</li>
  *   <li>З {@code -Pproduction=true}: лише release бере бойові ID з {@code admob.properties}. Немає файла,
  *       ключа, хибний формат, різні видавці чи тестові ID у файлі: збірка падає. debug лишається тестовим.</li>
+ *   <li>З {@code -Pproduction=true} ID банера й міжсторінкового блока мають бути різними (1.0.5): однаковий
+ *       ID означає помилку створення блоків у AdMob. Порівняння без виведення значень.</li>
  *   <li>{@code -Pproduction=true} разом із {@code applicationIdSuffix} чи зміненим {@code applicationId}
  *       (QA-копія): збірка падає завжди.</li>
  * </ul>
@@ -114,6 +116,10 @@ public final class AdmobIdPolicy {
         }
         if (TEST_PUBLISHER.equals(pub)) {
             throw new AdmobPolicyException("-Pproduction=true, але в admob.properties тестові ID Google.");
+        }
+        if (banner.equals(inter)) {
+            throw new AdmobPolicyException(KEY_BANNER + " і " + KEY_INTERSTITIAL + " однакові: потрібні два різні рекламні блоки "
+                    + "(банер і міжсторінковий, обидва типу показу «Стандартний»).");
         }
         return new AdmobIds(app, banner, inter, true);
     }

@@ -3,6 +3,7 @@ package com.savoj.volumpdf.core.ads
 import android.app.Activity
 import android.content.Context
 import com.google.android.gms.ads.RequestConfiguration
+import com.google.android.gms.ads.AdView
 import com.google.android.ump.ConsentInformation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,6 +12,8 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
+import org.mockito.Mockito.verify
 
 class AdMobAdsManagerTest {
 
@@ -120,5 +123,57 @@ class AdMobAdsManagerTest {
             RequestConfiguration.TAG_FOR_UNDER_AGE_OF_CONSENT_UNSPECIFIED,
             config.tagForUnderAgeOfConsent
         )
+    }
+
+    @Test
+    fun afterPrivacyOptionsWithConsentSdkIsInitializedWithoutRestart() {
+        // Раніше відмова: SDK не ініціалізовано; потім у «Налаштуваннях конфіденційності» дали згоду.
+        `when`(mockConsentInformation.canRequestAds()).thenReturn(false)
+        val manager = AdMobAdsManager(mockContext, consentInfoProvider = { mockConsentInformation })
+        assertFalse(manager.isMobileAdsInitializedForTesting())
+
+        `when`(mockConsentInformation.canRequestAds()).thenReturn(true)
+        manager.onPrivacyOptionsClosed(mockConsentInformation, mockContext)
+
+        assertTrue(manager.isMobileAdsInitializedForTesting())
+    }
+
+    @Test
+    fun afterPrivacyOptionsWithoutConsentSdkStaysUninitialized() {
+        `when`(mockConsentInformation.canRequestAds()).thenReturn(false)
+        val manager = AdMobAdsManager(mockContext, consentInfoProvider = { mockConsentInformation })
+
+        manager.onPrivacyOptionsClosed(mockConsentInformation, mockContext)
+
+        assertFalse(manager.isMobileAdsInitializedForTesting())
+    }
+
+    @Test
+    fun replacingBannerDestroysPreviousAdView() {
+        val manager = AdMobAdsManager(mockContext, consentInfoProvider = { mockConsentInformation })
+        val first = mock(AdView::class.java)
+        val second = mock(AdView::class.java)
+
+        manager.replaceBanner(first)
+        verify(first, never()).destroy()
+
+        manager.replaceBanner(second)
+        verify(first).destroy()
+        verify(second, never()).destroy()
+
+        // Відкликана згода / перев'язка без нового банера теж знищує поточний
+        manager.replaceBanner(null)
+        verify(second).destroy()
+    }
+
+    @Test
+    fun replacingBannerWithSameInstanceDoesNotDestroyIt() {
+        val manager = AdMobAdsManager(mockContext, consentInfoProvider = { mockConsentInformation })
+        val banner = mock(AdView::class.java)
+
+        manager.replaceBanner(banner)
+        manager.replaceBanner(banner)
+
+        verify(banner, never()).destroy()
     }
 }

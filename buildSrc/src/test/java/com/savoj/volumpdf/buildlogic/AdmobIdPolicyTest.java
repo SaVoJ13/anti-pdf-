@@ -144,6 +144,20 @@ public class AdmobIdPolicyTest {
     }
 
     @Test
+    public void productionFailsWhenBannerAndInterstitialIdsAreEqual() throws IOException {
+        File f = write("admob.appId=" + FAKE_APP + "\nadmob.bannerAdUnitId=" + FAKE_BANNER
+                + "\nadmob.interstitialAdUnitId=" + FAKE_BANNER + "\n");
+        AdmobPolicyException e = expectFail(() -> AdmobIdPolicy.select(true, true, false, f));
+        assertTrue(e.getMessage().contains("однакові"));
+        assertNoIdsIn(e.getMessage());
+        // Без прапорця і в debug файл не відкривається: помилки немає.
+        assertEquals(AdmobIdPolicy.TEST, AdmobIdPolicy.select(false, true, false, f));
+        assertEquals(AdmobIdPolicy.TEST, AdmobIdPolicy.select(true, false, false, f));
+        // Різні блоки в тому ж видавці проходять.
+        assertTrue(AdmobIdPolicy.select(true, true, false, fakeProductionFile()).production);
+    }
+
+    @Test
     public void qaCopyDetection() {
         assertFalse(AdmobIdPolicy.isQaCopy(null, AdmobIdPolicy.BASE_APPLICATION_ID));
         assertFalse(AdmobIdPolicy.isQaCopy("", AdmobIdPolicy.BASE_APPLICATION_ID));
