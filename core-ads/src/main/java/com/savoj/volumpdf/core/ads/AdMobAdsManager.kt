@@ -113,11 +113,41 @@ class AdMobAdsManager(
     override fun showPrivacyOptionsForm(activity: Activity, onDone: () -> Unit) {
         try {
             UserMessagingPlatform.showPrivacyOptionsForm(activity) { _ ->
-                consentInfoProvider(activity)?.let { updateConsentStatus(it) }
+                consentInfoProvider(activity)?.let {
+                    onPrivacyOptionsClosed(it, activity.applicationContext ?: activity)
+                }
                 onDone()
             }
         } catch (_: Throwable) {
             onDone()
+        }
+    }
+
+    /**
+     * Після закриття форми «Налаштування конфіденційності»: оновлюємо статус згоди і, якщо тепер
+     * `canRequestAds()` = true, ініціалізуємо SDK (і початкове завантаження повноекранної реклами) без перезапуску.
+     * Повторний виклик безпечний: ініціалізація відбувається один раз.
+     */
+    internal fun onPrivacyOptionsClosed(info: ConsentInformation, appContext: Context) {
+        updateConsentStatus(info)
+        if (info.canRequestAds()) {
+            initializeMobileAds(appContext)
+        }
+    }
+
+    /**
+     * Прибирає з контейнера всі `AdView` і знищує їх. Стан не глобальний: чіпаємо лише банери ЦЬОГО контейнера,
+     * бо `MainActivity` лишається в стеку під `ToolsActivity`, і її банер не можна знищувати з іншого екрана.
+     */
+    internal fun destroyBannersIn(container: ViewGroup) {
+        val banners = (0 until container.childCount).mapNotNull { container.getChildAt(it) as? AdView }
+        container.removeAllViews()
+        banners.forEach {
+            try {
+                it.destroy()
+            } catch (_: Throwable) {
+                // Знищення банера не повинно валити застосунок
+            }
         }
     }
 
@@ -127,12 +157,13 @@ class AdMobAdsManager(
         val consentInformation = consentInfoProvider(activity)
         if (consentInformation == null || !consentInformation.canRequestAds()) {
             container.visibility = View.GONE
+            destroyBannersIn(container)
             return
         }
 
         // Завжди ховаємо контейнер до успішного завантаження, щоб уникнути білих плям в офлайні
         container.visibility = View.GONE
-        container.removeAllViews()
+        destroyBannersIn(container)
 
         val adView = AdView(activity).apply {
             adUnitId = BuildConfig.ADMOB_BANNER_AD_UNIT_ID
@@ -156,7 +187,7 @@ class AdMobAdsManager(
 
             override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                 container.visibility = View.GONE
-                container.removeAllViews()
+                destroyBannersIn(container)
             }
         }
 
@@ -239,6 +270,9 @@ class AdMobAdsManager(
             else -> ConsentStatus.UNKNOWN
         }
     }
+
+    // Допоміжний метод для тестів
+    fun isMobileAdsInitializedForTesting(): Boolean = isMobileAdsInitialized.get()
 
     // Допоміжний метод для тестів
     fun setLastInterstitialShowTimestampForTesting(timestamp: Long) {

@@ -2,7 +2,10 @@ package com.savoj.volumpdf.core.ads
 
 import android.app.Activity
 import android.content.Context
+import android.view.View
+import android.view.ViewGroup
 import com.google.android.gms.ads.RequestConfiguration
+import com.google.android.gms.ads.AdView
 import com.google.android.ump.ConsentInformation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,6 +14,8 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
+import org.mockito.Mockito.verify
 
 class AdMobAdsManagerTest {
 
@@ -120,5 +125,68 @@ class AdMobAdsManagerTest {
             RequestConfiguration.TAG_FOR_UNDER_AGE_OF_CONSENT_UNSPECIFIED,
             config.tagForUnderAgeOfConsent
         )
+    }
+
+    @Test
+    fun afterPrivacyOptionsWithConsentSdkIsInitializedWithoutRestart() {
+        // Раніше відмова: SDK не ініціалізовано; потім у «Налаштуваннях конфіденційності» дали згоду.
+        `when`(mockConsentInformation.canRequestAds()).thenReturn(false)
+        val manager = AdMobAdsManager(mockContext, consentInfoProvider = { mockConsentInformation })
+        assertFalse(manager.isMobileAdsInitializedForTesting())
+
+        `when`(mockConsentInformation.canRequestAds()).thenReturn(true)
+        manager.onPrivacyOptionsClosed(mockConsentInformation, mockContext)
+
+        assertTrue(manager.isMobileAdsInitializedForTesting())
+    }
+
+    @Test
+    fun afterPrivacyOptionsWithoutConsentSdkStaysUninitialized() {
+        `when`(mockConsentInformation.canRequestAds()).thenReturn(false)
+        val manager = AdMobAdsManager(mockContext, consentInfoProvider = { mockConsentInformation })
+
+        manager.onPrivacyOptionsClosed(mockConsentInformation, mockContext)
+
+        assertFalse(manager.isMobileAdsInitializedForTesting())
+    }
+
+    @Test
+    fun destroyBannersInDestroysOnlyAdViewsOfThatContainer() {
+        val manager = AdMobAdsManager(mockContext, consentInfoProvider = { mockConsentInformation })
+        // Банер бібліотеки лежить у контейнері MainActivity (під ToolsActivity у стеку)
+        val libraryBanner = mock(AdView::class.java)
+        val libraryContainer = mock(ViewGroup::class.java)
+        `when`(libraryContainer.childCount).thenReturn(1)
+        `when`(libraryContainer.getChildAt(0)).thenReturn(libraryBanner)
+        // Банер екрана інструментів лежить у власному контейнері
+        val toolsBanner = mock(AdView::class.java)
+        val toolsContainer = mock(ViewGroup::class.java)
+        `when`(toolsContainer.childCount).thenReturn(1)
+        `when`(toolsContainer.getChildAt(0)).thenReturn(toolsBanner)
+
+        manager.destroyBannersIn(toolsContainer)
+
+        verify(toolsContainer).removeAllViews()
+        verify(toolsBanner).destroy()
+        verify(libraryContainer, never()).removeAllViews()
+        verify(libraryBanner, never()).destroy()
+
+        manager.destroyBannersIn(libraryContainer)
+        verify(libraryBanner).destroy()
+    }
+
+    @Test
+    fun destroyBannersInIgnoresNonAdViewChildren() {
+        val manager = AdMobAdsManager(mockContext, consentInfoProvider = { mockConsentInformation })
+        val other = mock(View::class.java)
+        val ad = mock(AdView::class.java)
+        val container = mock(ViewGroup::class.java)
+        `when`(container.childCount).thenReturn(2)
+        `when`(container.getChildAt(0)).thenReturn(other)
+        `when`(container.getChildAt(1)).thenReturn(ad)
+
+        manager.destroyBannersIn(container)
+
+        verify(ad).destroy()
     }
 }
