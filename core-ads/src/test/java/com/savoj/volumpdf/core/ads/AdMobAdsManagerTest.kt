@@ -153,23 +153,26 @@ class AdMobAdsManagerTest {
     @Test
     fun destroyBannersInDestroysOnlyAdViewsOfThatContainer() {
         val manager = AdMobAdsManager(mockContext, consentInfoProvider = { mockConsentInformation })
-        val mine = mock(AdView::class.java)
-        val containerOfMain = mock(ViewGroup::class.java)
-        `when`(containerOfMain.childCount).thenReturn(1)
-        `when`(containerOfMain.getChildAt(0)).thenReturn(mine)
-        // Банер бібліотеки лежить в іншому контейнері (MainActivity під ToolsActivity)
+        // Банер бібліотеки лежить у контейнері MainActivity (під ToolsActivity у стеку)
         val libraryBanner = mock(AdView::class.java)
-        val containerOfTools = mock(ViewGroup::class.java)
-        `when`(containerOfTools.childCount).thenReturn(0)
+        val libraryContainer = mock(ViewGroup::class.java)
+        `when`(libraryContainer.childCount).thenReturn(1)
+        `when`(libraryContainer.getChildAt(0)).thenReturn(libraryBanner)
+        // Банер екрана інструментів лежить у власному контейнері
+        val toolsBanner = mock(AdView::class.java)
+        val toolsContainer = mock(ViewGroup::class.java)
+        `when`(toolsContainer.childCount).thenReturn(1)
+        `when`(toolsContainer.getChildAt(0)).thenReturn(toolsBanner)
 
-        manager.destroyBannersIn(containerOfTools)
+        manager.destroyBannersIn(toolsContainer)
 
+        verify(toolsContainer).removeAllViews()
+        verify(toolsBanner).destroy()
+        verify(libraryContainer, never()).removeAllViews()
         verify(libraryBanner, never()).destroy()
-        verify(mine, never()).destroy()
-        manager.destroyBannersIn(containerOfMain)
-        verify(containerOfMain).removeAllViews()
-        verify(mine).destroy()
-        verify(libraryBanner, never()).destroy()
+
+        manager.destroyBannersIn(libraryContainer)
+        verify(libraryBanner).destroy()
     }
 
     @Test

@@ -7,7 +7,7 @@
 - На телефоні тестова копія показала банер у бібліотеці й «Інструментах»; відмова → згода дає банер без перезапуску. Копію видалено.
 - Бойовий AAB зібрано, тестових ID у ньому немає. У Play нічого не завантажено.
 
-**Що зроблено / змінено:** `versionCode 6`, `1.0.5`; `AdMobAdsManager.kt` (`onPrivacyOptionsClosed`, `replaceBanner`); `AdmobIdPolicy.java` (однакові ID); тести buildSrc +1, core-ads +4; `RELEASE_1.0.5_CHECKLIST.md`, `RELEASE_NOTES_1.0.5.md`, `LESSONS.md` п. 32, `CURRENT_STATE.md`.
+**Що зроблено / змінено:** `versionCode 6`, `1.0.5`; `AdMobAdsManager.kt` (`onPrivacyOptionsClosed`, `destroyBannersIn`); `AdmobIdPolicy.java` (однакові ID); тести buildSrc +1, core-ads +4; `RELEASE_1.0.5_CHECKLIST.md`, `RELEASE_NOTES_1.0.5.md`, `LESSONS.md` п. 32, `CURRENT_STATE.md`.
 **Числа (XML):** buildSrc 9/0/0/0; core-ads 13/0/0/0; app 525/0/0/0; core-pdf 137/0/0/1; lint 0/0/137.
 **AAB:** SHA-256 `fc9775d46e760451c7553317d98dad972d47ac9e3830b0d36d89d48159f0fb8c`, 16 426 116 байтів; mapping окремо; тестовий видавець: 0 і 0.
 **QA коло 1:** «Не верифіковано» — глобальний `currentBanner` знищував банер бібліотеки з `ToolsActivity`; виправлено `0322db6` (знищення лише в межах свого контейнера), повторно на телефоні «ок», AAB перезібрано.
