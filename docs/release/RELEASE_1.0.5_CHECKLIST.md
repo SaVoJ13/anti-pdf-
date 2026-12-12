@@ -16,8 +16,10 @@
 6. **Тестовий видавець `3940256099942544`:** у `base/manifest/AndroidManifest.xml` **0**, у `base/dex/classes.dex` **0** (порахована лише кількість). Маніфест AAB: рядок `1.0.5` є, `debuggable` немає. `versionCode 6` у protobuf-маніфесті AAB окремо не декодовано — НЕ ПЕРЕВІРЕНО (береться з `build.gradle.kts`).
 7. Дозволи, Data safety, нові залежності — без змін (лише `INTERNET`).
 
+**QA (незалежні субагенти, 2026-12-12):** коло 1 — «Не верифіковано» (глобальний `currentBanner`); коло 2 — «Не верифіковано» (стара назва в журналі, слабкий тест); коло 3 на `a5259c6` — **QA Verified** (код, тести 13/0/0/0, документи, відсутність ID, файли правил не змінено, AAB відповідає коду `core-ads`).
+
 ## B. На телефоні (QA-копія `com.savoj.volumpdf.anti.adsqa`, debug, тестові ID)
-> **ПРОЙДЕНО 2026-12-12** Власником на S24 Ultra (`RZCX326349A`), агент знімав logcat. Пункти 1–4 — на копії з `932de59`, пункти 1–5 повторено на копії з `0322db6` (`anti-pdf-adsqa-1.0.5-r2.apk`, SHA-256 `54aeaf9734b52a344686346a3ad89911cb081a4321f22dfed8fdb47ed5e90a59`). Копія зібрана з тимчасовим з тимчасовим `applicationIdSuffix ".adsqa"` (у файлі відкочено, `git diff` порожній), `aapt2`: package `...anti.adsqa`, 6 / 1.0.5; `C:\Users\cocro\AndroidStudioProjects\qa-apks\anti-pdf-adsqa-1.0.5.apk`, SHA-256 `747992c9bb708aa7b22f397864109ebeb60065caee77024b15c7a93d40555578`.
+> **ПРОЙДЕНО 2026-12-12** Власником на S24 Ultra (`RZCX326349A`), агент знімав logcat. Пункти 1–4 — на копії з `932de59`, пункти 1–5 повторено на копії з `0322db6` (`anti-pdf-adsqa-1.0.5-r2.apk`, SHA-256 `54aeaf9734b52a344686346a3ad89911cb081a4321f22dfed8fdb47ed5e90a59`). Копія зібрана з тимчасовим `applicationIdSuffix ".adsqa"` (у файлі відкочено, `git diff` порожній), `aapt2`: package `...anti.adsqa`, 6 / 1.0.5; `C:\Users\cocro\AndroidStudioProjects\qa-apks\anti-pdf-adsqa-1.0.5.apk`, SHA-256 `747992c9bb708aa7b22f397864109ebeb60065caee77024b15c7a93d40555578`.
 
 | Пункт | Результат |
 |---|---|
