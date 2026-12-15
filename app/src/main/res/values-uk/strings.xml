@@ -149,6 +149,12 @@
     <!-- Tools Flow -->
     <string name="action_select_files">Вибрати файли</string>
     <string name="action_select_file">Вибрати файл</string>
+    <string name="action_change">Змінити</string>
+    <string name="range_selected_count">Вибрано: %1$s</string>
+    <string name="range_preset_all">Усі</string>
+    <string name="range_preset_even">Парні</string>
+    <string name="range_preset_odd">Непарні</string>
+    <string name="range_preset_first_last">Перша / остання</string>
     <string name="action_select_images">Вибрати зображення</string>
     <string name="action_add_more">Додати ще</string>
     <string name="action_clear_selection">Очистити вибір</string>
