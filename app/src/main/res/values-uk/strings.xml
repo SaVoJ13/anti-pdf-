@@ -7,6 +7,12 @@
     <string name="tab_recents">Останні документи</string>
     <string name="tab_library">Бібліотека</string>
     <string name="tab_tools">Інструменти</string>
+    <string name="tab_settings">Налаштування</string>
+    <string name="settings_section_appearance">Зовнішній вигляд</string>
+    <string name="settings_section_history">Історія</string>
+    <string name="settings_section_privacy">Приватність</string>
+    <string name="settings_section_about">Про застосунок</string>
+    <string name="settings_version">Версія %1$s</string>
     <string name="action_open_pdf">Відкрити PDF</string>
     <string name="action_scan_short">Сканувати</string>
     <string name="continue_reading_title">Продовжити читання</string>
@@ -263,6 +269,7 @@
     <string name="action_licenses">Ліцензії відкритого коду</string>
     <string name="action_theme">Тема</string>
     <string name="theme_system">Як у системі</string>
+    <string name="theme_system_short">Система</string>
     <string name="theme_light">Світла</string>
     <string name="theme_dark">Темна</string>
     <string name="dialog_licenses_title">Ліцензії відкритого коду</string>
