@@ -13,6 +13,9 @@
     <string name="settings_section_privacy">Конфиденциальность</string>
     <string name="settings_section_about">О приложении</string>
     <string name="settings_version">Версия %1$s</string>
+    <string name="settings_theme_subtitle">Выберите, как выглядит Anti PDF на вашем устройстве</string>
+    <string name="settings_clear_history_subtitle">Убрать недавно открытые PDF из списка</string>
+    <string name="settings_offline_pill">• Офлайн • Без аккаунта</string>
     <string name="action_open_pdf">Открыть PDF</string>
     <string name="action_scan_short">Сканировать</string>
     <string name="continue_reading_title">Продолжить чтение</string>

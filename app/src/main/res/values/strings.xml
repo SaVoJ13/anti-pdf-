@@ -13,6 +13,9 @@
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_section_about">About the app</string>
     <string name="settings_version">Version %1$s</string>
+    <string name="settings_theme_subtitle">Choose how Anti PDF looks on your device</string>
+    <string name="settings_clear_history_subtitle">Remove recently opened PDFs from the list</string>
+    <string name="settings_offline_pill">• Offline • No account required</string>
     <string name="action_open_pdf">Open PDF</string>
     <string name="action_scan_short">Scan</string>
     <string name="continue_reading_title">Continue reading</string>

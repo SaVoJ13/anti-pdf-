@@ -99,7 +99,7 @@
     <style name="Widget.VolumPdf.SettingsSection" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:paddingHorizontal">24dp</item>
         <item name="android:paddingTop">24dp</item>
         <item name="android:paddingBottom">8dp</item>
         <item name="android:textAppearance">@style/TextAppearance.Material3.LabelLarge</item>
@@ -107,16 +107,47 @@
         <item name="android:accessibilityHeading">true</item>
     </style>
 
-    <style name="Widget.VolumPdf.SettingsRow" parent="">
+    <!-- Картка секції «Налаштувань» (макет 09): контур, радіус 16 dp -->
+    <style name="Widget.VolumPdf.SettingsCard" parent="Widget.Material3.CardView.Outlined">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">56dp</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingHorizontal">16dp</item>
-        <item name="android:background">?attr/selectableItemBackground</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-        <item name="android:textAppearance">@style/TextAppearance.Material3.BodyLarge</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:layout_marginHorizontal">16dp</item>
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
     </style>
+
+    <style name="Widget.VolumPdf.SettingsPill" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">end</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/bg_settings_pill</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelLarge</item>
+        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
+    </style>
+
+    <!-- Сегмент перемикача теми: вибраний — світла «плитка» з акцентним текстом, невибраний — прозорий -->
+    <style name="Widget.VolumPdf.SettingsSegment" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textColor">@color/settings_segment_fg</item>
+        <item name="backgroundTint">@color/settings_segment_bg</item>
+        <item name="iconTint">@color/settings_segment_fg</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">6dp</item>
+        <item name="cornerRadius">999dp</item>
+    </style>
+
 </resources>
