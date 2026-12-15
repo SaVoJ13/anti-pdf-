@@ -24,6 +24,7 @@ import com.savoj.volumpdf.ui.common.SystemEdges
 import com.savoj.volumpdf.ui.common.WindowInsetsHelper
 import com.savoj.volumpdf.ui.reader.ReaderActivity
 import com.savoj.volumpdf.util.SafUtils
+import com.savoj.volumpdf.util.PageRangePresets
 import kotlinx.coroutines.launch
 import com.savoj.volumpdf.util.ErrorMessages
 
@@ -32,6 +33,9 @@ class ToolsActivity : AppCompatActivity() {
     private lateinit var binding: ActivityToolsBinding
     private val viewModel: ToolsViewModel by viewModels()
     private lateinit var adsManager: AdsManager
+    private var selectButtonText: CharSequence = ""
+    /** Оновлюють лічильник «N сторінок вибрано», коли змінився файл чи текст діапазону. */
+    private val rangeRefreshers = mutableListOf<() -> Unit>()
 
     private lateinit var toolType: ToolType
     private lateinit var filesAdapter: SelectedFileAdapter
@@ -139,12 +143,17 @@ class ToolsActivity : AppCompatActivity() {
         applyWindowInsets()
 
         setupToolUi()
+        selectButtonText = binding.btnSelectFiles.text
         setupRecyclerView()
         setupListeners()
+        setupRangeHelpers()
         observeViewModel()
 
         // Прив'язка банера внизу ToolsActivity
-        adsManager.bindAdaptiveBanner(this, binding.bannerContainer)
+        // OD-8: наявний метод згоди (UMP) викликається й тут, бо екран може відкритися прямо з читача; core-ads не змінюється.
+        adsManager.requestConsentAndInit(this) {
+            adsManager.bindAdaptiveBanner(this, binding.bannerContainer)
+        }
 
         // Якщо передано початковий файл (наприклад, з режиму перегляду), використовуємо його без запиту
         val sourceUriExtra: Uri? = androidx.core.content.IntentCompat.getParcelableExtra(intent, EXTRA_SOURCE_URI, Uri::class.java)
@@ -242,6 +251,68 @@ class ToolsActivity : AppCompatActivity() {
         )
         binding.recyclerViewSelectedFiles.layoutManager = LinearLayoutManager(this)
         binding.recyclerViewSelectedFiles.adapter = filesAdapter
+    }
+
+    /** Швидкі чіпи (Усі / Парні / Непарні / Перша-остання) і лічильник під полем діапазону сторінок (макет 07). */
+    private fun setupRangeHelpers() {
+        val fields = listOf(
+            binding.tilSplitPages to binding.etSplitPages,
+            binding.tilRotatePages to binding.etRotatePages,
+            binding.tilDeletePages to binding.etDeletePages,
+            binding.tilWatermarkPages to binding.etWatermarkPages,
+            binding.tilPageNumbersPages to binding.etPageNumbersPages
+        )
+        val dp = resources.displayMetrics.density
+        fields.forEach { (til, edit) ->
+            val parent = til.parent as? android.widget.LinearLayout ?: return@forEach
+            val counter = android.widget.TextView(this).apply {
+                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelLarge)
+                setTextColor(com.google.android.material.color.MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary))
+                visibility = View.GONE
+                setPadding((4 * dp).toInt(), (4 * dp).toInt(), 0, (4 * dp).toInt())
+            }
+            val chips = com.google.android.material.chip.ChipGroup(this).apply { isSingleLine = false }
+            val presets = listOf(
+                R.string.range_preset_all to { total: Int -> PageRangePresets.all(total) },
+                R.string.range_preset_even to { total: Int -> PageRangePresets.even(total) },
+                R.string.range_preset_odd to { total: Int -> PageRangePresets.odd(total) },
+                R.string.range_preset_first_last to { total: Int -> PageRangePresets.firstLast(total) }
+            )
+            presets.forEach { (label, build) ->
+                chips.addView(com.google.android.material.chip.Chip(this, null, com.google.android.material.R.attr.chipStyle).apply {
+                    setText(label)
+                    isCheckable = false
+                    setOnClickListener {
+                        val total = viewModel.sourceDocumentPages
+                        if (total > 0) edit.setText(build(total))
+                    }
+                })
+            }
+            val index = parent.indexOfChild(til) + 1
+            parent.addView(chips, index)
+            parent.addView(counter, index)
+            val refresh = {
+                val total = viewModel.sourceDocumentPages
+                chips.visibility = if (total > 0) View.VISIBLE else View.GONE
+                val count = PageRangePresets.selectedCount(edit.text?.toString(), total)
+                if (count == null) {
+                    counter.visibility = View.GONE
+                } else {
+                    counter.visibility = View.VISIBLE
+                    counter.text = getString(
+                        R.string.range_selected_count,
+                        resources.getQuantityString(R.plurals.pages_count, count, count)
+                    )
+                }
+            }
+            edit.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                override fun afterTextChanged(s: android.text.Editable?) { refresh() }
+            })
+            rangeRefreshers.add(refresh)
+            refresh()
+        }
     }
 
     private fun setupListeners() {
@@ -438,6 +509,9 @@ class ToolsActivity : AppCompatActivity() {
                 viewModel.selectedFiles.collect { files ->
                     filesAdapter.setItems(files)
 
+                    val singleFileTool = toolType != ToolType.MERGE && toolType != ToolType.IMAGES_TO_PDF
+                    binding.btnSelectFiles.text = if (singleFileTool && files.isNotEmpty()) getString(R.string.action_change) else selectButtonText
+                    rangeRefreshers.forEach { it() }
                     if (files.isNotEmpty()) {
                         binding.tvSelectedSummary.visibility = View.VISIBLE
                         val count = files.size

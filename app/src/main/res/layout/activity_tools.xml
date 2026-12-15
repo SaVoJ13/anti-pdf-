@@ -71,6 +71,7 @@
             <!-- File Selection Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSelectFiles"
+                style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:text="@string/action_select_files"
@@ -107,6 +108,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilSplitPages"
+                    app:endIconMode="clear_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/input_pages_label"
@@ -168,6 +170,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilRotatePages"
+                    app:endIconMode="clear_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -196,6 +199,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilDeletePages"
+                    app:endIconMode="clear_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/input_delete_pages_label"
@@ -284,6 +288,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilWatermarkPages"
+                    app:endIconMode="clear_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -346,6 +351,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilPageNumbersPages"
+                    app:endIconMode="clear_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -444,6 +450,7 @@
         android:id="@+id/bannerContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
         android:visibility="gone" />
 
     <!-- Bottom Save Action Button Bar -->

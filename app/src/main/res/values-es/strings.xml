@@ -149,6 +149,12 @@
     <!-- Tools Flow -->
     <string name="action_select_files">Seleccionar archivos</string>
     <string name="action_select_file">Seleccionar archivo</string>
+    <string name="action_change">Cambiar</string>
+    <string name="range_selected_count">%1$s seleccionadas</string>
+    <string name="range_preset_all">Todas</string>
+    <string name="range_preset_even">Pares</string>
+    <string name="range_preset_odd">Impares</string>
+    <string name="range_preset_first_last">Primera / última</string>
     <string name="action_select_images">Seleccionar imágenes</string>
     <string name="action_add_more">Añadir más</string>
     <string name="action_clear_selection">Borrar selección</string>
