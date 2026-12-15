@@ -23,7 +23,7 @@ class AppearancePreferencesIsolatedProcessTest {
     }
 
     @Test
-    fun applicationSkipsDynamicColorsInIsolatedProcess() {
+    fun applicationSkipsAppearanceInIsolatedProcess() {
         val src = listOf(
             File("src/main/java/com/savoj/volumpdf/VolumPdfApp.kt"),
             File("app/src/main/java/com/savoj/volumpdf/VolumPdfApp.kt")

@@ -108,7 +108,7 @@
                     android:contentDescription="@string/place_text_size_menu"
                     android:padding="14dp"
                     android:src="@drawable/ic_resize_corner"
-                    app:tint="#4A80F0" />
+                    app:tint="#006194" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

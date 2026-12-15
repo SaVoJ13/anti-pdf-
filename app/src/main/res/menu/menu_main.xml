@@ -43,9 +43,8 @@
         app:showAsAction="never" />
 
     <item
-        android:id="@+id/action_dynamic_colors"
-        android:checkable="true"
-        android:title="@string/action_dynamic_colors"
+        android:id="@+id/action_theme"
+        android:title="@string/action_theme"
         app:showAsAction="never" />
 
     <item
