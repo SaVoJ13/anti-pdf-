@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Anti PDF — Settings</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#bfc7d2",
+            "on-tertiary-container": "#fffbff",
+            "on-error": "#ffffff",
+            "surface-container": "#eceef0",
+            "secondary": "#006c4a",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d8dadc",
+            "secondary-fixed": "#85f8c4",
+            "tertiary-container": "#ac6200",
+            "tertiary-fixed": "#ffdcc0",
+            "secondary-container": "#82f5c1",
+            "on-tertiary": "#ffffff",
+            "primary-fixed-dim": "#93ccff",
+            "primary-fixed": "#cce5ff",
+            "on-secondary-container": "#00714e",
+            "on-error-container": "#93000a",
+            "primary-container": "#007bb9",
+            "on-secondary-fixed-variant": "#005137",
+            "on-tertiary-fixed": "#2d1600",
+            "secondary-fixed-dim": "#68dba9",
+            "on-background": "#191c1e",
+            "on-tertiary-fixed-variant": "#6b3b00",
+            "surface-container-high": "#e6e8ea",
+            "surface-container-highest": "#e0e3e5",
+            "error-container": "#ffdad6",
+            "error": "#ba1a1a",
+            "surface-container-low": "#f2f4f6",
+            "primary": "#006194",
+            "tertiary-fixed-dim": "#ffb875",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "inverse-primary": "#93ccff",
+            "outline": "#707881",
+            "surface": "#f7f9fb",
+            "surface-tint": "#006398",
+            "on-surface-variant": "#3f4850",
+            "on-secondary-fixed": "#002114",
+            "surface-variant": "#e0e3e5",
+            "surface-bright": "#f7f9fb",
+            "inverse-surface": "#2d3133",
+            "background": "#f7f9fb",
+            "on-primary-fixed": "#001d31",
+            "on-primary-container": "#fdfcff",
+            "on-surface": "#191c1e",
+            "inverse-on-surface": "#eff1f3",
+            "tertiary": "#894d00",
+            "on-primary-fixed-variant": "#004b73"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "margin-tablet": "1.5rem",
+            "margin-desktop": "2rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "margin": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-lowest shadow-sm">
+<div class="flex justify-between items-center w-full px-margin h-16 max-w-2xl mx-auto">
+<div class="flex items-center gap-3">
+<span class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">Settings</span>
+</div>
+<div class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container/45 text-secondary">
+<span class="font-label-md text-label-md font-medium">• Offline • No Account Required</span>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-margin pt-space-md pb-28 space-y-6">
+<!-- Section 1: Appearance -->
+<section aria-labelledby="appearance-heading" class="space-y-2.5">
+<h2 class="px-1 font-label-md text-label-md font-semibold text-primary tracking-wide" id="appearance-heading">
+        Appearance
+      </h2>
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-hidden divide-y divide-outline-variant/40">
+<!-- 1-Tap Segmented Theme Toggle -->
+<div class="p-4 space-y-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="palette">palette</span>
+</div>
+<div>
+<p class="font-title-md text-title-md text-on-surface">Theme</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Choose how Anti PDF looks on your device</p>
+</div>
+</div>
+<div aria-label="Theme selection" class="grid grid-cols-3 p-1 bg-surface-container-low rounded-full border border-outline-variant/50" role="radiogroup">
+<button class="theme-btn flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 active:scale-95" data-theme-btn="system" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="contrast">contrast</span>
+<span>System</span>
+</button>
+<button aria-checked="true" class="theme-btn flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-label-lg text-label-lg bg-surface-container-lowest text-primary shadow-sm transition-all duration-150 active:scale-95" data-theme-btn="light" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="light_mode" style="font-variation-settings: 'FILL' 1;">light_mode</span>
+<span>Light</span>
+</button>
+<button class="theme-btn flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 active:scale-95" data-theme-btn="dark" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="dark_mode">dark_mode</span>
+<span>Dark</span>
+</button>
+</div>
+</div>
+<!-- Material You Toggle Switch -->
+<div class="flex items-center justify-between p-4 hover:bg-surface-container-low/60 transition-colors">
+<div class="flex items-center gap-3 pr-4">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<div>
+<p class="font-title-md text-title-md text-on-surface">Material You</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Adapt accent colors to your Android wallpaper</p>
+</div>
+</div>
+<button aria-checked="true" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-primary transition-colors duration-200 focus:outline-none" id="material-you-switch" role="switch" type="button">
+<span class="sr-only">Toggle Material You</span>
+<span class="inline-block h-5 w-5 transform rounded-full bg-on-primary shadow-sm transition-transform duration-200 translate-x-6" id="material-you-thumb"></span>
+</button>
+</div>
+</div>
+</section>
+<!-- Section 2: History -->
+<section aria-labelledby="history-heading" class="space-y-2.5">
+<h2 class="px-1 font-label-md text-label-md font-semibold text-primary tracking-wide" id="history-heading">
+        History
+      </h2>
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-hidden">
+<button class="w-full flex items-center justify-between p-4 text-left hover:bg-surface-container-low transition-colors active:scale-[0.99]" id="clear-history-btn" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete_sweep">delete_sweep</span>
+</div>
+<div>
+<p class="font-title-md text-title-md text-on-surface">Clear Recent History</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Remove recently opened PDFs from list</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</section>
+<!-- Section 3: Privacy -->
+<section aria-labelledby="privacy-heading" class="space-y-2.5">
+<h2 class="px-1 font-label-md text-label-md font-semibold text-primary tracking-wide" id="privacy-heading">
+        Privacy
+      </h2>
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-hidden divide-y divide-outline-variant/40">
+<button class="w-full flex items-center justify-between p-4 text-left hover:bg-surface-container-low transition-colors active:scale-[0.99]" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="tune">tune</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface">UMP Consent Preferences</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</button>
+<button class="w-full flex items-center justify-between p-4 text-left hover:bg-surface-container-low transition-colors active:scale-[0.99]" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="shield">shield</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface">Privacy Policy</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</section>
+<!-- Section 4: About -->
+<section aria-labelledby="about-heading" class="space-y-2.5">
+<h2 class="px-1 font-label-md text-label-md font-semibold text-primary tracking-wide" id="about-heading">
+        About
+      </h2>
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-hidden divide-y divide-outline-variant/40">
+<button class="w-full flex items-center justify-between p-4 text-left hover:bg-surface-container-low transition-colors active:scale-[0.99]" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="menu_book">menu_book</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface">Onboarding Guide</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</button>
+<button class="w-full flex items-center justify-between p-4 text-left hover:bg-surface-container-low transition-colors active:scale-[0.99]" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="description">description</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface">Open Source Licenses</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</button>
+<div class="flex items-center justify-between p-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="info">info</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface">Version 1.0.5</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant bg-surface-container-low px-2.5 py-1 rounded-full">Up to date</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Toast Feedback -->
+<div class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-full shadow-md font-label-lg text-label-lg" id="toast">
+    Recent history cleared
+  </div>
+<!-- BottomNavBar -->
+<nav aria-label="Primary Navigation" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-margin py-2 bg-surface-container-lowest shadow-sm">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 rounded-full hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="history">history</span>
+<span class="font-label-sm text-label-sm mt-0.5">Recents</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 rounded-full hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="build">build</span>
+<span class="font-label-sm text-label-sm mt-0.5">Tools</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed text-on-primary-fixed rounded-full px-4 py-1 active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="settings" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-label-sm text-label-sm font-semibold mt-0.5">Settings</span>
+</a>
+</nav>
+<script>
+    // Segmented Theme Toggle
+    const themeBtns = document.querySelectorAll('.theme-btn');
+    themeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        themeBtns.forEach(b => {
+          b.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+          b.classList.add('text-on-surface-variant');
+          b.setAttribute('aria-checked', 'false');
+          const icon = b.querySelector('.material-symbols-outlined');
+          if (icon) icon.style.fontVariationSettings = "'FILL' 0";
+        });
+        btn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+        btn.classList.remove('text-on-surface-variant');
+        btn.setAttribute('aria-checked', 'true');
+        const activeIcon = btn.querySelector('.material-symbols-outlined');
+        if (activeIcon) activeIcon.style.fontVariationSettings = "'FILL' 1";
+      });
+    });
+
+    // Material You Switch
+    const mySwitch = document.getElementById('material-you-switch');
+    const myThumb = document.getElementById('material-you-thumb');
+    mySwitch.addEventListener('click', () => {
+      const isChecked = mySwitch.getAttribute('aria-checked') === 'true';
+      mySwitch.setAttribute('aria-checked', String(!isChecked));
+      if (!isChecked) {
+        mySwitch.classList.remove('bg-outline-variant');
+        mySwitch.classList.add('bg-primary');
+        myThumb.classList.remove('translate-x-1');
+        myThumb.classList.add('translate-x-6');
+      } else {
+        mySwitch.classList.remove('bg-primary');
+        mySwitch.classList.add('bg-outline-variant');
+        myThumb.classList.remove('translate-x-6');
+        myThumb.classList.add('translate-x-1');
+      }
+    });
+
+    // Clear History Toast
+    const clearBtn = document.getElementById('clear-history-btn');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    clearBtn.addEventListener('click', () => {
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    });
+  </script>
+</body></html>

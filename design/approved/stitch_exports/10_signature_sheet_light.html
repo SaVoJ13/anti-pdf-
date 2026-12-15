@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Anti PDF — Signature</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "surface-container-highest": "#e0e3e5",
+            "primary-container": "#007bb9",
+            "outline-variant": "#bfc7d2",
+            "inverse-on-surface": "#eff1f3",
+            "on-surface": "#191c1e",
+            "secondary-container": "#82f5c1",
+            "surface-container": "#eceef0",
+            "primary-fixed": "#cce5ff",
+            "on-tertiary-fixed-variant": "#6b3b00",
+            "on-secondary-fixed": "#002114",
+            "tertiary-container": "#ac6200",
+            "tertiary-fixed-dim": "#ffb875",
+            "secondary-fixed-dim": "#68dba9",
+            "surface-dim": "#d8dadc",
+            "on-error": "#ffffff",
+            "surface-variant": "#e0e3e5",
+            "on-surface-variant": "#3f4850",
+            "surface-bright": "#f7f9fb",
+            "surface-tint": "#006398",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#004b73",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#f2f4f6",
+            "error-container": "#ffdad6",
+            "surface-container-high": "#e6e8ea",
+            "surface": "#f7f9fb",
+            "on-background": "#191c1e",
+            "background": "#f7f9fb",
+            "on-primary-fixed": "#001d31",
+            "primary-fixed-dim": "#93ccff",
+            "outline": "#707881",
+            "primary": "#006194",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#fffbff",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed": "#2d1600",
+            "on-primary-container": "#fdfcff",
+            "tertiary": "#894d00",
+            "secondary": "#006c4a",
+            "on-secondary-container": "#00714e",
+            "inverse-primary": "#93ccff",
+            "on-secondary-fixed-variant": "#005137",
+            "secondary-fixed": "#85f8c4",
+            "tertiary-fixed": "#ffdcc0",
+            "inverse-surface": "#2d3133"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "space-lg": "1.5rem",
+            "margin-tablet": "1.5rem",
+            "margin-desktop": "2rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "display-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    canvas {
+      touch-action: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex justify-center">
+<!-- Mobile Viewport Frame -->
+<div class="relative w-full max-w-md min-h-screen bg-surface-container-low overflow-hidden flex flex-col">
+<!-- Background: Dimmed PDF Reader Page -->
+<div class="flex-1 flex flex-col p-margin select-none pointer-events-none">
+<!-- Subtle PDF Reader Top Bar -->
+<div class="flex items-center justify-between pb-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-on-surface-variant">arrow_back</span>
+<div>
+<p class="font-title-md text-title-md text-on-surface">Q4_Executive_Summary.pdf</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Page 4 of 12</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">more_vert</span>
+</div>
+<!-- Simulated Executive/Financial Document Page -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-lg shadow-sm flex-1 flex flex-col gap-space-md">
+<div class="flex justify-between items-start border-b border-outline-variant pb-space-md">
+<div>
+<p class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Confidential</p>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-space-xs">Consolidated Financial Review</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Fiscal Year 2025 — Board Approval</p>
+</div>
+<div class="bg-primary-fixed text-on-primary-fixed px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm">
+            FY25-Q4
+          </div>
+</div>
+<!-- Document KPI Row -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="bg-surface-container-low p-space-sm rounded-lg">
+<p class="font-body-sm text-body-sm text-on-surface-variant">Net Revenue</p>
+<p class="font-title-lg text-title-lg text-on-surface">$14.82M</p>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-lg">
+<p class="font-body-sm text-body-sm text-on-surface-variant">Operating Margin</p>
+<p class="font-title-lg text-title-lg text-secondary">+22.4%</p>
+</div>
+</div>
+<!-- Document Body Lines -->
+<div class="space-y-space-sm">
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Pursuant to the board resolution dated October 14, the undersigned executive officers hereby certify the accuracy of the consolidated statements and authorize final distribution.
+          </p>
+<div class="h-2.5 w-full bg-surface-container rounded-full"></div>
+<div class="h-2.5 w-5/6 bg-surface-container rounded-full"></div>
+<div class="h-2.5 w-4/6 bg-surface-container rounded-full"></div>
+</div>
+<!-- Signature Target Box on Document -->
+<div class="mt-auto pt-space-md border-t border-outline-variant flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Authorized Signature</p>
+<div class="mt-space-xs h-10 w-40 border border-dashed border-primary rounded-lg bg-primary-fixed/30 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-primary">Tap to sign</span>
+</div>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Date</p>
+<p class="font-body-sm text-body-sm text-on-surface">Oct 24, 2025</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Dark Scrim Overlay -->
+<div class="fixed inset-0 max-w-md mx-auto bg-on-surface/40 z-40 transition-opacity"></div>
+<!-- Foreground: Material 3 Modal Bottom Sheet -->
+<div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-50 bg-surface-container-lowest rounded-t-xl shadow-lg flex flex-col">
+<!-- Drag Handle -->
+<div class="flex justify-center pt-space-sm pb-space-xs">
+<div class="w-9 h-1 rounded-full bg-outline-variant"></div>
+</div>
+<!-- Sheet Header -->
+<div class="flex items-center justify-between px-margin py-space-sm">
+<h1 class="font-title-lg text-title-lg text-on-surface">Signature</h1>
+<button aria-label="Close" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Sheet Content -->
+<div class="px-margin pb-space-lg flex flex-col gap-space-md">
+<!-- Section: Saved Signatures (2/3) -->
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<h2 class="font-label-lg text-label-lg text-on-surface-variant">Saved Signatures (2/3)</h2>
+</div>
+<div class="grid grid-cols-3 gap-space-sm">
+<!-- Saved Signature Card 1 (Selected) -->
+<div class="sig-card relative h-20 rounded-xl border-2 border-primary bg-primary-fixed/20 p-space-xs flex items-center justify-center cursor-pointer transition-all" data-sig-card="1">
+<button aria-label="Delete signature 1" class="delete-sig absolute top-1 right-1 w-6 h-6 rounded-full flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors" type="button">
+<span class="material-symbols-outlined text-body-md">delete</span>
+</button>
+<svg class="w-full h-10 stroke-on-surface fill-none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 120 50">
+<path d="M12 36 C18 14, 28 10, 26 32 C25 40, 34 22, 42 26 C48 29, 44 38, 52 30 C60 22, 68 18, 72 28 C75 35, 84 24, 96 26 C102 27, 108 24, 112 22"></path>
+</svg>
+</div>
+<!-- Saved Signature Card 2 -->
+<div class="sig-card relative h-20 rounded-xl border border-outline-variant bg-surface-container-lowest p-space-xs flex items-center justify-center cursor-pointer hover:bg-surface-container-low transition-all" data-sig-card="2">
+<button aria-label="Delete signature 2" class="delete-sig absolute top-1 right-1 w-6 h-6 rounded-full flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors" type="button">
+<span class="material-symbols-outlined text-body-md">delete</span>
+</button>
+<svg class="w-full h-10 stroke-primary fill-none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 120 50">
+<path d="M16 34 L28 14 L34 36 M20 28 L32 26 M44 26 C50 18, 56 34, 62 24 C68 16, 72 34, 80 26 C88 18, 96 28, 108 24"></path>
+</svg>
+</div>
+<!-- "+ New" Dashed-Border Slot Card -->
+<button class="h-20 rounded-xl border border-dashed border-outline-variant bg-surface-container-low/50 flex flex-col items-center justify-center gap-space-xs text-primary hover:bg-primary-fixed/20 active:scale-95 transition-all" id="newSigBtn" type="button">
+<span class="material-symbols-outlined">add</span>
+<span class="font-label-md text-label-md">New</span>
+</button>
+</div>
+</div>
+<!-- Drawing Pad Canvas -->
+<div class="relative rounded-xl border border-outline-variant bg-surface-container-low/60 h-44 overflow-hidden flex items-center justify-center">
+<canvas class="w-full h-full cursor-crosshair z-10" id="signatureCanvas"></canvas>
+<!-- Dashed Baseline -->
+<div class="absolute bottom-8 left-space-md right-space-md border-b border-dashed border-outline-variant pointer-events-none"></div>
+<!-- Subtle "Sign here" Hint Text -->
+<span class="absolute bottom-10 font-body-sm text-body-sm text-outline pointer-events-none select-none" id="signHint">
+            Sign here
+          </span>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="flex-1 h-11 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low active:scale-95 transition-all" id="clearBtn" type="button">
+            Clear
+          </button>
+<button class="flex-[2] h-11 rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container active:scale-95 transition-all flex items-center justify-center gap-space-xs" id="useSigBtn" type="button">
+<span class="material-symbols-outlined text-title-md">check</span>
+<span>Use Signature</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+    const canvas = document.getElementById('signatureCanvas');
+    const ctx = canvas.getContext('2d');
+    const signHint = document.getElementById('signHint');
+    const clearBtn = document.getElementById('clearBtn');
+    const newSigBtn = document.getElementById('newSigBtn');
+    const sigCards = document.querySelectorAll('.sig-card');
+
+    let isDrawing = false;
+    let hasDrawn = false;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#191c1e';
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function startDraw(e) {
+      isDrawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      if (!hasDrawn) {
+        hasDrawn = true;
+        signHint.style.opacity = '0';
+      }
+    }
+
+    function draw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endDraw() {
+      isDrawing = false;
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', draw);
+    window.addEventListener('mouseup', endDraw);
+
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', draw, { passive: false });
+    window.addEventListener('touchend', endDraw);
+
+    clearBtn.addEventListener('click', () => {
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      hasDrawn = false;
+      signHint.style.opacity = '1';
+    });
+
+    newSigBtn.addEventListener('click', () => {
+      clearBtn.click();
+      sigCards.forEach(c => {
+        c.classList.remove('border-2', 'border-primary', 'bg-primary-fixed/20');
+        c.classList.add('border', 'border-outline-variant', 'bg-surface-container-lowest');
+      });
+    });
+
+    sigCards.forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.delete-sig')) return;
+        sigCards.forEach(c => {
+          c.classList.remove('border-2', 'border-primary', 'bg-primary-fixed/20');
+          c.classList.add('border', 'border-outline-variant', 'bg-surface-container-lowest');
+        });
+        card.classList.remove('border', 'border-outline-variant', 'bg-surface-container-lowest');
+        card.classList.add('border-2', 'border-primary', 'bg-primary-fixed/20');
+      });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Anti PDF — Recents</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#38BDF8",
+            "outline": "#87929a",
+            "inverse-surface": "#1E293B",
+            "surface-variant": "#2d3449",
+            "primary-fixed-dim": "#7bd0ff",
+            "primary-container": "#38BDF8",
+            "inverse-on-surface": "#F8FAFC",
+            "on-secondary-fixed": "#002114",
+            "on-tertiary-fixed-variant": "#653e00",
+            "tertiary": "#ffc176",
+            "on-background": "#F8FAFC",
+            "secondary": "#34D399",
+            "on-secondary-fixed-variant": "#005137",
+            "on-surface-variant": "#94A3B8",
+            "on-error-container": "#ffdad6",
+            "on-primary-container": "#0F172A",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#2a1700",
+            "secondary-fixed-dim": "#34D399",
+            "on-tertiary": "#472a00",
+            "surface-container-lowest": "#0F172A",
+            "surface-container-low": "#1E293B",
+            "tertiary-container": "#f1a02b",
+            "on-surface": "#F8FAFC",
+            "surface": "#0F172A",
+            "on-secondary-container": "#00452e",
+            "surface-container-highest": "#334155",
+            "surface-bright": "#334155",
+            "tertiary-fixed": "#ffddb8",
+            "on-secondary": "#003825",
+            "on-tertiary-container": "#613b00",
+            "surface-dim": "#0F172A",
+            "secondary-fixed": "#68fcbf",
+            "inverse-primary": "#00668a",
+            "on-primary-fixed-variant": "#004c69",
+            "secondary-container": "#00bd85",
+            "error-container": "#93000a",
+            "primary-fixed": "#c4e7ff",
+            "outline-variant": "#334155",
+            "surface-container-high": "#334155",
+            "on-primary": "#0F172A",
+            "surface-tint": "#38BDF8",
+            "background": "#0F172A",
+            "tertiary-fixed-dim": "#ffb960",
+            "on-primary-fixed": "#001e2c",
+            "surface-container": "#1E293B",
+            "on-error": "#690005"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin-desktop": "2rem",
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "margin-tablet": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "title-lg": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-[#0F172A] text-slate-100 font-body-md min-h-screen flex flex-col items-center">
+<div class="w-full max-w-md min-h-screen bg-[#0F172A] flex flex-col relative pb-20">
+<header class="sticky top-0 z-40 bg-[#1E293B] border-b border-slate-700/60 flex justify-between items-center w-full px-margin h-16">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-[#38BDF8]/15 flex items-center justify-center text-[#38BDF8]">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">picture_as_pdf</span>
+</div>
+<h1 class="text-title-lg font-title-lg font-semibold text-slate-100 tracking-tight">Anti PDF</h1>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Search documents" class="w-11 h-11 rounded-full flex items-center justify-center text-slate-300 hover:bg-slate-700/50 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">search</span>
+</button>
+<button aria-label="Sort or clear" class="w-11 h-11 rounded-full flex items-center justify-center text-slate-300 hover:bg-slate-700/50 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">sort</span>
+</button>
+</div>
+</header>
+<main class="flex-1 px-margin pt-space-md space-y-space-md">
+<section aria-label="Quick Start" class="grid grid-cols-3 gap-space-sm">
+<button class="flex flex-col items-center justify-center gap-1.5 bg-[#38BDF8] text-[#0F172A] rounded-xl py-3 px-2 shadow-sm active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">folder_open</span>
+<span class="font-label-lg text-label-lg">Open PDF</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-1.5 bg-[#1E293B] text-slate-100 border border-slate-700/60 rounded-xl py-3 px-2 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px] text-[#38BDF8]">document_scanner</span>
+<span class="font-label-lg text-label-lg">Scan</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-1.5 bg-[#1E293B] text-slate-100 border border-slate-700/60 rounded-xl py-3 px-2 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px] text-[#38BDF8]">note_add</span>
+<span class="font-label-lg text-label-lg">Blank PDF</span>
+</button>
+</section>
+<section aria-label="Filter documents" class="flex items-center gap-space-sm overflow-x-auto no-scrollbar py-0.5">
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-lg font-label-lg text-label-lg bg-[#38BDF8]/15 text-[#38BDF8] border border-[#38BDF8]/40 active:scale-95 transition-transform duration-150" type="button">
+          All
+        </button>
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-lg font-label-lg text-label-lg bg-[#1E293B] text-slate-300 border border-slate-700/60 hover:bg-slate-700/50 active:scale-95 transition-transform duration-150" type="button">
+          Favorites ★
+        </button>
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-lg font-label-lg text-label-lg bg-[#1E293B] text-slate-300 border border-slate-700/60 hover:bg-slate-700/50 active:scale-95 transition-transform duration-150" type="button">
+          Date ↓
+        </button>
+</section>
+<section aria-label="Continue Reading">
+<div class="bg-[#1E293B] rounded-xl border border-slate-700/60 shadow-sm p-space-md flex items-center gap-space-md">
+<div class="w-16 h-20 rounded-lg overflow-hidden border border-slate-700/60 shrink-0 bg-slate-800">
+<img class="w-full h-full object-cover" data-alt="A crisp, minimalist financial report PDF page thumbnail on a pure white paper background, showing clean blue and emerald bar charts, structured quarterly revenue tables, and sharp sans-serif typography under bright, even studio lighting in a modern corporate light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkDHBorCBApB8Npbre4fHy8BIHFwh1CZafwEQ0sU4mislbsmF-5WIqru4kzoD92sQx9fhd_rsfgrItubCdm5_WIY1Stm2D9T4siCwm-Tfj8c1Q2f2MtQzWgF7OVKrh6XDlbcvyI68J2pKOia2K0i_18LLIiX4LPjRpuF4rCqvqeQcYVIba2N15hdqo6mG-sRC-mXp7M1jLSiFd2YDQ6TvJuhTrl3ntMD3hlXIwolIClpEVd0GmCY3_MGD8TGlSbw"/>
+</div>
+<div class="flex-1 min-w-0 space-y-2">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#34D399]/15 text-[#34D399] font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
+<span>RESUME • p.12/24</span>
+</div>
+<h2 class="font-title-md text-title-md text-slate-100 truncate">Q4_Financial_Review.pdf</h2>
+<div class="space-y-1">
+<div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+<div class="h-full w-1/2 bg-[#34D399] rounded-full"></div>
+</div>
+<div class="flex justify-between items-center font-body-sm text-body-sm text-slate-400">
+<span>50% completed</span>
+<span>3.2 MB</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section aria-label="Recent files" class="space-y-space-sm">
+<div class="flex items-center justify-between px-0.5">
+<h2 class="font-title-md text-title-md text-slate-100">Recent files</h2>
+<span class="font-label-md text-label-md text-slate-400">3 documents</span>
+</div>
+<div class="space-y-space-sm">
+<article class="bg-[#1E293B] rounded-xl border border-slate-700/60 shadow-sm pl-space-md pr-1 py-2.5 flex items-center gap-space-md">
+<div class="w-10 h-13 rounded-lg overflow-hidden border border-slate-700/60 shrink-0 bg-slate-800">
+<img class="w-full h-full object-cover" data-alt="A clean product roadmap PDF document page thumbnail on white paper, featuring a minimalist horizontal timeline diagram with soft azure blue milestone markers and structured bullet points in a crisp modern light-mode UI style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBgfEe1wXDYfNNdL4ymvMcYunSBfMozzW7X8WR9OdzTSLoHAdAc4n8Hil7Qf6nKpPVGive2p2u10yP5g1hk-oU3LDvQ2VsMCf-n4dd2D5lsjBgJ3Z-v_o75mMnZ-RMPnaLlOOOGNh5t96gikiByuzxyPlRaUOIknEy5SxBHCDoJlFeu1Ux56vz5vO7qX4ilYuMojwZ375U0SjV9sPAUzJHPMwJQ-sR6HW50ljdu0_rsCX_KK9Ad-GDiepatq_41Kw"/>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-md text-title-md text-slate-100 truncate">Product_Roadmap_2025.pdf</h3>
+<p class="font-body-sm text-body-sm text-slate-400 truncate">2.4 MB • 18 pages</p>
+</div>
+<div class="flex items-center shrink-0">
+<button aria-label="Favorite Product_Roadmap_2025.pdf" class="fav-btn w-12 h-12 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-700/50 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">star</span>
+</button>
+<button aria-label="More options for Product_Roadmap_2025.pdf" class="w-12 h-12 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-700/50 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+</div>
+</article>
+<article class="bg-[#1E293B] rounded-xl border border-slate-700/60 shadow-sm pl-space-md pr-1 py-2.5 flex items-center gap-space-md">
+<div class="w-10 h-13 rounded-lg overflow-hidden border border-slate-700/60 shrink-0 bg-slate-800">
+<img class="w-full h-full object-cover" data-alt="A formal signed lease agreement PDF page thumbnail on crisp white paper, displaying neat legal paragraphs, a highlighted signature line at the bottom, and a small emerald green verified stamp in a clean corporate light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkiXco9dzAQnvKafYDKqXHrMx0-2OHlIVjs85l-Y6boiLEE9fA4e8V-y2ltfVLNW-xF-wuENjagj_QdJ6Yn5onJB-TEhEVMoM5Fzu-yiTvmqQ7GrVb7LQPClcmHX-94sKDed0Fvv0Gp95FXQeCwi5OTrZbbvVppLWFMSjnNdZINeV7bkFSkF7gpoZTy6ouFAh27m15SztTMYsJrNNI68JaM6EIVFBsu5tpccO6cj8EAc-ApmFYY9OUtUfkH1TWGw"/>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-md text-title-md text-slate-100 truncate">Lease_Agreement_Signed.pdf</h3>
+<p class="font-body-sm text-body-sm text-slate-400 truncate">1.8 MB • 12 pages</p>
+</div>
+<div class="flex items-center shrink-0">
+<button aria-label="Favorite Lease_Agreement_Signed.pdf" class="fav-btn w-12 h-12 rounded-full flex items-center justify-center text-[#38BDF8] hover:bg-slate-700/50 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+<button aria-label="More options for Lease_Agreement_Signed.pdf" class="w-12 h-12 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-700/50 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+</div>
+</article>
+<article class="bg-[#1E293B] rounded-xl border border-slate-700/60 shadow-sm pl-space-md pr-1 py-2.5 flex items-center gap-space-md">
+<div class="w-10 h-13 rounded-lg overflow-hidden border border-slate-700/60 shrink-0 bg-slate-800">
+<img class="w-full h-full object-cover" data-alt="A technical design system specifications PDF page thumbnail on bright white paper, showing clean UI component grids, color token swatches in azure blue and slate gray, and typographic scale annotations in a minimalist modern style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPHkfiAF-M3NLArNzwX2QHGcHyxxOF9OZOHXXItTEAwOolIM2lb2dcYBGlYpJbayb-3yck3PWNyNPvc7aAMfxgDiYcnXAREanAgSXc88wSgZUFBqcmJlvQ5Rcx8kxyAR2phAaVdzH9UyVEdG4YYSJ9ryTvztImX9FhGdGG9U5Nd9A9ZrYs_62FV2uEoXq2ukc2qQk7dPzWTifcm4FPa2VpIFcJGjaVI1yAM1WJkpruzcgvjlqLT9DT70lfsM5Zlg"/>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-md text-title-md text-slate-100 truncate">Design_System_Specs.pdf</h3>
+<p class="font-body-sm text-body-sm text-slate-400 truncate">4.1 MB • 32 pages</p>
+</div>
+<div class="flex items-center shrink-0">
+<button aria-label="Favorite Design_System_Specs.pdf" class="fav-btn w-12 h-12 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-700/50 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">star</span>
+</button>
+<button aria-label="More options for Design_System_Specs.pdf" class="w-12 h-12 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-700/50 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+</div>
+</article>
+</div>
+</section>
+</main>
+<nav aria-label="Primary Navigation" class="bg-[#1E293B] border-t border-slate-700/60 fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-50 flex justify-around items-center px-margin py-2">
+<a class="flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform duration-150" href="#recents">
+<div class="flex flex-col items-center justify-center bg-[#38BDF8]/20 text-[#38BDF8] rounded-full px-4 py-1">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">history</span>
+</div>
+<span class="font-label-sm text-label-sm text-[#38BDF8] font-semibold">Recents</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform duration-150" href="#tools">
+<div class="flex flex-col items-center justify-center text-slate-400 px-4 py-1">
+<span class="material-symbols-outlined text-[22px]">build</span>
+</div>
+<span class="font-label-sm text-label-sm text-slate-400">Tools</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform duration-150" href="#settings">
+<div class="flex flex-col items-center justify-center text-slate-400 px-4 py-1">
+<span class="material-symbols-outlined text-[22px]">settings</span>
+</div>
+<span class="font-label-sm text-label-sm text-slate-400">Settings</span>
+</a>
+</nav>
+</div>
+<script>
+    document.querySelectorAll('.fav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const icon = btn.querySelector('.material-symbols-outlined');
+        const isFilled = icon.style.fontVariationSettings.includes('1');
+        if (isFilled) {
+          icon.style.fontVariationSettings = "'FILL' 0";
+          btn.classList.remove('text-[#38BDF8]');
+          btn.classList.add('text-slate-400');
+        } else {
+          icon.style.fontVariationSettings = "'FILL' 1";
+          btn.classList.remove('text-slate-400');
+          btn.classList.add('text-[#38BDF8]');
+        }
+      });
+    });
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(c => {
+          c.classList.remove('bg-[#38BDF8]/15', 'text-[#38BDF8]', 'border-[#38BDF8]/40');
+          c.classList.add('bg-[#1E293B]', 'text-slate-300', 'border-slate-700/60');
+        });
+        chip.classList.remove('bg-[#1E293B]', 'text-slate-300', 'border-slate-700/60');
+        chip.classList.add('bg-[#38BDF8]/15', 'text-[#38BDF8]', 'border-[#38BDF8]/40');
+      });
+    });
+  </script>
+</body></html>

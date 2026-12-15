@@ -1,0 +1,32 @@
+{
+  "designVersion": "2.0.0-concept-f",
+  "conceptName": "Concept F — Anti PDF Signature",
+  "approvedDate": "2026-12-14",
+  "status": {
+    "gate6": "OWNER_APPROVED",
+    "design": "FROZEN",
+    "handoff": "VERIFIED",
+    "implementation": "NOT_AUTHORIZED"
+  },
+  "targetBranch": "design/approved-v2",
+  "stitch": {
+    "projectId": "8055613800490629969",
+    "projectUrl": "https://stitch.google.com/projects/8055613800490629969",
+    "designSystems": {
+      "light": "assets/8927322c9f20400087bf57a7ea67f967",
+      "dark": "assets/d391d380f67a4d9b83552a73e55f32f2"
+    },
+    "screens": [
+      { "id": "01_home_light", "stitchScreenId": "7ede5988345047d78f7763f78c2a32a4", "mockup": "mockups/light/01_home_light.png", "html": "stitch_exports/01_home_light.html" },
+      { "id": "02_home_dark_offline", "stitchScreenId": "05792acc9cf741df8784602557f7d847", "mockup": "mockups/dark/02_home_dark_offline.png", "html": "stitch_exports/02_home_dark_offline.html" },
+      { "id": "03_home_empty_state", "stitchScreenId": "3b20623e2e6b4588a451650f7896ccb0", "mockup": "mockups/light/03_home_empty_state.png", "html": "stitch_exports/03_home_empty_state.html" },
+      { "id": "04_tools_light", "stitchScreenId": "97e3b3cbe0b047d78f7763f78c2a32a4", "stitchScreenIdActual": "97e3b3cbe0b047d78f7763f78c2a32a4", "mockup": "mockups/light/04_tools_light.png", "html": "stitch_exports/04_tools_light.html" },
+      { "id": "05_reader_light", "stitchScreenId": "b4b2dfab42864c5b986bf72af5268e06", "mockup": "mockups/light/05_reader_light.png", "html": "stitch_exports/05_reader_light.html" },
+      { "id": "06_reader_edit_d6_dark", "stitchScreenId": "83d8def5a7044324a275320b4241d463", "mockup": "mockups/dark/06_reader_edit_d6_dark.png", "html": "stitch_exports/06_reader_edit_d6_dark.html" },
+      { "id": "07_tool_split_light", "stitchScreenId": "49ef85e15e1f4155810c2d15dd98f862", "mockup": "mockups/light/07_tool_split_light.png", "html": "stitch_exports/07_tool_split_light.html" },
+      { "id": "08_page_organizer_light", "stitchScreenId": "683c1224e9a74250bf4b43e04da53875", "mockup": "mockups/light/08_page_organizer_light.png", "html": "stitch_exports/08_page_organizer_light.html" },
+      { "id": "09_settings_light", "stitchScreenId": "26bbd90b55824232be15a797e03d63ab", "mockup": "mockups/light/09_settings_light.png", "html": "stitch_exports/09_settings_light.html" },
+      { "id": "10_signature_sheet_light", "stitchScreenId": "101e45fe039e46b7baff9f8021bfe334", "mockup": "mockups/light/10_signature_sheet_light.png", "html": "stitch_exports/10_signature_sheet_light.html" }
+    ]
+  }
+}
