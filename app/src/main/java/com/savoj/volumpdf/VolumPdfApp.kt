@@ -30,6 +30,7 @@ class VolumPdfApp : Application() {
         // а читач вічно показує спіннер. Тому в ізольованому процесі блок пропускаємо.
         if (!Process.isIsolated()) {
             val appearance = AppearancePreferences(this)
+            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(appearance.themeMode.nightMode)
             DynamicColors.applyToActivitiesIfAvailable(
                 this,
                 DynamicColorsOptions.Builder()

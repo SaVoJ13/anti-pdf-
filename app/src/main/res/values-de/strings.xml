@@ -262,6 +262,10 @@
     <string name="place_copy_saved_password_hint">Kopie gespeichert. Um sie anzusehen, geben Sie das Passwort in der Ansicht erneut ein</string>
     <string name="action_licenses">Open-Source-Lizenzen</string>
     <string name="action_dynamic_colors">Farben vom Hintergrundbild</string>
+    <string name="action_theme">Design</string>
+    <string name="theme_system">Systemstandard</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
     <string name="dialog_licenses_title">Open-Source-Lizenzen</string>
     <string name="licenses_libraries_button">Bibliothekslizenzen</string>
     <string name="licenses_load_failed">Lizenzen konnten nicht geladen werden</string>

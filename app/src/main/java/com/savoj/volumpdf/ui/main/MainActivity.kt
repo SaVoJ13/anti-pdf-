@@ -29,6 +29,7 @@ import com.savoj.volumpdf.core.ads.AdsManager
 import com.savoj.volumpdf.data.model.SortOrder
 import com.savoj.volumpdf.databinding.ActivityMainBinding
 import com.savoj.volumpdf.ui.common.AppearancePreferences
+import com.savoj.volumpdf.ui.common.ThemeMode
 import com.savoj.volumpdf.ui.common.LicensesDialogHelper
 import com.savoj.volumpdf.ui.common.SystemEdges
 import com.savoj.volumpdf.ui.common.WindowInsetsHelper
@@ -459,6 +460,10 @@ class MainActivity : AppCompatActivity() {
                 }
                 true
             }
+            R.id.action_theme -> {
+                showThemeDialog()
+                true
+            }
             R.id.action_dynamic_colors -> {
                 val prefs = AppearancePreferences(this)
                 prefs.dynamicColorsEnabled = !prefs.dynamicColorsEnabled
@@ -473,6 +478,22 @@ class MainActivity : AppCompatActivity() {
             }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    /** Перемикач теми: «Як у системі» / «Світла» / «Темна». Застосовується одразу й зберігається. */
+    private fun showThemeDialog() {
+        val prefs = AppearancePreferences(this)
+        val modes = ThemeMode.entries
+        val labels = arrayOf(getString(R.string.theme_system), getString(R.string.theme_light), getString(R.string.theme_dark))
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.action_theme)
+            .setSingleChoiceItems(labels, modes.indexOf(prefs.themeMode)) { dialog, which ->
+                prefs.themeMode = modes[which]
+                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(modes[which].nightMode)
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun openPrivacyPolicy() {

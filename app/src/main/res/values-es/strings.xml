@@ -262,6 +262,10 @@
     <string name="place_copy_saved_password_hint">Copia guardada. Para verla, vuelve a introducir la contraseña en el visor</string>
     <string name="action_licenses">Licencias de código abierto</string>
     <string name="action_dynamic_colors">Colores del fondo de pantalla</string>
+    <string name="action_theme">Tema</string>
+    <string name="theme_system">Predeterminado del sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
     <string name="dialog_licenses_title">Licencias de código abierto</string>
     <string name="licenses_libraries_button">Licencias de bibliotecas</string>
     <string name="licenses_load_failed">No se pudieron cargar las licencias</string>
