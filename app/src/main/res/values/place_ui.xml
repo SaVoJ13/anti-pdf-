@@ -18,7 +18,7 @@
     <color name="place_slot_selected_bg">#3D4048</color>
     <color name="place_card_on">#F3F4F6</color>
     <color name="place_card_muted">#9CA3AF</color>
-    <color name="place_card_accent">#BAC3FF</color>
+    <color name="place_card_accent">#38BDF8</color>
     <color name="place_card_ring">#F3F4F6</color>
 
 </resources>

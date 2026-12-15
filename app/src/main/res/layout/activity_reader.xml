@@ -455,7 +455,7 @@
                         android:value="2"
                         android:valueFrom="0.5"
                         android:valueTo="40"
-                        app:haloColor="#33BAC3FF"
+                        app:haloColor="#3338BDF8"
                         app:labelBehavior="gone"
                         app:thumbColor="@color/place_card_accent"
                         app:tickVisible="false"

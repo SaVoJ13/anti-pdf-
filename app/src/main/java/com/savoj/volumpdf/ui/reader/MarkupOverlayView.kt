@@ -195,7 +195,7 @@ class MarkupOverlayView @JvmOverloads constructor(
     }
     private val handleHaloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = 0x263949AB.toInt()
+        color = 0x26006194.toInt()
     }
 
     private val belowPagePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -206,7 +206,7 @@ class MarkupOverlayView @JvmOverloads constructor(
     }
     private val belowPageFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = 0x1A3949AB.toInt()
+        color = 0x1A006194.toInt()
     }
     private val belowPageTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -245,7 +245,7 @@ class MarkupOverlayView @JvmOverloads constructor(
     private val pageSafeGuidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2f * density
-        color = 0x663949AB.toInt()
+        color = 0x66006194.toInt()
         pathEffect = DashPathEffect(floatArrayOf(10f * density, 6f * density), 0f)
     }
     private val pageOutsideGuidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -1308,7 +1308,7 @@ class MarkupOverlayView @JvmOverloads constructor(
     }
 
     private companion object {
-        const val FRAME_COLOR = 0xFF3949AB.toInt()
+        const val FRAME_COLOR = 0xFF006194.toInt()
         /** Дотики ближчі за це (px) до попередньої точки живого штриха пропускаємо. */
         const val MIN_LIVE_STEP_PX = 0.5f
     }
