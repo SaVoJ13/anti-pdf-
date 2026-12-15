@@ -15,99 +15,195 @@
         android:paddingBottom="32dp"
         app:maxContentWidth="@dimen/content_max_width">
 
+        <!-- Пілюля «Офлайн» (макет 09): застосунок працює без акаунта й мережі -->
+        <TextView
+            android:id="@+id/offlinePill"
+            style="@style/Widget.VolumPdf.SettingsPill"
+            android:text="@string/settings_offline_pill" />
+
         <!-- Зовнішній вигляд -->
         <TextView
             style="@style/Widget.VolumPdf.SettingsSection"
             android:text="@string/settings_section_appearance" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="16dp"
-            android:paddingBottom="8dp"
-            android:text="@string/action_theme"
-            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-            android:textColor="?attr/colorOnSurface" />
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.VolumPdf.SettingsCard">
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/themeToggleGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/themeSystem"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="48dp"
-                android:text="@string/theme_system_short" />
+                android:orientation="vertical">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/themeLight"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="48dp"
-                android:text="@string/theme_light" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="16dp">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/themeDark"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="48dp"
-                android:text="@string/theme_dark" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+                    <FrameLayout
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_settings_tile_primary">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_palette"
+                            app:tint="?attr/colorOnPrimaryContainer" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/action_theme"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_theme_subtitle"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/themeSegments"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="16dp"
+                    android:background="@drawable/bg_settings_segments"
+                    android:padding="4dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/themeSystem"
+                        style="@style/Widget.VolumPdf.SettingsSegment"
+                        app:icon="@drawable/ic_theme_system"
+                        android:text="@string/theme_system_short" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/themeLight"
+                        style="@style/Widget.VolumPdf.SettingsSegment"
+                        app:icon="@drawable/ic_light_mode"
+                        android:text="@string/theme_light" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/themeDark"
+                        style="@style/Widget.VolumPdf.SettingsSegment"
+                        app:icon="@drawable/ic_dark_mode"
+                        android:text="@string/theme_dark" />
+
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Історія -->
         <TextView
             style="@style/Widget.VolumPdf.SettingsSection"
             android:text="@string/settings_section_history" />
 
-        <TextView
-            android:id="@+id/rowClearHistory"
-            style="@style/Widget.VolumPdf.SettingsRow"
-            android:text="@string/action_clear_history" />
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.VolumPdf.SettingsCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <include
+                android:id="@+id/rowClearHistory"
+                layout="@layout/item_settings_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Приватність -->
         <TextView
             style="@style/Widget.VolumPdf.SettingsSection"
             android:text="@string/settings_section_privacy" />
 
-        <TextView
-            android:id="@+id/rowPrivacySettings"
-            style="@style/Widget.VolumPdf.SettingsRow"
-            android:text="@string/action_privacy_settings"
-            android:visibility="gone" />
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.VolumPdf.SettingsCard">
 
-        <TextView
-            android:id="@+id/rowPrivacyPolicy"
-            style="@style/Widget.VolumPdf.SettingsRow"
-            android:text="@string/action_privacy_policy" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <include
+                android:id="@+id/rowPrivacySettings"
+                layout="@layout/item_settings_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+                <View
+                    android:id="@+id/dividerPrivacy"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="?attr/colorOutlineVariant"
+                    android:visibility="gone" />
+            <include
+                android:id="@+id/rowPrivacyPolicy"
+                layout="@layout/item_settings_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Про застосунок -->
         <TextView
             style="@style/Widget.VolumPdf.SettingsSection"
             android:text="@string/settings_section_about" />
 
-        <TextView
-            android:id="@+id/rowLicenses"
-            style="@style/Widget.VolumPdf.SettingsRow"
-            android:text="@string/action_licenses" />
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.VolumPdf.SettingsCard">
 
-        <TextView
-            android:id="@+id/rowVersion"
-            style="@style/Widget.VolumPdf.SettingsRow"
-            android:background="@null"
-            android:clickable="false"
-            android:focusable="false"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <include
+                android:id="@+id/rowOnboarding"
+                layout="@layout/item_settings_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="?attr/colorOutlineVariant" />
+
+            <include
+                android:id="@+id/rowLicenses"
+                layout="@layout/item_settings_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="?attr/colorOutlineVariant" />
+            <include
+                android:id="@+id/rowVersion"
+                layout="@layout/item_settings_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </com.savoj.volumpdf.ui.common.MaxWidthLinearLayout>
 </androidx.core.widget.NestedScrollView>

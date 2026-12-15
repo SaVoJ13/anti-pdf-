@@ -14,6 +14,7 @@ import com.savoj.volumpdf.BuildConfig
 import com.savoj.volumpdf.R
 import com.savoj.volumpdf.core.ads.AdMobAdsManager
 import com.savoj.volumpdf.databinding.FragmentSettingsBinding
+import com.savoj.volumpdf.databinding.ItemSettingsRowBinding
 import com.savoj.volumpdf.ui.common.AppearancePreferences
 import com.savoj.volumpdf.ui.common.LicensesDialogHelper
 import com.savoj.volumpdf.ui.common.ThemeMode
@@ -40,27 +41,46 @@ class SettingsFragment : Fragment() {
         val host = requireActivity() as MainActivity
         val prefs = AppearancePreferences(requireContext())
 
-        // Тема: 1-таповий сегментований перемикач. Початковий стан ставимо ДО слухача, щоб не викликати recreate().
-        binding.themeToggleGroup.check(buttonFor(prefs.themeMode))
-        binding.themeToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
-            val mode = modeFor(checkedId)
-            if (mode == prefs.themeMode) return@addOnButtonCheckedListener
-            prefs.themeMode = mode
-            AppCompatDelegate.setDefaultNightMode(mode.nightMode)
+        // Тема: 1-таповий сегментований перемикач із трьох окремих кнопок (кожна повністю заокруглена).
+        val segments = mapOf(
+            ThemeMode.SYSTEM to binding.themeSystem,
+            ThemeMode.LIGHT to binding.themeLight,
+            ThemeMode.DARK to binding.themeDark
+        )
+        fun showSelected(mode: ThemeMode) = segments.forEach { (m, button) -> button.isChecked = (m == mode) }
+        showSelected(prefs.themeMode)
+        segments.forEach { (mode, button) ->
+            button.setOnClickListener {
+                showSelected(mode)
+                if (mode != prefs.themeMode) {
+                    prefs.themeMode = mode
+                    AppCompatDelegate.setDefaultNightMode(mode.nightMode)
+                }
+            }
         }
 
-        binding.rowClearHistory.setOnClickListener { host.showClearHistoryConfirmationDialog() }
-        binding.rowPrivacyPolicy.setOnClickListener { host.openPrivacyPolicy() }
-        binding.rowPrivacySettings.setOnClickListener { host.showPrivacyOptions() }
-        binding.rowLicenses.setOnClickListener { LicensesDialogHelper.showLicensesDialog(host) }
-        binding.rowVersion.text = getString(R.string.settings_version, BuildConfig.VERSION_NAME)
+        setupRow(binding.rowClearHistory, R.drawable.ic_history, R.string.action_clear_history, R.string.settings_clear_history_subtitle) {
+            host.showClearHistoryConfirmationDialog()
+        }
+        setupRow(binding.rowPrivacySettings, R.drawable.ic_tune, R.string.action_privacy_settings) { host.showPrivacyOptions() }
+        setupRow(binding.rowPrivacyPolicy, R.drawable.ic_shield, R.string.action_privacy_policy) { host.openPrivacyPolicy() }
+        // Повторний показ онбордингу: звичайний startActivity без очікування результату, тож UMP і реклама не перезапускаються.
+        setupRow(binding.rowOnboarding, R.drawable.ic_menu_book, R.string.settings_onboarding) {
+            startActivity(android.content.Intent(host, com.savoj.volumpdf.ui.onboarding.OnboardingActivity::class.java))
+        }
+        setupRow(binding.rowLicenses, R.drawable.ic_description, R.string.action_licenses) {
+            LicensesDialogHelper.showLicensesDialog(host)
+        }
+        // Версія: лише інформація (без шеврона й дотику), без тверджень на кшталт «Up to date».
+        setupRow(binding.rowVersion, R.drawable.ic_info, null, null, null)
+        binding.rowVersion.rowTitle.text = getString(R.string.settings_version, BuildConfig.VERSION_NAME)
+        binding.rowVersion.rowChevron.visibility = View.GONE
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.hasAnyRecentDocuments.collect { hasDocs ->
-                    binding.rowClearHistory.isEnabled = hasDocs
-                    binding.rowClearHistory.alpha = if (hasDocs) 1f else 0.38f
+                    binding.rowClearHistory.root.isEnabled = hasDocs
+                    binding.rowClearHistory.root.alpha = if (hasDocs) 1f else 0.38f
                 }
             }
         }
@@ -69,8 +89,9 @@ class SettingsFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         // «Налаштування конфіденційності» показуємо лише коли UMP цього вимагає (стан може з'явитися після старту).
-        binding.rowPrivacySettings.visibility =
-            if (AdMobAdsManager.getInstance(requireContext()).isPrivacyOptionsRequired()) View.VISIBLE else View.GONE
+        val showUmp = AdMobAdsManager.getInstance(requireContext()).isPrivacyOptionsRequired()
+        binding.rowPrivacySettings.root.visibility = if (showUmp) View.VISIBLE else View.GONE
+        binding.dividerPrivacy.visibility = if (showUmp) View.VISIBLE else View.GONE
     }
 
     override fun onDestroyView() {
@@ -78,16 +99,33 @@ class SettingsFragment : Fragment() {
         super.onDestroyView()
     }
 
-    private fun buttonFor(mode: ThemeMode): Int = when (mode) {
-        ThemeMode.SYSTEM -> R.id.themeSystem
-        ThemeMode.LIGHT -> R.id.themeLight
-        ThemeMode.DARK -> R.id.themeDark
-    }
-
-    private fun modeFor(buttonId: Int): ThemeMode = when (buttonId) {
-        R.id.themeLight -> ThemeMode.LIGHT
-        R.id.themeDark -> ThemeMode.DARK
-        else -> ThemeMode.SYSTEM
+    /** Налаштовує рядок-дію: іконка, назва, підзаголовок і роль «кнопка» для TalkBack. */
+    private fun setupRow(
+        row: ItemSettingsRowBinding,
+        @androidx.annotation.DrawableRes icon: Int,
+        @androidx.annotation.StringRes title: Int?,
+        @androidx.annotation.StringRes subtitle: Int? = null,
+        onClick: (() -> Unit)?
+    ) {
+        row.rowIcon.setImageResource(icon)
+        if (title != null) row.rowTitle.setText(title)
+        if (subtitle != null) {
+            row.rowSubtitle.setText(subtitle)
+            row.rowSubtitle.visibility = View.VISIBLE
+        }
+        if (onClick == null) {
+            row.root.isClickable = false
+            row.root.isFocusable = false
+            row.root.background = null
+            return
+        }
+        row.root.setOnClickListener { onClick() }
+        androidx.core.view.ViewCompat.setAccessibilityDelegate(row.root, object : androidx.core.view.AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = android.widget.Button::class.java.name
+            }
+        })
     }
 
     companion object {

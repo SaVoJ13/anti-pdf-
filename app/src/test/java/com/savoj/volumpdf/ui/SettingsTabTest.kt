@@ -28,8 +28,8 @@ class SettingsTabTest {
     @Test
     fun `settings screen has all moved actions`() {
         val s = text("layout/fragment_settings.xml")
-        listOf("themeToggleGroup", "themeSystem", "themeLight", "themeDark", "rowClearHistory", "rowPrivacyPolicy",
-            "rowPrivacySettings", "rowLicenses", "rowVersion").forEach { assertTrue(it, s.contains("@+id/$it")) }
+        listOf("themeSegments", "themeSystem", "themeLight", "themeDark", "rowClearHistory", "rowPrivacyPolicy",
+            "rowPrivacySettings", "rowOnboarding", "rowLicenses", "rowVersion").forEach { assertTrue(it, s.contains("@+id/$it")) }
         assertFalse("у Налаштуваннях не має бути банера", s.contains("bannerContainer"))
     }
 
