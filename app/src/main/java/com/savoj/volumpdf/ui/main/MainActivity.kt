@@ -254,6 +254,15 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    // Activity сама обробляє зміну конфігурації (manifest configChanges): при перетині 600 dp перестворюємо її,
+    // щоб підхопити розмітку з NavigationRail (або повернути нижню навігацію).
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if ((newConfig.screenWidthDp >= WIDE_LAYOUT_DP) != wideLayout) {
+            recreate()
+        }
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
 

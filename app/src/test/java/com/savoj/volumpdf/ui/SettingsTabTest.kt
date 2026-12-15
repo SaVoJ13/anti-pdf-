@@ -50,4 +50,12 @@ class SettingsTabTest {
             assertFalse(text("$it/strings.xml").contains("Up to date", ignoreCase = true))
         }
     }
+
+    @Test
+    fun `main activity still recreates itself when crossing the wide layout threshold`() {
+        val src = File(resDir, "../java/com/savoj/volumpdf/ui/main/MainActivity.kt").readText()
+        assertTrue(src.contains("override fun onConfigurationChanged"))
+        assertTrue(src.contains("WIDE_LAYOUT_DP) != wideLayout"))
+        assertTrue(src.contains("recreate()"))
+    }
 }
