@@ -1,7 +1,9 @@
 package com.savoj.volumpdf.util
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PageRangePresetsTest {
@@ -29,6 +31,16 @@ class PageRangePresetsTest {
             assertEquals((n + 1) / 2, PageRangePresets.selectedCount(PageRangePresets.odd(n), n))
             assertEquals(2, PageRangePresets.selectedCount(PageRangePresets.firstLast(n), n))
         }
+    }
+
+    @Test
+    fun `empty presets and whole-document deletion are not offered`() {
+        assertFalse(PageRangePresets.isUsable(PageRangePresets.even(1), 1, forDeletion = false))
+        assertFalse(PageRangePresets.isUsable(PageRangePresets.odd(1), 1, forDeletion = true))
+        assertFalse(PageRangePresets.isUsable(PageRangePresets.firstLast(2), 2, forDeletion = true))
+        assertFalse(PageRangePresets.isUsable(PageRangePresets.all(6), 6, forDeletion = true))
+        assertTrue(PageRangePresets.isUsable(PageRangePresets.all(6), 6, forDeletion = false))
+        assertTrue(PageRangePresets.isUsable(PageRangePresets.even(6), 6, forDeletion = true))
     }
 
     @Test

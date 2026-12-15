@@ -152,7 +152,10 @@ class ToolsActivity : AppCompatActivity() {
         // Прив'язка банера внизу ToolsActivity
         // OD-8: наявний метод згоди (UMP) викликається й тут, бо екран може відкритися прямо з читача; core-ads не змінюється.
         adsManager.requestConsentAndInit(this) {
-            adsManager.bindAdaptiveBanner(this, binding.bannerContainer)
+            // Колбек асинхронний: екран міг уже закритися
+            if (!isFinishing && !isDestroyed) {
+                adsManager.bindAdaptiveBanner(this, binding.bannerContainer)
+            }
         }
 
         // Якщо передано початковий файл (наприклад, з режиму перегляду), використовуємо його без запиту
@@ -278,15 +281,20 @@ class ToolsActivity : AppCompatActivity() {
                 R.string.range_preset_odd to { total: Int -> PageRangePresets.odd(total) },
                 R.string.range_preset_first_last to { total: Int -> PageRangePresets.firstLast(total) }
             )
-            presets.forEach { (label, build) ->
-                chips.addView(com.google.android.material.chip.Chip(this, null, com.google.android.material.R.attr.chipStyle).apply {
+            val forDeletion = edit === binding.etDeletePages
+            // OD-14: у «Видалити сторінки» чіп «Усі» не показується
+            val shown = if (forDeletion) presets.filterNot { it.first == R.string.range_preset_all } else presets
+            val chipBuilders = shown.map { (label, build) ->
+                val chip = com.google.android.material.chip.Chip(this, null, com.google.android.material.R.attr.chipStyle).apply {
                     setText(label)
                     isCheckable = false
                     setOnClickListener {
                         val total = viewModel.sourceDocumentPages
                         if (total > 0) edit.setText(build(total))
                     }
-                })
+                }
+                chips.addView(chip)
+                chip to build
             }
             val index = parent.indexOfChild(til) + 1
             parent.addView(chips, index)
@@ -294,6 +302,9 @@ class ToolsActivity : AppCompatActivity() {
             val refresh = {
                 val total = viewModel.sourceDocumentPages
                 chips.visibility = if (total > 0) View.VISIBLE else View.GONE
+                chipBuilders.forEach { (chip, build) ->
+                    chip.isEnabled = total > 0 && PageRangePresets.isUsable(build(total), total, forDeletion)
+                }
                 val count = PageRangePresets.selectedCount(edit.text?.toString(), total)
                 if (count == null) {
                     counter.visibility = View.GONE
