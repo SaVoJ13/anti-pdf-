@@ -20,7 +20,7 @@ class SettingsTabTest {
     fun `wide layout uses navigation rail with the same ids`() {
         val rail = text("layout-w600dp/activity_main.xml")
         assertTrue(rail.contains("NavigationRailView"))
-        listOf("bottomNavigation", "viewPager", "bannerContainer", "bannerHost", "fabCluster", "fabOpenPdf", "fabScrim", "toolbar", "mainContent")
+        listOf("bottomNavigation", "viewPager", "bannerContainer", "bannerHost", "toolbar", "mainContent")
             .forEach { assertTrue("нема $it в rail-розмітці", rail.contains("@+id/$it")) }
         assertTrue(text("layout/activity_main.xml").contains("BottomNavigationView"))
     }
@@ -49,5 +49,13 @@ class SettingsTabTest {
         listOf("values", "values-uk", "values-de", "values-ru", "values-es").forEach {
             assertFalse(text("$it/strings.xml").contains("Up to date", ignoreCase = true))
         }
+    }
+
+    @Test
+    fun `main activity still recreates itself when crossing the wide layout threshold`() {
+        val src = File(resDir, "../java/com/savoj/volumpdf/ui/main/MainActivity.kt").readText()
+        assertTrue(src.contains("override fun onConfigurationChanged"))
+        assertTrue(src.contains("WIDE_LAYOUT_DP) != wideLayout"))
+        assertTrue(src.contains("recreate()"))
     }
 }

@@ -119,6 +119,18 @@
         <item name="cardElevation">0dp</item>
     </style>
 
+    <!-- Плитка швидкого старту (макет 01): іконка над підписом -->
+    <style name="Widget.VolumPdf.QuickStart" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">72dp</item>
+        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:paddingVertical">10dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:maxLines">2</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="iconGravity">top</item>
+        <item name="iconPadding">4dp</item>
+    </style>
+
     <style name="Widget.VolumPdf.SettingsPill" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

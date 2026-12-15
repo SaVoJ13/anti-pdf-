@@ -19,6 +19,8 @@
     <string name="settings_offline_pill">• Offline • No account required</string>
     <string name="action_open_pdf">Open PDF</string>
     <string name="action_scan_short">Scan</string>
+    <string name="action_blank_pdf_short">Blank PDF</string>
+    <string name="continue_badge">RESUME • p.%1$d/%2$d</string>
     <string name="continue_reading_title">Continue reading</string>
     <string name="action_continue_reading">Continue</string>
     <string name="section_recent_documents">Recent</string>
@@ -29,6 +31,7 @@
     <string name="action_go">Go</string>
     <string name="place_tool_hand_short">Hand</string>
     <string name="tools_hub_subtitle">Tap any tool below to immediately choose your PDF and start.</string>
+    <string name="tools_offline_pill">• Offline • Unlimited</string>
     <string name="tools_section_create">Create</string>
     <string name="tools_section_pages">Pages</string>
     <string name="tools_section_enhance">Enhance &amp; optimize</string>
@@ -43,7 +46,7 @@
 
     <!-- Empty State -->
     <string name="empty_recents_title">No recent documents</string>
-    <string name="empty_recents_desc">Tap “Open PDF” below to start reading. The + button next to it opens more actions: create a PDF or scan a document.</string>
+    <string name="empty_recents_desc">Tap “Open PDF” above to start reading, or create a blank document.</string>
     <string name="empty_search_title">No matching files found</string>
     <string name="empty_search_desc">Try searching with a different file name.</string>
     <string name="empty_favorites_title">No favorite documents yet</string>

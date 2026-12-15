@@ -19,6 +19,8 @@
     <string name="settings_offline_pill">• Offline • Kein Konto nötig</string>
     <string name="action_open_pdf">PDF öffnen</string>
     <string name="action_scan_short">Scannen</string>
+    <string name="action_blank_pdf_short">Leeres PDF</string>
+    <string name="continue_badge">WEITER • S. %1$d/%2$d</string>
     <string name="continue_reading_title">Weiterlesen</string>
     <string name="action_continue_reading">Weiter</string>
     <string name="section_recent_documents">Zuletzt</string>
@@ -29,6 +31,7 @@
     <string name="action_go">Los</string>
     <string name="place_tool_hand_short">Hand</string>
     <string name="tools_hub_subtitle">Wählen Sie ein Werkzeug aus, um direkt eine PDF-Datei zu öffnen.</string>
+    <string name="tools_offline_pill">• Offline • Unbegrenzt</string>
     <string name="tools_section_create">Erstellen</string>
     <string name="tools_section_pages">Seiten</string>
     <string name="tools_section_enhance">Gestalten &amp; optimieren</string>
@@ -43,7 +46,7 @@
 
     <!-- Empty State -->
     <string name="empty_recents_title">Keine aktuellen Dokumente</string>
-    <string name="empty_recents_desc">Tippen Sie unten auf „PDF öffnen“, um mit dem Lesen zu beginnen. Die Schaltfläche „+“ daneben öffnet weitere Aktionen: PDF erstellen oder Dokument scannen.</string>
+    <string name="empty_recents_desc">Tippen Sie oben auf „PDF öffnen“, um mit dem Lesen zu beginnen, oder erstellen Sie ein leeres Dokument.</string>
     <string name="empty_search_title">Keine Dokumente gefunden</string>
     <string name="empty_search_desc">Versuchen Sie einen anderen Suchbegriff.</string>
     <string name="empty_favorites_title">Noch keine Favoriten</string>

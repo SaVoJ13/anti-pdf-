@@ -8,7 +8,6 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,13 +66,7 @@ class MainActivity : AppCompatActivity() {
     /** true, поки онбординг на екрані: повторно його не запускаємо (зміна конфігурації, відновлення процесу). */
     private var onboardingPending = false
     private var adsStarted = false
-    private var speedDialExpanded = false
 
-    private val speedDialBackCallback = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() {
-            setSpeedDialExpanded(false, animate = true)
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,13 +80,8 @@ class MainActivity : AppCompatActivity() {
         applyWindowInsets()
 
         setupViewPagerAndBottomNav()
-        setupActionButtons()
-        onBackPressedDispatcher.addCallback(this, speedDialBackCallback)
 
         onboardingPending = savedInstanceState?.getBoolean(KEY_ONBOARDING_PENDING) ?: false
-        if (savedInstanceState != null) {
-            setSpeedDialExpanded(savedInstanceState.getBoolean(KEY_SPEED_DIAL_EXPANDED), animate = false)
-        }
         setupAdsLayoutListeners()
         // Порядок: спершу онбординг (лише при першому запуску з іконки), потім згода UMP і реклама.
         // Прапорець читається тут, в основному процесі (не в Application.onCreate).
@@ -113,7 +101,6 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_ONBOARDING_PENDING, onboardingPending)
-        outState.putBoolean(KEY_SPEED_DIAL_EXPANDED, speedDialExpanded)
     }
 
     private var bottomInsetPx = 0
@@ -131,36 +118,9 @@ class MainActivity : AppCompatActivity() {
             if (binding.bottomNavigation is com.google.android.material.navigationrail.NavigationRailView) {
                 binding.bottomNavigation.setPadding(0, e.top, 0, 0)
             }
-            updateFabClusterMargin()
             androidx.core.view.WindowInsetsCompat.CONSUMED
         }
         androidx.core.view.ViewCompat.requestApplyInsets(binding.root)
-    }
-
-    private fun updateFabClusterMargin() {
-        val params = binding.fabCluster.layoutParams as? CoordinatorLayout.LayoutParams ?: return
-        val isRail = binding.bottomNavigation is com.google.android.material.navigationrail.NavigationRailView
-        val navHeight = if (isRail) {
-            0
-        } else if (binding.bottomNavigation.height > 0) {
-            binding.bottomNavigation.height
-        } else {
-            (80 * resources.displayMetrics.density).toInt()
-        }
-        val bannerHeight = if (binding.bannerHost.visibility == View.VISIBLE && binding.bannerContainer.visibility == View.VISIBLE) {
-            binding.bannerContainer.height
-        } else {
-            0
-        }
-        val basePadding = (16 * resources.displayMetrics.density).toInt()
-        val targetBottom = basePadding + navHeight + bannerHeight + bottomInsetPx
-        if (params.bottomMargin != targetBottom) {
-            params.bottomMargin = targetBottom
-        }
-        // Правий відступ завжди перераховується (поворот: бічна панель навігації з'являється й зникає).
-        params.marginEnd = basePadding + rightInsetPx
-        params.rightMargin = basePadding + rightInsetPx
-        binding.fabCluster.layoutParams = params
     }
 
     private fun startAds() {
@@ -172,12 +132,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupAdsLayoutListeners() {
-        binding.bannerContainer.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            updateFabClusterMargin()
-        }
-        binding.bottomNavigation.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            updateFabClusterMargin()
-        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -286,7 +240,6 @@ class MainActivity : AppCompatActivity() {
                 if (navigation.selectedItemId != targetNavId) {
                     navigation.selectedItemId = targetNavId
                 }
-                val chrome = HomeLogic.toolbarState(position)
                 binding.toolbar.setTitle(
                     when (position) {
                         0 -> R.string.app_name
@@ -296,100 +249,17 @@ class MainActivity : AppCompatActivity() {
 )
                 // Налаштування без реклами: ховаємо оболонку банера (сам банер лишається під керуванням core-ads).
                 binding.bannerHost.visibility = if (position == SETTINGS_PAGE) View.GONE else View.VISIBLE
-                updateFabClusterMargin()
-                binding.fabCluster.visibility = if (chrome.showLibraryFab) View.VISIBLE else View.GONE
-                if (!chrome.showLibraryFab) setSpeedDialExpanded(false, animate = false)
                 invalidateOptionsMenu()
             }
         })
     }
 
-    private fun setupActionButtons() {
-        binding.fabOpenPdf.setOnClickListener {
-            setSpeedDialExpanded(false, animate = false)
-            launchSafOpenDocument()
-        }
-        binding.fabMore.setOnClickListener {
-            setSpeedDialExpanded(!speedDialExpanded, animate = true)
-        }
-        binding.fabScrim.setOnClickListener {
-            setSpeedDialExpanded(false, animate = true)
-        }
-        binding.fabCreatePdf.setOnClickListener {
-            setSpeedDialExpanded(false, animate = false)
-            createNewBlankDocumentAndOpen()
-        }
-        binding.fabScanPdf.setOnClickListener {
-            setSpeedDialExpanded(false, animate = false)
-            ScanDocumentActivity.start(this)
-        }
-        applySpeedDialOrientation()
-    }
-
-    // Низька висота (ландшафт): дії розкриття в ряд, щоб не налазити на тулбар. Activity не перестворюється при повороті.
+    // Activity сама обробляє зміну конфігурації (manifest configChanges): при перетині 600 dp перестворюємо її,
+    // щоб підхопити розмітку з NavigationRail (або повернути нижню навігацію).
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
         if ((newConfig.screenWidthDp >= WIDE_LAYOUT_DP) != wideLayout) {
             recreate()
-            return
-        }
-        applySpeedDialOrientation()
-    }
-
-    private fun applySpeedDialOrientation() {
-        val horizontal = HomeLogic.speedDialHorizontal(resources.configuration.screenHeightDp)
-        binding.fabActions.orientation = if (horizontal) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
-        val gap = (12 * resources.displayMetrics.density).toInt()
-        (binding.fabScanPdf.layoutParams as? LinearLayout.LayoutParams)?.apply {
-            marginStart = if (horizontal) gap else 0
-            topMargin = if (horizontal) 0 else gap
-            binding.fabScanPdf.layoutParams = this
-        }
-    }
-
-    /** М9: розкриття/згортання додаткових дій («Створити PDF», «Сканувати») з короткою анімацією (150 мс). */
-    private fun setSpeedDialExpanded(expanded: Boolean, animate: Boolean) {
-        if (expanded == speedDialExpanded && binding.fabActions.visibility == (if (expanded) View.VISIBLE else View.GONE)) return
-        speedDialExpanded = expanded
-        speedDialBackCallback.isEnabled = expanded
-        val actions = binding.fabActions
-        val scrim = binding.fabScrim
-        val more = binding.fabMore
-        // Значок «+» міняється на «×» (без повороту: поворот викривляє форму кнопки).
-        more.setImageResource(if (expanded) R.drawable.ic_close else R.drawable.ic_add)
-        more.contentDescription = getString(
-            if (expanded) R.string.action_hide_more_actions else R.string.action_more_actions
-        )
-        val offset = 24 * resources.displayMetrics.density
-        val duration = 150L
-        if (expanded) {
-            actions.visibility = View.VISIBLE
-            scrim.visibility = View.VISIBLE
-            if (animate) {
-                actions.alpha = 0f
-                actions.translationY = offset
-                actions.animate().alpha(1f).translationY(0f).setDuration(duration).start()
-                scrim.alpha = 0f
-                scrim.animate().alpha(1f).setDuration(duration).start()
-            } else {
-                actions.alpha = 1f
-                actions.translationY = 0f
-                scrim.alpha = 1f
-            }
-        } else if (animate) {
-            actions.animate().cancel()
-            scrim.animate().cancel()
-            actions.animate().alpha(0f).translationY(offset).setDuration(duration).withEndAction {
-                if (!speedDialExpanded) actions.visibility = View.GONE
-            }.start()
-            scrim.animate().alpha(0f).setDuration(duration).withEndAction {
-                if (!speedDialExpanded) scrim.visibility = View.GONE
-            }.start()
-        } else {
-            actions.animate().cancel()
-            scrim.animate().cancel()
-            actions.visibility = View.GONE
-            scrim.visibility = View.GONE
         }
     }
 
@@ -474,7 +344,6 @@ class MainActivity : AppCompatActivity() {
         const val SETTINGS_PAGE = 2
         const val WIDE_LAYOUT_DP = 600
         const val KEY_ONBOARDING_PENDING = "onboarding_pending"
-        const val KEY_SPEED_DIAL_EXPANDED = "speed_dial_expanded"
     }
 
     fun showClearHistoryConfirmationDialog() {
