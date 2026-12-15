@@ -7,6 +7,12 @@
     <string name="tab_recents">Documentos recientes</string>
     <string name="tab_library">Biblioteca</string>
     <string name="tab_tools">Herramientas</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="settings_section_appearance">Apariencia</string>
+    <string name="settings_section_history">Historial</string>
+    <string name="settings_section_privacy">Privacidad</string>
+    <string name="settings_section_about">Acerca de la app</string>
+    <string name="settings_version">Versión %1$s</string>
     <string name="action_open_pdf">Abrir PDF</string>
     <string name="action_scan_short">Escanear</string>
     <string name="continue_reading_title">Seguir leyendo</string>
@@ -263,6 +269,7 @@
     <string name="action_licenses">Licencias de código abierto</string>
     <string name="action_theme">Tema</string>
     <string name="theme_system">Predeterminado del sistema</string>
+    <string name="theme_system_short">Sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="dialog_licenses_title">Licencias de código abierto</string>

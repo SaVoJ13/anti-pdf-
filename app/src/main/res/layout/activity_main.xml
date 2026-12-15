@@ -43,12 +43,19 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <!-- Banner Container above Bottom Navigation -->
+        <!-- Banner Container above Bottom Navigation; оболонка bannerHost ховається на вкладці «Налаштування» (без реклами) -->
         <FrameLayout
-            android:id="@+id/bannerContainer"
+            android:id="@+id/bannerHost"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone" />
+            android:layout_height="wrap_content">
+
+            <FrameLayout
+                android:id="@+id/bannerContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+        </FrameLayout>
 
         <!-- Тонкий розділювач над нижньою навігацією -->
         <View

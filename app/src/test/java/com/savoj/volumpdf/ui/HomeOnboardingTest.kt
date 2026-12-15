@@ -105,6 +105,7 @@ class HomeOnboardingTest {
         assertFalse(HomeLogic.speedDialHorizontal(800))
         assertEquals(HomeLogic.ToolbarState(showLibraryActions = true, showLibraryFab = true), HomeLogic.toolbarState(0))
         assertEquals(HomeLogic.ToolbarState(showLibraryActions = false, showLibraryFab = false), HomeLogic.toolbarState(1))
+        assertEquals(HomeLogic.ToolbarState(showLibraryActions = false, showLibraryFab = false), HomeLogic.toolbarState(2))
     }
 
     @Test

@@ -28,9 +28,6 @@ import com.savoj.volumpdf.core.ads.AdMobAdsManager
 import com.savoj.volumpdf.core.ads.AdsManager
 import com.savoj.volumpdf.data.model.SortOrder
 import com.savoj.volumpdf.databinding.ActivityMainBinding
-import com.savoj.volumpdf.ui.common.AppearancePreferences
-import com.savoj.volumpdf.ui.common.ThemeMode
-import com.savoj.volumpdf.ui.common.LicensesDialogHelper
 import com.savoj.volumpdf.ui.common.SystemEdges
 import com.savoj.volumpdf.ui.common.WindowInsetsHelper
 import com.savoj.volumpdf.ui.onboarding.OnboardingActivity
@@ -47,9 +44,9 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels()
     private lateinit var adsManager: AdsManager
     private var searchMenuItem: MenuItem? = null
-    private var clearHistoryMenuItem: MenuItem? = null
-    private var lastHasAnyRecents: Boolean? = null
     private var selectedHomePage = 0
+    /** Ширина ≥ 600 dp → розмітка з NavigationRail (layout-w600dp). Activity сама обробляє поворот, тож перестворюємо її при зміні класу ширини. */
+    private var wideLayout = false
 
     private val openDocumentLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -80,6 +77,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        wideLayout = resources.configuration.screenWidthDp >= WIDE_LAYOUT_DP
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -89,7 +87,6 @@ class MainActivity : AppCompatActivity() {
         applyWindowInsets()
 
         setupViewPagerAndBottomNav()
-        observeClearHistoryState()
         setupActionButtons()
         onBackPressedDispatcher.addCallback(this, speedDialBackCallback)
 
@@ -130,6 +127,10 @@ class MainActivity : AppCompatActivity() {
             rightInsetPx = e.right
             binding.mainContent.setPadding(e.left, 0, e.right, e.bottom)
             WindowInsetsHelper.applyAppBarTopInset(binding.appBarLayout, e.top)
+            // NavigationRail (≥ 600 dp) стоїть зліва на всю висоту: відступ під рядок стану додаємо вручну.
+            if (binding.bottomNavigation is com.google.android.material.navigationrail.NavigationRailView) {
+                binding.bottomNavigation.setPadding(0, e.top, 0, 0)
+            }
             updateFabClusterMargin()
             androidx.core.view.WindowInsetsCompat.CONSUMED
         }
@@ -138,12 +139,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateFabClusterMargin() {
         val params = binding.fabCluster.layoutParams as? CoordinatorLayout.LayoutParams ?: return
-        val navHeight = if (binding.bottomNavigation.height > 0) {
+        val isRail = binding.bottomNavigation is com.google.android.material.navigationrail.NavigationRailView
+        val navHeight = if (isRail) {
+            0
+        } else if (binding.bottomNavigation.height > 0) {
             binding.bottomNavigation.height
         } else {
             (80 * resources.displayMetrics.density).toInt()
         }
-        val bannerHeight = if (binding.bannerContainer.visibility == View.VISIBLE) {
+        val bannerHeight = if (binding.bannerHost.visibility == View.VISIBLE && binding.bannerContainer.visibility == View.VISIBLE) {
             binding.bannerContainer.height
         } else {
             0
@@ -230,36 +234,24 @@ class MainActivity : AppCompatActivity() {
         invalidateOptionsMenu()
     }
 
-    /**
-     * «Очистити історію» залежить лише від нефільтрованої наявності історії. Оновлюємо пункт напряму,
-     * без invalidateOptionsMenu: перебудова меню під час пошуку згортає SearchView (D2-1).
-     */
-    private fun observeClearHistoryState() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.hasAnyRecentDocuments.collect { hasDocs ->
-                    if (HomeLogic.clearHistoryStateChanged(lastHasAnyRecents, hasDocs)) {
-                        lastHasAnyRecents = hasDocs
-                        clearHistoryMenuItem?.isEnabled = hasDocs
-                    }
-                }
-            }
-        }
-    }
+    /** Нижня панель (телефон) або бічна NavigationRail (ширина ≥ 600 dp): обидві — NavigationBarView. */
+    private val navigation: com.google.android.material.navigation.NavigationBarView
+        get() = binding.bottomNavigation as com.google.android.material.navigation.NavigationBarView
 
     private fun setupViewPagerAndBottomNav() {
         binding.viewPager.adapter = object : FragmentStateAdapter(this) {
-            override fun getItemCount(): Int = 2
+            override fun getItemCount(): Int = 3
 
             override fun createFragment(position: Int): Fragment {
                 return when (position) {
                     0 -> RecentsFragment.newInstance()
-                    else -> ToolsFragment.newInstance()
+                    1 -> ToolsFragment.newInstance()
+                    else -> SettingsFragment.newInstance()
                 }
             }
         }
 
-        binding.bottomNavigation.setOnItemSelectedListener { item ->
+        navigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_library -> {
                     if (binding.viewPager.currentItem != 0) {
@@ -273,6 +265,12 @@ class MainActivity : AppCompatActivity() {
                     }
                     true
                 }
+                R.id.nav_settings -> {
+                    if (binding.viewPager.currentItem != 2) {
+                        binding.viewPager.setCurrentItem(2, true)
+                    }
+                    true
+                }
                 else -> false
             }
         }
@@ -280,12 +278,25 @@ class MainActivity : AppCompatActivity() {
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 selectedHomePage = position
-                val targetNavId = if (position == 0) R.id.nav_library else R.id.nav_tools
-                if (binding.bottomNavigation.selectedItemId != targetNavId) {
-                    binding.bottomNavigation.selectedItemId = targetNavId
+                val targetNavId = when (position) {
+                    0 -> R.id.nav_library
+                    1 -> R.id.nav_tools
+                    else -> R.id.nav_settings
+                }
+                if (navigation.selectedItemId != targetNavId) {
+                    navigation.selectedItemId = targetNavId
                 }
                 val chrome = HomeLogic.toolbarState(position)
-                binding.toolbar.setTitle(if (position == 0) R.string.app_name else R.string.tab_tools)
+                binding.toolbar.setTitle(
+                    when (position) {
+                        0 -> R.string.app_name
+                        1 -> R.string.tab_tools
+                        else -> R.string.tab_settings
+                    }
+)
+                // Налаштування без реклами: ховаємо оболонку банера (сам банер лишається під керуванням core-ads).
+                binding.bannerHost.visibility = if (position == SETTINGS_PAGE) View.GONE else View.VISIBLE
+                updateFabClusterMargin()
                 binding.fabCluster.visibility = if (chrome.showLibraryFab) View.VISIBLE else View.GONE
                 if (!chrome.showLibraryFab) setSpeedDialExpanded(false, animate = false)
                 invalidateOptionsMenu()
@@ -318,6 +329,10 @@ class MainActivity : AppCompatActivity() {
     // Низька висота (ландшафт): дії розкриття в ряд, щоб не налазити на тулбар. Activity не перестворюється при повороті.
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        if ((newConfig.screenWidthDp >= WIDE_LAYOUT_DP) != wideLayout) {
+            recreate()
+            return
+        }
         applySpeedDialOrientation()
     }
 
@@ -383,7 +398,6 @@ class MainActivity : AppCompatActivity() {
 
         val searchItem = menu.findItem(R.id.action_search)
         searchMenuItem = searchItem
-        clearHistoryMenuItem = menu.findItem(R.id.action_clear_history)
         val searchView = searchItem?.actionView as? SearchView
         searchView?.queryHint = getString(R.string.search_hint)
         searchView?.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
@@ -406,10 +420,6 @@ class MainActivity : AppCompatActivity() {
         val showLibraryActions = HomeLogic.toolbarState(selectedHomePage).showLibraryActions
         menu.findItem(R.id.action_search)?.isVisible = showLibraryActions
         menu.findItem(R.id.action_filter_sort)?.isVisible = showLibraryActions
-        menu.findItem(R.id.action_clear_history)?.isVisible = showLibraryActions
-        val hasDocs = viewModel.hasAnyRecentDocuments.value
-        menu.findItem(R.id.action_clear_history)?.isEnabled = hasDocs
-        menu.findItem(R.id.action_privacy_settings)?.isVisible = adsManager.isPrivacyOptionsRequired()
         // М11: стан «Фільтр і порядок» відновлюється з ViewModel (меню перебудовується при recreate).
         menu.findItem(R.id.action_filter_favorites)?.isChecked = viewModel.favoritesOnly.value
         when (viewModel.sortOrder.value) {
@@ -441,49 +451,18 @@ class MainActivity : AppCompatActivity() {
                 viewModel.setSortOrder(SortOrder.SIZE_DESC)
                 true
             }
-            R.id.action_clear_history -> {
-                showClearHistoryConfirmationDialog()
-                true
-            }
-            R.id.action_privacy_policy -> {
-                openPrivacyPolicy()
-                true
-            }
-            R.id.action_privacy_settings -> {
-                adsManager.showPrivacyOptionsForm(this) {
-                    adsManager.bindAdaptiveBanner(this, binding.bannerContainer)
-                }
-                true
-            }
-            R.id.action_theme -> {
-                showThemeDialog()
-                true
-            }
-            R.id.action_licenses -> {
-                LicensesDialogHelper.showLicensesDialog(this)
-                true
-            }
             else -> super.onOptionsItemSelected(item)
         }
     }
 
-    /** Перемикач теми: «Як у системі» / «Світла» / «Темна». Застосовується одразу й зберігається. */
-    private fun showThemeDialog() {
-        val prefs = AppearancePreferences(this)
-        val modes = ThemeMode.entries
-        val labels = arrayOf(getString(R.string.theme_system), getString(R.string.theme_light), getString(R.string.theme_dark))
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.action_theme)
-            .setSingleChoiceItems(labels, modes.indexOf(prefs.themeMode)) { dialog, which ->
-                prefs.themeMode = modes[which]
-                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(modes[which].nightMode)
-                dialog.dismiss()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+    /** «Налаштування конфіденційності» (UMP) викликаються з вкладки «Налаштування». */
+    fun showPrivacyOptions() {
+        adsManager.showPrivacyOptionsForm(this) {
+            adsManager.bindAdaptiveBanner(this, binding.bannerContainer)
+        }
     }
 
-    private fun openPrivacyPolicy() {
+    fun openPrivacyPolicy() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_POLICY_URL)))
         } catch (_: Exception) {
@@ -492,6 +471,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
+        const val SETTINGS_PAGE = 2
+        const val WIDE_LAYOUT_DP = 600
         const val KEY_ONBOARDING_PENDING = "onboarding_pending"
         const val KEY_SPEED_DIAL_EXPANDED = "speed_dial_expanded"
     }

@@ -7,6 +7,12 @@
     <string name="tab_recents">Недавние документы</string>
     <string name="tab_library">Библиотека</string>
     <string name="tab_tools">Инструменты</string>
+    <string name="tab_settings">Настройки</string>
+    <string name="settings_section_appearance">Внешний вид</string>
+    <string name="settings_section_history">История</string>
+    <string name="settings_section_privacy">Конфиденциальность</string>
+    <string name="settings_section_about">О приложении</string>
+    <string name="settings_version">Версия %1$s</string>
     <string name="action_open_pdf">Открыть PDF</string>
     <string name="action_scan_short">Сканировать</string>
     <string name="continue_reading_title">Продолжить чтение</string>
@@ -263,6 +269,7 @@
     <string name="action_licenses">Лицензии открытого ПО</string>
     <string name="action_theme">Тема</string>
     <string name="theme_system">Как в системе</string>
+    <string name="theme_system_short">Система</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="dialog_licenses_title">Лицензии открытого ПО</string>
