@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 
 /**
  * Налаштування вигляду застосунку. Поки одне: «Кольори зі шпалер» (Material You, Android 12+).
- * За замовчуванням ВИМКНЕНО: палітра Індіго #3949AB лишається основною (DECISIONS.md).
+ * За замовчуванням ВИМКНЕНО: палітра Concept F (основний #006194 / #38BDF8) лишається основною (design/approved).
  * Пароль і вміст документів тут не зберігаються.
  */
 class AppearancePreferences(context: Context) {

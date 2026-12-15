@@ -10,7 +10,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.math.pow
 
 /**
- * P1-3: палітра Індіго лишається за замовчуванням (Material You вимкнено) і відповідає WCAG AA
+ * R-1 (Concept F): палітра затвердженого дизайну лишається за замовчуванням (Material You вимкнено) і відповідає WCAG AA
  * (4,5:1 для тексту) у світлому й темному режимах; графітові картки редагування мають свої фіксовані кольори.
  * Динамічні кольори системи (Android 12+) будуються за тональною схемою Material 3 і на JVM не перевіряються.
  */
@@ -57,7 +57,10 @@ class AppearanceContrastTest {
             "onSurfaceVariant" to "surface",
             "onSurfaceVariant" to "surfaceVariant",
             "primary" to "surface",
-            "primary" to "background"
+            "primary" to "background",
+            "onSurface" to "surfaceContainerLow",
+            "onSurface" to "surfaceContainerHigh",
+            "onSurfaceVariant" to "surfaceContainerLow"
         )
         for ((fg, bg) in pairs) {
             val f = c["md_theme_${prefix}_$fg"] ?: error("немає md_theme_${prefix}_$fg")
@@ -68,10 +71,10 @@ class AppearanceContrastTest {
     }
 
     @Test
-    fun `light indigo palette meets WCAG AA`() = checkPairs("light")
+    fun `light Concept F palette meets WCAG AA`() = checkPairs("light")
 
     @Test
-    fun `dark indigo palette meets WCAG AA`() = checkPairs("dark")
+    fun `dark Concept F palette meets WCAG AA`() = checkPairs("dark")
 
     @Test
     fun `graphite edit cards keep their own fixed colors and AA contrast`() {
@@ -83,13 +86,18 @@ class AppearanceContrastTest {
             }
         }
         // Колір картки не залежить від теми й від динамічних кольорів
+        // Акцент D6 — токен d6EditorFixed.activeAccent (рішення Власника OD-15)
+        assertEquals("#38BDF8", c["place_card_accent"])
         assertEquals("#1E1F22", c["place_bar_bg"])
         assertEquals("#2B2D31", c["place_card_bg"])
     }
 
     @Test
-    fun `indigo primary stays default and dynamic colors are off by default`() {
-        assertEquals("#3949AB", colors("values/colors.xml")["md_theme_light_primary"])
+    fun `Concept F primary stays default and dynamic colors are off by default`() {
+        assertEquals("#006194", colors("values/colors.xml")["md_theme_light_primary"])
+        assertEquals("#38BDF8", colors("values/colors.xml")["md_theme_dark_primary"])
+        assertEquals("#F7F9FB", colors("values/colors.xml")["md_theme_light_background"])
+        assertEquals("#0F172A", colors("values/colors.xml")["md_theme_dark_background"])
         assertFalse(AppearancePreferences.DYNAMIC_COLORS_DEFAULT)
     }
 

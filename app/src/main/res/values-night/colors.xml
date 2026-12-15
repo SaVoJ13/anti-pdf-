@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Concept F: «обране» у темній темі світліший золотий (DESIGN_TOKENS.json) -->
+    <color name="favorite_gold">#FBBF24</color>
+</resources>
