@@ -41,14 +41,22 @@ class SettingsFragment : Fragment() {
         val host = requireActivity() as MainActivity
         val prefs = AppearancePreferences(requireContext())
 
-        // Тема: 1-таповий сегментований перемикач. Початковий стан ставимо ДО слухача, щоб не викликати recreate().
-        binding.themeToggleGroup.check(buttonFor(prefs.themeMode))
-        binding.themeToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
-            val mode = modeFor(checkedId)
-            if (mode == prefs.themeMode) return@addOnButtonCheckedListener
-            prefs.themeMode = mode
-            AppCompatDelegate.setDefaultNightMode(mode.nightMode)
+        // Тема: 1-таповий сегментований перемикач із трьох окремих кнопок (кожна повністю заокруглена).
+        val segments = mapOf(
+            ThemeMode.SYSTEM to binding.themeSystem,
+            ThemeMode.LIGHT to binding.themeLight,
+            ThemeMode.DARK to binding.themeDark
+        )
+        fun showSelected(mode: ThemeMode) = segments.forEach { (m, button) -> button.isChecked = (m == mode) }
+        showSelected(prefs.themeMode)
+        segments.forEach { (mode, button) ->
+            button.setOnClickListener {
+                showSelected(mode)
+                if (mode != prefs.themeMode) {
+                    prefs.themeMode = mode
+                    AppCompatDelegate.setDefaultNightMode(mode.nightMode)
+                }
+            }
         }
 
         setupRow(binding.rowClearHistory, R.drawable.ic_history, R.string.action_clear_history, R.string.settings_clear_history_subtitle) {
@@ -56,6 +64,10 @@ class SettingsFragment : Fragment() {
         }
         setupRow(binding.rowPrivacySettings, R.drawable.ic_tune, R.string.action_privacy_settings) { host.showPrivacyOptions() }
         setupRow(binding.rowPrivacyPolicy, R.drawable.ic_shield, R.string.action_privacy_policy) { host.openPrivacyPolicy() }
+        // Повторний показ онбордингу: звичайний startActivity без очікування результату, тож UMP і реклама не перезапускаються.
+        setupRow(binding.rowOnboarding, R.drawable.ic_menu_book, R.string.settings_onboarding) {
+            startActivity(android.content.Intent(host, com.savoj.volumpdf.ui.onboarding.OnboardingActivity::class.java))
+        }
         setupRow(binding.rowLicenses, R.drawable.ic_description, R.string.action_licenses) {
             LicensesDialogHelper.showLicensesDialog(host)
         }
@@ -114,18 +126,6 @@ class SettingsFragment : Fragment() {
                 info.className = android.widget.Button::class.java.name
             }
         })
-    }
-
-    private fun buttonFor(mode: ThemeMode): Int = when (mode) {
-        ThemeMode.SYSTEM -> R.id.themeSystem
-        ThemeMode.LIGHT -> R.id.themeLight
-        ThemeMode.DARK -> R.id.themeDark
-    }
-
-    private fun modeFor(buttonId: Int): ThemeMode = when (buttonId) {
-        R.id.themeLight -> ThemeMode.LIGHT
-        R.id.themeDark -> ThemeMode.DARK
-        else -> ThemeMode.SYSTEM
     }
 
     companion object {

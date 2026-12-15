@@ -148,6 +148,7 @@
         <item name="iconSize">18dp</item>
         <item name="iconPadding">6dp</item>
         <item name="cornerRadius">999dp</item>
+        <item name="android:checkable">true</item>
     </style>
 
 </resources>

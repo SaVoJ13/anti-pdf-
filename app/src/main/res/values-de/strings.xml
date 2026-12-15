@@ -13,6 +13,7 @@
     <string name="settings_section_privacy">Datenschutz</string>
     <string name="settings_section_about">Über die App</string>
     <string name="settings_version">Version %1$s</string>
+    <string name="settings_onboarding">Einführung in die App</string>
     <string name="settings_theme_subtitle">Wähle, wie Anti PDF auf deinem Gerät aussieht</string>
     <string name="settings_clear_history_subtitle">Zuletzt geöffnete PDFs aus der Liste entfernen</string>
     <string name="settings_offline_pill">• Offline • Kein Konto nötig</string>

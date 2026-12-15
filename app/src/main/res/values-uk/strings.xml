@@ -13,6 +13,7 @@
     <string name="settings_section_privacy">Приватність</string>
     <string name="settings_section_about">Про застосунок</string>
     <string name="settings_version">Версія %1$s</string>
+    <string name="settings_onboarding">Знайомство із застосунком</string>
     <string name="settings_theme_subtitle">Оберіть, як виглядає Anti PDF на вашому пристрої</string>
     <string name="settings_clear_history_subtitle">Прибрати нещодавно відкриті PDF зі списку</string>
     <string name="settings_offline_pill">• Офлайн • Без акаунта</string>
