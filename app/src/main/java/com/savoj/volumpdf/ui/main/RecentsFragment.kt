@@ -45,6 +45,12 @@ class RecentsFragment : Fragment() {
         setupRecyclerView()
         setupObservers()
 
+        binding.btnQuickOpen.setOnClickListener { (activity as? MainActivity)?.launchSafOpenDocument() }
+        binding.btnQuickScan.setOnClickListener {
+            com.savoj.volumpdf.ui.scanner.ScanDocumentActivity.start(requireContext())
+        }
+        binding.btnQuickBlank.setOnClickListener { (activity as? MainActivity)?.createNewBlankDocumentAndOpen() }
+        setupFilterChips()
         binding.btnEmptyCreate.setOnClickListener {
             (activity as? MainActivity)?.createNewBlankDocumentAndOpen()
         }
@@ -53,6 +59,54 @@ class RecentsFragment : Fragment() {
         }
         binding.btnClearHistory.setOnClickListener {
             (activity as? MainActivity)?.showClearHistoryConfirmationDialog()
+        }
+    }
+
+    /** Чіпи «Усі / Обрані / Сортування» — ті самі стани ViewModel, що й меню фільтра на тулбарі. */
+    private fun setupFilterChips() {
+        binding.chipAll.setOnClickListener {
+            if (viewModel.favoritesOnly.value) viewModel.toggleFavoritesFilter()
+        }
+        binding.chipFavorites.setOnClickListener {
+            if (!viewModel.favoritesOnly.value) viewModel.toggleFavoritesFilter()
+        }
+        binding.chipSort.setOnClickListener { anchor ->
+            val popup = androidx.appcompat.widget.PopupMenu(requireContext(), anchor)
+            popup.menu.add(0, 1, 0, R.string.sort_date_desc)
+            popup.menu.add(0, 2, 1, R.string.sort_name_asc)
+            popup.menu.add(0, 3, 2, R.string.sort_size_desc)
+            popup.setOnMenuItemClickListener { item ->
+                viewModel.setSortOrder(
+                    when (item.itemId) {
+                        2 -> com.savoj.volumpdf.data.model.SortOrder.NAME_ASC
+                        3 -> com.savoj.volumpdf.data.model.SortOrder.SIZE_DESC
+                        else -> com.savoj.volumpdf.data.model.SortOrder.DATE_DESC
+                    }
+                )
+                true
+            }
+            popup.show()
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.favoritesOnly.collect { fav ->
+                        binding.chipAll.isChecked = !fav
+                        binding.chipFavorites.isChecked = fav
+                    }
+                }
+                launch {
+                    viewModel.sortOrder.collect { order ->
+                        binding.chipSort.setText(
+                            when (order) {
+                                com.savoj.volumpdf.data.model.SortOrder.NAME_ASC -> R.string.sort_name_asc
+                                com.savoj.volumpdf.data.model.SortOrder.SIZE_DESC -> R.string.sort_size_desc
+                                else -> R.string.sort_date_desc
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -95,6 +149,7 @@ class RecentsFragment : Fragment() {
 
                     binding.layoutEmptyState.visibility = if (isEmpty) View.VISIBLE else View.GONE
                     binding.scrollLibraryContent.visibility = if (isEmpty) View.GONE else View.VISIBLE
+                    if (!isEmpty) binding.scrollFilterChips.visibility = View.VISIBLE
 
                     if (!isEmpty) {
                         binding.tvSectionRecentsCount.text = NumberFormat.getIntegerInstance()
@@ -130,6 +185,7 @@ class RecentsFragment : Fragment() {
                                 binding.btnClearSearch.setText(R.string.action_show_all_documents)
                             }
                         }
+                        binding.scrollFilterChips.visibility = if (state == HomeLogic.EmptyState.LIBRARY_EMPTY) View.GONE else View.VISIBLE
                         val buttons = HomeLogic.emptyStateButtons(state)
                         binding.btnEmptyCreate.visibility = if (buttons.create) View.VISIBLE else View.GONE
                         binding.btnClearSearch.visibility = if (buttons.reset) View.VISIBLE else View.GONE
@@ -162,6 +218,11 @@ class RecentsFragment : Fragment() {
             SafUtils.formatTimestamp(doc.lastOpenedTimestamp)
         }
         binding.tvContinuePageInfo.text = pageLabel
+        binding.tvContinueBadge.text = if (doc.pageCount > 0) {
+            context.getString(R.string.continue_badge, current1Based, doc.pageCount)
+        } else {
+            context.getString(R.string.continue_reading_title)
+        }
         binding.progressContinueReading.progress = percent
 
         PdfThumbnailLoader.bindThumbnail(
@@ -177,7 +238,6 @@ class RecentsFragment : Fragment() {
             openDocumentInReader(doc.uri, doc.title)
         }
         binding.cardContinueReading.setOnClickListener(openAction)
-        binding.btnContinueReading.setOnClickListener(openAction)
     }
 
     private fun openDocumentInReader(uriString: String, title: String) {

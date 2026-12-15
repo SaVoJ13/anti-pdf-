@@ -17,24 +17,12 @@
             android:layout_gravity="center_horizontal"
             app:maxContentWidth="@dimen/content_max_width">
 
+        <!-- Пілюля «Офлайн • Без обмежень» (макет 04) -->
         <TextView
-            android:id="@+id/tvToolsHeaderTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/tools_hub_title"
-            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-            android:textColor="?attr/colorOnBackground"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvToolsHeaderSubtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="16dp"
-            android:text="@string/tools_hub_subtitle"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            android:id="@+id/toolsOfflinePill"
+            style="@style/Widget.VolumPdf.SettingsPill"
+            android:layout_marginBottom="8dp"
+            android:text="@string/tools_offline_pill" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerViewTools"

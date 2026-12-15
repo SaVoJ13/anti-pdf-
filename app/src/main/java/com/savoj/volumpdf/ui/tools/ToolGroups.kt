@@ -25,12 +25,16 @@ enum class ToolGroup(@get:StringRes val titleRes: Int, val tools: List<ToolType>
 /** Рядок плоского списку вкладки: заголовок групи або інструмент. */
 sealed class ToolListItem {
     data class Header(val group: ToolGroup) : ToolListItem()
-    data class Tool(val type: ToolType) : ToolListItem()
+    /** [fullWidth]: остання непарна картка групи займає всю ширину сітки (макет 04). */
+    data class Tool(val type: ToolType, val group: ToolGroup, val fullWidth: Boolean = false) : ToolListItem()
 }
 
 object ToolGroupingLogic {
     /** Плоский список: заголовок групи, далі її інструменти, групи в порядку [ToolGroup.values]. */
     fun buildItems(): List<ToolListItem> = ToolGroup.values().flatMap { group ->
-        listOf<ToolListItem>(ToolListItem.Header(group)) + group.tools.map { ToolListItem.Tool(it) }
+        val oddTail = group.tools.size % 2 == 1
+        listOf<ToolListItem>(ToolListItem.Header(group)) + group.tools.mapIndexed { index, type ->
+            ToolListItem.Tool(type, group, fullWidth = oddTail && index == group.tools.lastIndex)
+        }
     }
 }

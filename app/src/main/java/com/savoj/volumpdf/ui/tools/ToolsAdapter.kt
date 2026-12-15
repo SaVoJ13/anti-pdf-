@@ -1,6 +1,9 @@
 package com.savoj.volumpdf.ui.tools
 
 import android.view.LayoutInflater
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
 import android.view.ViewGroup
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -8,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.savoj.volumpdf.databinding.ItemToolGroupHeaderBinding
 import com.savoj.volumpdf.R
 import com.savoj.volumpdf.databinding.ItemToolCardBinding
+import com.savoj.volumpdf.databinding.ItemToolCardTallBinding
 
 enum class ToolType {
     CREATE_BLANK,
@@ -106,24 +110,39 @@ class ToolsAdapter(
     private val toolsByType = definitions.associateBy { it.type }
     private val items = ToolGroupingLogic.buildItems()
 
-    /** Заголовок групи займає всю ширину сітки. */
     fun isHeader(position: Int): Boolean = items[position] is ToolListItem.Header
 
-    override fun getItemViewType(position: Int): Int = if (isHeader(position)) VIEW_HEADER else VIEW_TOOL
+    /** Заголовок групи й широка картка займають усю ширину сітки; решта картки — по одній колонці. */
+    fun isFullWidth(position: Int): Boolean = when (val item = items[position]) {
+        is ToolListItem.Header -> true
+        is ToolListItem.Tool -> item.fullWidth
+    }
+
+    override fun getItemViewType(position: Int): Int = when {
+        isHeader(position) -> VIEW_HEADER
+        isFullWidth(position) -> VIEW_TOOL_WIDE
+        else -> VIEW_TOOL_TALL
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return if (viewType == VIEW_HEADER) {
             HeaderViewHolder(ItemToolGroupHeaderBinding.inflate(inflater, parent, false))
+        } else if (viewType == VIEW_TOOL_WIDE) {
+            ToolViewHolder(ItemToolCardBinding.inflate(inflater, parent, false).let {
+                ToolCardViews(it.root, it.ivToolIcon, it.iconContainer, it.tvToolTitle, it.tvToolDescription)
+            })
         } else {
-            ToolViewHolder(ItemToolCardBinding.inflate(inflater, parent, false))
+            ToolViewHolder(ItemToolCardTallBinding.inflate(inflater, parent, false).let {
+                ToolCardViews(it.root, it.ivToolIcon, it.iconContainer, it.tvToolTitle, it.tvToolDescription)
+            })
         }
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = items[position]) {
             is ToolListItem.Header -> (holder as HeaderViewHolder).bind(item.group)
-            is ToolListItem.Tool -> (holder as ToolViewHolder).bind(toolsByType.getValue(item.type))
+            is ToolListItem.Tool -> (holder as ToolViewHolder).bind(toolsByType.getValue(item.type), item.group)
         }
     }
 
@@ -137,16 +156,39 @@ class ToolsAdapter(
         }
     }
 
+    /** Спільні елементи широкої та високої картки інструмента. */
+    class ToolCardViews(
+        val root: View,
+        val icon: ImageView,
+        val iconContainer: View,
+        val title: TextView,
+        val description: TextView
+    )
+
     inner class ToolViewHolder(
-        private val binding: ItemToolCardBinding
-    ) : RecyclerView.ViewHolder(binding.root) {
+        private val views: ToolCardViews
+    ) : RecyclerView.ViewHolder(views.root) {
 
-        fun bind(tool: ToolDefinition) {
-            binding.tvToolTitle.setText(tool.titleRes)
-            binding.tvToolDescription.setText(tool.descRes)
-            binding.ivToolIcon.setImageResource(tool.iconRes)
-
-            binding.root.setOnClickListener {
+        fun bind(tool: ToolDefinition, group: ToolGroup) {
+            views.title.setText(tool.titleRes)
+            views.description.setText(tool.descRes)
+            views.icon.setImageResource(tool.iconRes)
+            // «Оформити й оптимізувати» — зелений акцент (макет 04), решта — синій.
+            val ctx = views.root.context
+            val green = group == ToolGroup.ENHANCE
+            views.iconContainer.background?.mutate()?.let {
+                androidx.core.graphics.drawable.DrawableCompat.setTint(
+                    it, com.google.android.material.color.MaterialColors.getColor(
+                        views.root, if (green) com.google.android.material.R.attr.colorSecondaryContainer else com.google.android.material.R.attr.colorPrimaryContainer
+                    )
+                )
+            }
+            views.icon.setColorFilter(
+                com.google.android.material.color.MaterialColors.getColor(
+                    views.root, if (green) com.google.android.material.R.attr.colorOnSecondaryContainer else com.google.android.material.R.attr.colorOnPrimaryContainer
+                )
+            )
+            views.root.setOnClickListener {
                 onToolClicked(tool.type)
             }
         }
@@ -154,6 +196,7 @@ class ToolsAdapter(
 
     private companion object {
         const val VIEW_HEADER = 0
-        const val VIEW_TOOL = 1
+        const val VIEW_TOOL_WIDE = 1
+        const val VIEW_TOOL_TALL = 2
     }
 }

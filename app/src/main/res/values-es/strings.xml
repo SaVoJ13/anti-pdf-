@@ -19,6 +19,8 @@
     <string name="settings_offline_pill">• Sin conexión • Sin cuenta</string>
     <string name="action_open_pdf">Abrir PDF</string>
     <string name="action_scan_short">Escanear</string>
+    <string name="action_blank_pdf_short">PDF en blanco</string>
+    <string name="continue_badge">CONTINUAR • p.%1$d/%2$d</string>
     <string name="continue_reading_title">Seguir leyendo</string>
     <string name="action_continue_reading">Continuar</string>
     <string name="section_recent_documents">Recientes</string>
@@ -29,6 +31,7 @@
     <string name="action_go">Ir</string>
     <string name="place_tool_hand_short">Mano</string>
     <string name="tools_hub_subtitle">Toca cualquier herramienta para elegir enseguida tu PDF y empezar.</string>
+    <string name="tools_offline_pill">• Sin conexión • Sin límites</string>
     <string name="tools_section_create">Crear</string>
     <string name="tools_section_pages">Páginas</string>
     <string name="tools_section_enhance">Personalizar y optimizar</string>
@@ -43,7 +46,7 @@
 
     <!-- Empty State -->
     <string name="empty_recents_title">No hay documentos recientes</string>
-    <string name="empty_recents_desc">Toca «Abrir PDF» abajo para empezar a leer. El botón + de al lado abre más acciones: crear un PDF o escanear un documento.</string>
+    <string name="empty_recents_desc">Toca «Abrir PDF» arriba para empezar a leer o crea un documento en blanco.</string>
     <string name="empty_search_title">No se encontró ningún archivo</string>
     <string name="empty_search_desc">Prueba con otro nombre de archivo.</string>
     <string name="empty_favorites_title">Aún no hay documentos favoritos</string>

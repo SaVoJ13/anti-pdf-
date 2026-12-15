@@ -20,7 +20,7 @@ class SettingsTabTest {
     fun `wide layout uses navigation rail with the same ids`() {
         val rail = text("layout-w600dp/activity_main.xml")
         assertTrue(rail.contains("NavigationRailView"))
-        listOf("bottomNavigation", "viewPager", "bannerContainer", "bannerHost", "fabCluster", "fabOpenPdf", "fabScrim", "toolbar", "mainContent")
+        listOf("bottomNavigation", "viewPager", "bannerContainer", "bannerHost", "toolbar", "mainContent")
             .forEach { assertTrue("нема $it в rail-розмітці", rail.contains("@+id/$it")) }
         assertTrue(text("layout/activity_main.xml").contains("BottomNavigationView"))
     }

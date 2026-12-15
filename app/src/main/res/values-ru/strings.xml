@@ -19,6 +19,8 @@
     <string name="settings_offline_pill">• Офлайн • Без аккаунта</string>
     <string name="action_open_pdf">Открыть PDF</string>
     <string name="action_scan_short">Сканировать</string>
+    <string name="action_blank_pdf_short">Пустой PDF</string>
+    <string name="continue_badge">ПРОДОЛЖИТЬ • стр. %1$d/%2$d</string>
     <string name="continue_reading_title">Продолжить чтение</string>
     <string name="action_continue_reading">Продолжить</string>
     <string name="section_recent_documents">Недавние</string>
@@ -29,6 +31,7 @@
     <string name="action_go">Перейти</string>
     <string name="place_tool_hand_short">Рука</string>
     <string name="tools_hub_subtitle">Выберите нужное действие — приложение сразу предложит выбрать PDF-файл.</string>
+    <string name="tools_offline_pill">• Офлайн • Без ограничений</string>
     <string name="tools_section_create">Создать</string>
     <string name="tools_section_pages">Страницы</string>
     <string name="tools_section_enhance">Оформить и оптимизировать</string>
@@ -43,7 +46,7 @@
 
     <!-- Empty State -->
     <string name="empty_recents_title">Нет недавних документов</string>
-    <string name="empty_recents_desc">Нажмите «Открыть PDF» ниже, чтобы начать чтение. Кнопка «+» рядом открывает другие действия: создать PDF или отсканировать документ.</string>
+    <string name="empty_recents_desc">Нажмите «Открыть PDF» вверху, чтобы начать чтение, или создайте пустой документ.</string>
     <string name="empty_search_title">Документы не найдены</string>
     <string name="empty_search_desc">Попробуйте изменить поисковый запрос.</string>
     <string name="empty_favorites_title">В избранном пока нет документов</string>
