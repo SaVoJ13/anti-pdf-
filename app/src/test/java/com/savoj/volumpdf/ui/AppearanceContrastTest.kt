@@ -60,7 +60,10 @@ class AppearanceContrastTest {
             "primary" to "background",
             "onSurface" to "surfaceContainerLow",
             "onSurface" to "surfaceContainerHigh",
-            "onSurfaceVariant" to "surfaceContainerLow"
+            "onSurfaceVariant" to "surfaceContainerLow",
+            "onTertiary" to "tertiary",
+            "inverseOnSurface" to "inverseSurface",
+            "inversePrimary" to "inverseSurface"
         )
         for ((fg, bg) in pairs) {
             val f = c["md_theme_${prefix}_$fg"] ?: error("немає md_theme_${prefix}_$fg")
