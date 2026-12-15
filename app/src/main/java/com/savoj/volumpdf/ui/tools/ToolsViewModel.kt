@@ -51,12 +51,13 @@ class ToolsViewModel @JvmOverloads constructor(
         private set
 
     fun setSelectedFiles(files: List<SelectedFileItem>, context: Context? = null) {
-        _selectedFiles.value = files
-        if (files.size == 1 && context != null) {
-            sourceDocumentPages = SafUtils.queryPageCount(context, files.first().uri)
+        // Спершу сторінки, потім публікація файлів: збирач на Main.immediate читає лічильник одразу.
+        sourceDocumentPages = if (files.size == 1 && context != null) {
+            SafUtils.queryPageCount(context, files.first().uri)
         } else {
-            sourceDocumentPages = 0
+            0
         }
+        _selectedFiles.value = files
     }
 
     /** Повідомлення про неправильний діапазон сторінок (до вибору місця збереження) або `null`, якщо все гаразд. */

@@ -71,6 +71,9 @@
             <!-- File Selection Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSelectFiles"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                app:backgroundTint="?attr/colorPrimaryContainer"
+                app:iconTint="?attr/colorOnPrimaryContainer"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
