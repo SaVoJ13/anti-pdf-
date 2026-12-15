@@ -1,8 +1,6 @@
 package com.savoj.volumpdf.ui
 
-import com.savoj.volumpdf.ui.common.AppearancePreferences
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -10,7 +8,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.math.pow
 
 /**
- * R-1 (Concept F): палітра затвердженого дизайну лишається за замовчуванням (Material You вимкнено) і відповідає WCAG AA
+ * R-1 (Concept F): палітра затвердженого дизайну лишається за замовчуванням і відповідає WCAG AA
  * (4,5:1 для тексту) у світлому й темному режимах; графітові картки редагування мають свої фіксовані кольори.
  * Динамічні кольори системи (Android 12+) будуються за тональною схемою Material 3 і на JVM не перевіряються.
  */
@@ -96,20 +94,10 @@ class AppearanceContrastTest {
     }
 
     @Test
-    fun `Concept F primary stays default and dynamic colors are off by default`() {
+    fun `Concept F primary stays default`() {
         assertEquals("#006194", colors("values/colors.xml")["md_theme_light_primary"])
         assertEquals("#38BDF8", colors("values/colors.xml")["md_theme_dark_primary"])
         assertEquals("#F7F9FB", colors("values/colors.xml")["md_theme_light_background"])
         assertEquals("#0F172A", colors("values/colors.xml")["md_theme_dark_background"])
-        assertFalse(AppearancePreferences.DYNAMIC_COLORS_DEFAULT)
-    }
-
-    @Test
-    fun `dynamic colors toggle is a checkable overflow item and applied only through preference`() {
-        val menu = File(resDir, "menu/menu_main.xml").readText()
-        assertTrue(menu.contains("@+id/action_dynamic_colors"))
-        assertTrue(menu.contains("android:checkable=\"true\""))
-        val app = File(resDir, "../java/com/savoj/volumpdf/VolumPdfApp.kt").readText()
-        assertTrue(app.contains("setPrecondition") && app.contains("dynamicColorsEnabled"))
     }
 }

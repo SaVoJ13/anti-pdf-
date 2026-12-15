@@ -261,7 +261,6 @@
     <string name="save_not_completed">No se completó el guardado</string>
     <string name="place_copy_saved_password_hint">Copia guardada. Para verla, vuelve a introducir la contraseña en el visor</string>
     <string name="action_licenses">Licencias de código abierto</string>
-    <string name="action_dynamic_colors">Colores del fondo de pantalla</string>
     <string name="action_theme">Tema</string>
     <string name="theme_system">Predeterminado del sistema</string>
     <string name="theme_light">Claro</string>

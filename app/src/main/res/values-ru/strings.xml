@@ -261,7 +261,6 @@
     <string name="save_not_completed">Сохранение не завершено</string>
     <string name="place_copy_saved_password_hint">Копия сохранена. Чтобы просматривать её, введите пароль ещё раз в режиме просмотра</string>
     <string name="action_licenses">Лицензии открытого ПО</string>
-    <string name="action_dynamic_colors">Цвета из обоев</string>
     <string name="action_theme">Тема</string>
     <string name="theme_system">Как в системе</string>
     <string name="theme_light">Светлая</string>

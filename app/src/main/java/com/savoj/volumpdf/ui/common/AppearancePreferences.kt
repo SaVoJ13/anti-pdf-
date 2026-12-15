@@ -5,8 +5,8 @@ import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
 
 /**
- * Налаштування вигляду застосунку. Поки одне: «Кольори зі шпалер» (Material You, Android 12+).
- * За замовчуванням ВИМКНЕНО: палітра Concept F (основний #006194 / #38BDF8) лишається основною (design/approved).
+ * Налаштування вигляду застосунку. Вибір теми (системна/світла/темна).
+ * Палітра Concept F (основний #006194 / #38BDF8) лишається основною (design/approved).
  * Пароль і вміст документів тут не зберігаються.
  */
 class AppearancePreferences(context: Context) {
@@ -17,12 +17,6 @@ class AppearancePreferences(context: Context) {
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
 
-    var dynamicColorsEnabled: Boolean
-        get() = prefs.getBoolean(KEY_DYNAMIC_COLORS, DYNAMIC_COLORS_DEFAULT)
-        set(value) {
-            prefs.edit().putBoolean(KEY_DYNAMIC_COLORS, value).apply()
-        }
-
     /** Вибір теми: за системою (за замовчуванням), завжди світла або завжди темна. */
     var themeMode: ThemeMode
         get() = ThemeMode.fromKey(prefs.getString(KEY_THEME_MODE, null))
@@ -32,9 +26,7 @@ class AppearancePreferences(context: Context) {
 
     companion object {
         const val PREFS_NAME = "appearance_preferences"
-        const val KEY_DYNAMIC_COLORS = "dynamic_colors"
         const val KEY_THEME_MODE = "theme_mode"
-        const val DYNAMIC_COLORS_DEFAULT = false
     }
 }
 

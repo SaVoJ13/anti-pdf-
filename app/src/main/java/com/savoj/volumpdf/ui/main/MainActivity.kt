@@ -417,11 +417,6 @@ class MainActivity : AppCompatActivity() {
             SortOrder.NAME_ASC -> menu.findItem(R.id.sort_by_name)?.isChecked = true
             SortOrder.SIZE_DESC -> menu.findItem(R.id.sort_by_size)?.isChecked = true
         }
-        menu.findItem(R.id.action_dynamic_colors)?.apply {
-            // Material You існує лише на Android 12+; на старших пункт не показуємо.
-            isVisible = com.google.android.material.color.DynamicColors.isDynamicColorAvailable()
-            isChecked = AppearancePreferences(this@MainActivity).dynamicColorsEnabled
-        }
         return true
     }
 
@@ -462,14 +457,6 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.action_theme -> {
                 showThemeDialog()
-                true
-            }
-            R.id.action_dynamic_colors -> {
-                val prefs = AppearancePreferences(this)
-                prefs.dynamicColorsEnabled = !prefs.dynamicColorsEnabled
-                item.isChecked = prefs.dynamicColorsEnabled
-                // Нова тема застосовується при створенні Activity; recreate() зберігає стан (ViewModel, пошук, вкладка).
-                recreate()
                 true
             }
             R.id.action_licenses -> {
