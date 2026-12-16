@@ -1097,6 +1097,7 @@ class ReaderActivity : AppCompatActivity() {
                     // Пароль скасовано або документ не відкрито: режим не вмикаємо, незбережене НЕ чіпаємо
                     // (воно лишається на панелі «Зберегти / Відкинути» й у сховищі).
                     viewModel.placeModeActive = false
+                    applyReaderChromeVisibility() // вертає кнопку, пігулку й тему читання
                     return@launch
                 }
                 if (!EditAccessModel.canMarkup(access)) {
@@ -1104,6 +1105,7 @@ class ReaderActivity : AppCompatActivity() {
                     // їх дозволено, редагуються у шторці «Форми»).
                     viewModel.clearPending()
                     viewModel.placeModeActive = false
+                    applyReaderChromeVisibility()
                     showMessage(getString(R.string.place_blocked_rights), long = true)
                     return@launch
                 }
@@ -3280,7 +3282,7 @@ class ReaderActivity : AppCompatActivity() {
                     readingPreferences.theme = chosen
                     syncReadingTheme()
                     if (viewModel.placeModeActive) {
-                        Snackbar.make(binding.root, R.string.reading_theme_after_edit, Snackbar.LENGTH_LONG).show()
+                        showMessage(getString(R.string.reading_theme_after_edit), long = true)
                     }
                 }
                 dialog.dismiss()

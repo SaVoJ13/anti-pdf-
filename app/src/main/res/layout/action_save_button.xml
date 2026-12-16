@@ -8,13 +8,15 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnToolbarSave"
         android:layout_width="wrap_content"
-        android:layout_height="48dp"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
         android:layout_gravity="center_vertical"
         android:layout_marginHorizontal="4dp"
         android:insetTop="4dp"
         android:insetBottom="4dp"
         android:minWidth="64dp"
         android:paddingHorizontal="14dp"
+        android:paddingVertical="0dp"
         android:text="@string/action_save"
         app:cornerRadius="10dp" />
 </FrameLayout>
