@@ -100,7 +100,6 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
         binding.btnInsertSignature.setOnClickListener { onInsertClicked() }
         binding.btnCloseSignature.setOnClickListener { dismissAllowingStateLoss() }
-        binding.checkSaveSignature.setOnCheckedChangeListener { _, _ -> renderReplaceHint() }
 
         loadSaved()
 
@@ -174,7 +173,6 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         // Шторка Material може вже мати відступ під навігацію: вдруге його не додаємо.
         val bottomInset = (edges.bottom - sheet.paddingBottom).coerceAtLeast(0)
         val gap = (8 * density).toInt()
-        b.saveReplaceHint.setPadding(pad + edges.left, gap, pad + edges.right, 0)
         b.signatureButtonsRow.setPadding(pad + edges.left, gap, pad + edges.right, gap + bottomInset)
         b.dragHandle.visibility = if (landscape) View.GONE else View.VISIBLE
 
@@ -295,7 +293,7 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
             add.setOnClickListener { if (!delivered) _binding?.signaturePadView?.clear() }
             row.addView(add)
         }
-        renderReplaceHint()
+        renderSaveLabel()
     }
 
     /** Місце в ряду збережених підписів: рівні колонки; в горизонтальному положенні нижчі. */
@@ -309,9 +307,16 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         view.layoutParams = lp
     }
 
-    private fun renderReplaceHint() {
+    /**
+     * Коли всі місця зайняті, про заміну найстарішого каже сам напис галочки: попередження й спосіб
+     * цьому запобігти завжди поруч і не забирають окремого рядка.
+     */
+    private fun renderSaveLabel() {
         val b = _binding ?: return
-        b.saveReplaceHint.isVisible = b.checkSaveSignature.isChecked && saved.size >= SignatureLibrary.MAX_SIGNATURES
+        b.checkSaveSignature.setText(
+            if (saved.size >= SignatureLibrary.MAX_SIGNATURES) R.string.signature_save_replaces_oldest
+            else R.string.signature_save_for_next
+        )
     }
 
     /** Збережений підпис іде тим самим шляхом, що й щойно намальований: [onSignatureConfirmed]. */

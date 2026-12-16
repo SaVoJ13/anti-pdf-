@@ -220,7 +220,7 @@
     <string name="signature_saved_item_desc">Saved signature %1$d</string>
     <string name="signature_saved_delete_desc">Delete saved signature %1$d</string>
     <string name="signature_save_for_next">Save for next time</string>
-    <string name="signature_save_replaces_oldest">The new signature will replace the oldest saved one.</string>
+    <string name="signature_save_replaces_oldest">Save (replaces the oldest)</string>
     <string name="signature_delete_title">Delete signature?</string>
     <string name="signature_delete_message">This saved signature will be deleted from this device.</string>
     <string name="signature_save_failed">Couldn\'t save the signature for next time</string>

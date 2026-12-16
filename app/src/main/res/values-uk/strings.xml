@@ -220,7 +220,7 @@
     <string name="signature_saved_item_desc">Збережений підпис %1$d</string>
     <string name="signature_saved_delete_desc">Видалити збережений підпис %1$d</string>
     <string name="signature_save_for_next">Зберегти для наступного разу</string>
-    <string name="signature_save_replaces_oldest">Новий підпис замінить найстаріший збережений.</string>
+    <string name="signature_save_replaces_oldest">Зберегти (замінить найстаріший)</string>
     <string name="signature_delete_title">Видалити підпис?</string>
     <string name="signature_delete_message">Цей збережений підпис буде видалено з пристрою.</string>
     <string name="signature_save_failed">Не вдалося зберегти підпис для наступного разу</string>

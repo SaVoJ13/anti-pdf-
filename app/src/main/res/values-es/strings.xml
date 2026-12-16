@@ -220,7 +220,7 @@
     <string name="signature_saved_item_desc">Firma guardada %1$d</string>
     <string name="signature_saved_delete_desc">Eliminar firma guardada %1$d</string>
     <string name="signature_save_for_next">Guardar para la próxima vez</string>
-    <string name="signature_save_replaces_oldest">La nueva firma reemplazará a la guardada más antigua.</string>
+    <string name="signature_save_replaces_oldest">Guardar (sustituye la más antigua)</string>
     <string name="signature_delete_title">¿Eliminar la firma?</string>
     <string name="signature_delete_message">Esta firma guardada se eliminará de este dispositivo.</string>
     <string name="signature_save_failed">No se pudo guardar la firma para la próxima vez</string>

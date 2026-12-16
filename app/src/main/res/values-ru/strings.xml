@@ -220,7 +220,7 @@
     <string name="signature_saved_item_desc">Сохранённая подпись %1$d</string>
     <string name="signature_saved_delete_desc">Удалить сохранённую подпись %1$d</string>
     <string name="signature_save_for_next">Сохранить на следующий раз</string>
-    <string name="signature_save_replaces_oldest">Новая подпись заменит самую старую сохранённую.</string>
+    <string name="signature_save_replaces_oldest">Сохранить (заменит самую старую)</string>
     <string name="signature_delete_title">Удалить подпись?</string>
     <string name="signature_delete_message">Эта сохранённая подпись будет удалена с устройства.</string>
     <string name="signature_save_failed">Не удалось сохранить подпись на следующий раз</string>

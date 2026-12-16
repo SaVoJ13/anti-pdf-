@@ -186,16 +186,6 @@
 
 </androidx.core.widget.NestedScrollView>
 
-    <!-- Попередження теж закріплене: його видно до того, як підпис буде збережено. -->
-    <TextView
-        android:id="@+id/saveReplaceHint"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/signature_save_replaces_oldest"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:textColor="?android:attr/textColorSecondary"
-        android:visibility="gone" />
-
 <!-- Кнопки закріплені під прокручуваною частиною: їх видно за будь-якої висоти. -->
 <com.savoj.volumpdf.ui.reader.StackingButtonRow
     android:id="@+id/signatureButtonsRow"
