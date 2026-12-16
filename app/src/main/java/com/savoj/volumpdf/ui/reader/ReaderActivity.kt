@@ -245,6 +245,13 @@ class ReaderActivity : AppCompatActivity() {
         // М1: єдина плаваюча кнопка «Редагувати» (нижньої панелі більше немає).
         binding.fabReaderEdit.setOnClickListener { enterPlaceMode() }
         startSearchStateSync()
+        // Місце кнопки залежить від фактичної ширини пігулки (номер сторінки, масштаб, шрифт).
+        val reposition = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            binding.viewerWrapper.post { positionEditFab() }
+        }
+        binding.viewerWrapper.addOnLayoutChangeListener(reposition)
+        binding.cardReaderHud.addOnLayoutChangeListener(reposition)
+        binding.fabReaderEdit.addOnLayoutChangeListener(reposition)
 
         // TalkBack оголошує зміну сторінки (ввічливо, без переривання поточної мови).
         ViewCompat.setAccessibilityLiveRegion(binding.btnHudPage, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
@@ -258,6 +265,25 @@ class ReaderActivity : AppCompatActivity() {
         }
         binding.btnHudSearch.setOnClickListener {
             toggleSearch()
+        }
+    }
+
+    /** Макет 05: кнопка «Редагувати» поруч із пігулкою, а коли не вміщується — над нею. */
+    private fun positionEditFab() {
+        val fab = binding.fabReaderEdit
+        val sharesRow = ReaderChromeLogic.fabSharesRow(
+            containerWidth = binding.viewerWrapper.width,
+            pillWidth = binding.cardReaderHud.width,
+            fabWidth = fab.width,
+            edge = dp(16),
+            gap = dp(8),
+        )
+        // 12: центр кнопки збігається з центром пігулки; 80: пігулка (12+56) і зазор 12
+        val bottom = dp(if (sharesRow) 12 else 80)
+        val params = fab.layoutParams as ViewGroup.MarginLayoutParams
+        if (params.bottomMargin != bottom) {
+            params.bottomMargin = bottom
+            fab.layoutParams = params
         }
     }
 
@@ -306,7 +332,8 @@ class ReaderActivity : AppCompatActivity() {
         val total = if (loadedPageCount > 0) loadedPageCount else (viewModel.document.value?.pageCount ?: 0)
         if (total > 0) {
             val cur1Based = (currentPageZeroBased + 1).coerceIn(1, total)
-            binding.btnHudPage.text = getString(R.string.document_page_progress, cur1Based, total)
+            // Макет 05: коротке «N / M»; повна фраза лишається в contentDescription.
+            binding.btnHudPage.text = "$cur1Based / $total"
         } else {
             binding.btnHudPage.text = "${currentPageZeroBased + 1}"
         }
@@ -3056,6 +3083,10 @@ class ReaderActivity : AppCompatActivity() {
             R.id.action_toggle_favorite, R.id.action_share, R.id.action_tools,
             R.id.action_organize_pages, R.id.action_details,
         )) menu.findItem(id)?.isVisible = state.documentActions
+        val quickAction = if (state.quickIcons) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER
+        for (id in intArrayOf(R.id.action_forms, R.id.action_reading_theme, R.id.action_tools)) {
+            menu.findItem(id)?.setShowAsAction(quickAction)
+        }
         return super.onPrepareOptionsMenu(menu)
     }
 
