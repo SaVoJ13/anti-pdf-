@@ -73,15 +73,19 @@ class RecentsFragment : Fragment() {
         val b = _binding ?: return
         val config = resources.configuration
         val largeFont = config.fontScale >= LARGE_FONT_SCALE
-        val scrolls = !listEmpty && (config.screenHeightDp < SHORT_SCREEN_DP || largeFont)
+        val scrolls = config.screenHeightDp < SHORT_SCREEN_DP || largeFont
         val root = b.root as ViewGroup
         val content = b.cardContinueReading.parent as ViewGroup
-        val target = if (scrolls) content else root
+        val target = when {
+            !scrolls -> root
+            listEmpty -> b.layoutEmptyContent
+            else -> content
+        }
         if (b.layoutQuickStart.parent !== target) {
-            root.removeView(b.layoutQuickStart)
-            content.removeView(b.layoutQuickStart)
-            root.removeView(b.scrollFilterChips)
-            content.removeView(b.scrollFilterChips)
+            listOf(root, content, b.layoutEmptyContent).forEach {
+                it.removeView(b.layoutQuickStart)
+                it.removeView(b.scrollFilterChips)
+            }
             target.addView(b.layoutQuickStart, 0)
             target.addView(b.scrollFilterChips, 1)
         }

@@ -299,7 +299,17 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onQueryTextChange(newText: String?): Boolean {
-                viewModel.setSearchQuery(newText.orEmpty())
+                if (!newText.isNullOrEmpty()) {
+                    viewModel.setSearchQuery(newText)
+                } else {
+                    // Порожній текст надсилає й перебудова меню (поворот, зміна вкладки), коли старе поле
+                    // згортається. Запит стираємо лише тоді, коли це поле лишилося чинним, тобто це дія людини.
+                    binding.toolbar.post {
+                        if (searchMenuItem === searchItem && !isDestroyed && !isChangingConfigurations) {
+                            viewModel.setSearchQuery(searchView.query?.toString().orEmpty())
+                        }
+                    }
+                }
                 return true
             }
         })
