@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «+ Новий» (макет 10): очищає поле, щоб намалювати ще один підпис. Показується, поки збережених менше трьох. -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/savedSignatureNew"
+    style="@style/Widget.Material3.Button.TextButton"
+    android:layout_width="0dp"
+    android:layout_height="72dp"
+    android:layout_weight="1"
+    android:background="@drawable/bg_signature_new"
+    android:contentDescription="@string/signature_new_desc"
+    android:insetBottom="0dp"
+    android:insetTop="0dp"
+    android:minHeight="48dp"
+    android:padding="4dp"
+    android:text="@string/signature_new"
+    app:backgroundTint="@null"
+    app:icon="@drawable/ic_add"
+    app:iconGravity="textTop"
+    app:iconPadding="2dp" />

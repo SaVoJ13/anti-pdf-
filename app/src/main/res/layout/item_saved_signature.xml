@@ -1,23 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Мініатюра збереженого підпису: дотик до картки ставить підпис, кнопка (48 dp) видаляє. Орієнтацію задає код. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Мініатюра збереженого підпису (макет 10): дотик до картки ставить підпис, кошик у куті (48 dp) видаляє. Розміри задає код. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    android:layout_weight="1"
-    android:gravity="center"
-    android:orientation="vertical">
+    android:layout_height="72dp"
+    android:layout_weight="1">
 
-    <!-- Фон картки білий у будь-якій темі: підпис чорний на прозорому, як на полотні. -->
+    <!-- Фон картки білий у будь-якій темі: підпис темний на прозорому, як на полотні. Не чисто #FFFFFF:
+         білий дорівнює colorSurface, і в шторці Material підфарбовує його за висотою. -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/savedSignatureCard"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="match_parent"
         android:checkable="false"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@android:color/white"
-        app:cardCornerRadius="8dp"
+        app:cardBackgroundColor="#FFFEFEFE"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="0dp"
+        app:cardForegroundColor="@android:color/transparent"
         app:strokeColor="?attr/colorOutline"
         app:strokeWidth="1dp">
 
@@ -26,19 +27,26 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
-            android:padding="4dp"
+            android:paddingBottom="4dp"
+            android:paddingEnd="20dp"
+            android:paddingStart="6dp"
+            android:paddingTop="12dp"
             android:scaleType="fitCenter" />
 
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- Картка біла й у темній темі, тому колір кошика фіксований темний. -->
     <ImageButton
         android:id="@+id/savedSignatureDelete"
         android:layout_width="48dp"
         android:layout_height="48dp"
+        android:layout_gravity="top|end"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:scaleType="center"
         android:contentDescription="@string/action_delete"
+        android:paddingBottom="12dp"
+        android:paddingStart="12dp"
+        android:scaleType="center"
         android:src="@drawable/ic_delete"
-        app:tint="?attr/colorOnSurfaceVariant" />
+        app:tint="#FF44474E" />
 
-</LinearLayout>
+</FrameLayout>

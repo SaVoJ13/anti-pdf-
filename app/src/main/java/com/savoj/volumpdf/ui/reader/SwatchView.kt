@@ -37,6 +37,11 @@ class SwatchView @JvmOverloads constructor(
     private val checkPath = android.graphics.Path()
     private var sweep: SweepGradient? = null
 
+    /** Колір кільця вибраного: типово для темної картки; на світлій поверхні задається інший. */
+    var ringColor: Int
+        get() = ring.color
+        set(value) { ring.color = value; invalidate() }
+
     var swatchColor: Int = 0xFF000000.toInt()
         set(value) { field = value; invalidate() }
 
