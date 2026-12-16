@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.View
 import android.widget.LinearLayout
+import com.google.android.material.button.MaterialButton
+import kotlin.math.ceil
 
 /**
  * Дві кнопки поруч, поки обидва написи вміщуються в один рядок; інакше одна під одною на всю ширину.
@@ -22,16 +24,21 @@ class StackingButtonRow @JvmOverloads constructor(context: Context, attrs: Attri
     private fun arrange(available: Int) {
         val density = resources.displayMetrics.density
         val gap = (GAP_DP * density).toInt()
-        val unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         val first = getChildAt(0)
         val second = getChildAt(1)
-        first.measure(unspecified, unspecified)
-        second.measure(unspecified, unspecified)
-        val sideBySide = fitsSideBySide(first.measuredWidth, second.measuredWidth, available - gap)
+        val sideBySide = fitsSideBySide(singleLineWidth(first), singleLineWidth(second), available - gap)
         place(first, sideBySide, FIRST_WEIGHT, 0, 0)
         place(second, sideBySide, SECOND_WEIGHT, if (sideBySide) gap else 0, if (sideBySide) 0 else (4 * density).toInt())
         val wanted = if (sideBySide) HORIZONTAL else VERTICAL
         if (orientation != wanted) orientation = wanted
+    }
+
+    /** Ширина кнопки з написом в один рядок. Саму кнопку не вимірюємо: це збиває перенесення напису. */
+    private fun singleLineWidth(view: View): Int {
+        val button = view as MaterialButton
+        val text = ceil(button.paint.measureText(button.text.toString())).toInt()
+        val icon = button.icon?.let { (if (button.iconSize > 0) button.iconSize else it.intrinsicWidth) + button.iconPadding } ?: 0
+        return text + icon + button.paddingStart + button.paddingEnd
     }
 
     private fun place(view: View, sideBySide: Boolean, share: Float, start: Int, top: Int) {

@@ -72,7 +72,14 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
     /** Шторка завжди відкривається повністю розгорнутою (без «згорнутого» стану). */
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
-        dialog.setOnShowListener { applyOrientation() }
+        dialog.setOnShowListener {
+            applyOrientation()
+            // Висота вікна після повороту стає відомою лише з новою розкладкою: тоді й перераховуємо межу.
+            val sheet = dialog.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
+            (sheet?.parent as? View)?.addOnLayoutChangeListener { parent, _, top, _, bottom, _, oldTop, _, oldBottom ->
+                if (bottom - top != oldBottom - oldTop) parent.post { limitHeight() }
+            }
+        }
         return dialog
     }
 
@@ -80,6 +87,12 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         buildColorRow()
+        // Довгий переклад із великим шрифтом переноситься на другий рядок, а не обрізається.
+        for (button in listOf(binding.btnClearSignature, binding.btnInsertSignature)) {
+            button.isSingleLine = false
+            button.maxLines = BUTTON_MAX_LINES
+            button.ellipsize = null
+        }
 
         binding.btnClearSignature.setOnClickListener {
             binding.signaturePadView.clear()
@@ -161,6 +174,7 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         // Шторка Material може вже мати відступ під навігацію: вдруге його не додаємо.
         val bottomInset = (edges.bottom - sheet.paddingBottom).coerceAtLeast(0)
         val gap = (8 * density).toInt()
+        b.saveReplaceHint.setPadding(pad + edges.left, gap, pad + edges.right, 0)
         b.signatureButtonsRow.setPadding(pad + edges.left, gap, pad + edges.right, gap + bottomInset)
         b.dragHandle.visibility = if (landscape) View.GONE else View.VISIBLE
 
@@ -169,12 +183,10 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
             moveTo(b.savedSignaturesBlock, b.signatureSide, 0)
             moveTo(b.signatureColorRow, b.signatureSide, 1)
             moveTo(b.checkSaveSignature, b.signatureSide, 2)
-            moveTo(b.saveReplaceHint, b.signatureSide, 3)
         } else {
             moveTo(b.savedSignaturesBlock, b.signatureMain, 0)
             moveTo(b.signatureColorRow, b.signatureMain, 2)
             moveTo(b.checkSaveSignature, b.signatureMain, 3)
-            moveTo(b.saveReplaceHint, b.signatureMain, 4)
         }
         b.signatureSide.isVisible = landscape
         (b.savedSignaturesBlock.layoutParams as LinearLayout.LayoutParams).topMargin =
@@ -209,12 +221,22 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         val behavior = BottomSheetBehavior.from(sheet)
         behavior.skipCollapsed = true
         behavior.isFitToContents = true
-        // Книжкова: висока шторка (великий шрифт, малий екран) не заходить під рядок стану.
-        val available = (sheet.parent as? View)?.height ?: 0
-        behavior.maxHeight = if (!landscape && available > 0) available - edges.top else -1
         // Ландшафт: шторку не стягнути випадково, прокручуючи вміст; закривається кнопкою «Назад» або дотиком поза нею.
         behavior.isDraggable = !landscape
         behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        limitHeight()
+    }
+
+    /** Книжкова: висока шторка (великий шрифт, малий екран) не заходить під рядок стану. */
+    private fun limitHeight() {
+        val d = dialog as? BottomSheetDialog ?: return
+        val sheet = d.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        val available = (sheet.parent as? View)?.height ?: 0
+        val limit = if (!isLandscape() && available > 0) available - edges.top else -1
+        val behavior = BottomSheetBehavior.from(sheet)
+        if (behavior.maxHeight == limit) return
+        behavior.maxHeight = limit
+        sheet.requestLayout()
     }
 
     private fun isLandscape(): Boolean =
@@ -386,6 +408,7 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
     companion object {
         const val TAG = "SignatureBottomSheetDialogFragment"
         private const val THUMB_MAX_PX = 320
+        private const val BUTTON_MAX_LINES = 3
         private const val PREFS = "signature_ink"
         private const val KEY_INK = "color"
 
