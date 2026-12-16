@@ -11,8 +11,10 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.RadioButton
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -107,12 +109,22 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         val current = SignatureInk.sanitize(prefs.getInt(KEY_INK, SignatureInk.COLORS[0]))
         binding.signaturePadView.strokeColor = current
         row.removeAllViews()
+        // TalkBack: кружки читаються як група радіокнопок «Колір пера».
+        row.contentDescription = getString(R.string.signature_color_group)
         SignatureInk.COLORS.forEachIndexed { i, color ->
             val swatch = SwatchView(row.context).apply {
                 swatchColor = color
                 this.ringColor = ringColor
                 picked = color == current
                 contentDescription = getString(names[i])
+                accessibilityDelegate = object : View.AccessibilityDelegate() {
+                    override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                        super.onInitializeAccessibilityNodeInfo(host, info)
+                        info.className = RadioButton::class.java.name
+                        info.isCheckable = true
+                        info.isChecked = picked
+                    }
+                }
                 setOnClickListener {
                     hapticTick()
                     _binding?.signaturePadView?.strokeColor = color
@@ -144,7 +156,8 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
         val pad = ((if (landscape) 12 else 20) * density).toInt()
         // Відступи від системних панелей: кнопки завжди над навігацією, шторка не лізе під рядок стану.
-        b.signatureRoot.setPadding(pad + edges.left, if (landscape) edges.top else pad, pad + edges.right, pad + edges.bottom)
+        b.signatureRoot.setPadding(pad + edges.left, if (landscape) edges.top else pad, pad + edges.right, 0)
+        b.signatureButtonsRow.setPadding(pad + edges.left, (8 * density).toInt(), pad + edges.right, pad + edges.bottom)
         b.dragHandle.visibility = if (landscape) View.GONE else View.VISIBLE
 
         // Ті самі об'єкти переносяться між колонками: стан галочки й намальоване не губляться.
@@ -182,12 +195,15 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         renderSaved()
 
         val fill = if (landscape) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
-        b.signatureScroll.layoutParams = b.signatureScroll.layoutParams.apply { height = fill }
+        b.root.layoutParams = b.root.layoutParams.apply { height = fill }
         sheet.layoutParams.height = fill
         sheet.requestLayout()
         val behavior = BottomSheetBehavior.from(sheet)
         behavior.skipCollapsed = true
         behavior.isFitToContents = true
+        // Книжкова: висока шторка (великий шрифт, малий екран) не заходить під рядок стану.
+        val available = (sheet.parent as? View)?.height ?: 0
+        behavior.maxHeight = if (!landscape && available > 0) available - edges.top else -1
         // Ландшафт: шторку не стягнути випадково, прокручуючи вміст; закривається кнопкою «Назад» або дотиком поза нею.
         behavior.isDraggable = !landscape
         behavior.state = BottomSheetBehavior.STATE_EXPANDED
@@ -219,8 +235,8 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
     }
 
     /**
-     * Мініатюри й «+ Новий»; порожньо: блок прихований (без пояснювального тексту).
-     * Ландшафт (права колонка): картки одна під одною.
+     * Мініатюри й «+ Новий» в один ряд; порожньо: блок прихований (без пояснювального тексту).
+     * Ландшафт (права колонка): той самий ряд, картки нижчі.
      */
     private fun renderSaved() {
         val b = _binding ?: return
@@ -228,10 +244,9 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         row.removeAllViews()
         b.savedSignaturesBlock.isVisible = saved.isNotEmpty()
         b.savedSignaturesTitle.text =
-            "${getString(R.string.signature_saved_title)} (${saved.size}/${SignatureLibrary.MAX_SIGNATURES})"
+            getString(R.string.signature_saved_count, saved.size, SignatureLibrary.MAX_SIGNATURES)
         val density = resources.displayMetrics.density
         val landscape = isLandscape()
-        row.orientation = if (landscape) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
         saved.forEachIndexed { index, entry ->
             val item = ItemSavedSignatureBinding.inflate(layoutInflater, row, false)
             val number = index + 1
@@ -253,16 +268,14 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         renderReplaceHint()
     }
 
-    /** Місце в ряду збережених підписів: книжкова — рівні колонки, горизонтальна — один під одним. */
+    /** Місце в ряду збережених підписів: рівні колонки; в горизонтальному положенні нижчі. */
     private fun placeSlot(view: View, index: Int, landscape: Boolean) {
         val density = resources.displayMetrics.density
         val lp = view.layoutParams as LinearLayout.LayoutParams
-        lp.width = if (landscape) LinearLayout.LayoutParams.MATCH_PARENT else 0
-        lp.weight = if (landscape) 0f else 1f
+        lp.width = 0
+        lp.weight = 1f
         lp.height = ((if (landscape) 56 else 72) * density).toInt()
-        if (index > 0) {
-            if (landscape) lp.topMargin = (4 * density).toInt() else lp.marginStart = (8 * density).toInt()
-        }
+        if (index > 0) lp.marginStart = (8 * density).toInt()
         view.layoutParams = lp
     }
 

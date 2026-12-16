@@ -215,6 +215,8 @@
     <string name="signature_error_empty">Please draw your signature before inserting</string>
     <string name="signature_success">Signature added successfully</string>
     <string name="signature_saved_title">Saved signatures</string>
+    <string name="signature_saved_count">Saved signatures (%1$d/%2$d)</string>
+    <string name="signature_color_group">Pen colour</string>
     <string name="signature_saved_item_desc">Saved signature %1$d</string>
     <string name="signature_saved_delete_desc">Delete saved signature %1$d</string>
     <string name="signature_save_for_next">Save for next time</string>
