@@ -95,7 +95,10 @@ class MainActivity : AppCompatActivity() {
             startAds()
         }
 
-        handleIntent(intent)
+        // Лише перший запуск: recreate() (ширина 600 dp, тема) не має повторно відкривати той самий документ.
+        if (savedInstanceState == null) {
+            handleIntent(intent)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -249,6 +252,10 @@ class MainActivity : AppCompatActivity() {
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 selectedHomePage = position
+                // Пошук належить лише бібліотеці: на інших вкладках поле закрите, запит стертий.
+                if (position != 0) {
+                    viewModel.setSearchQuery("")
+                }
                 val targetNavId = when (position) {
                     0 -> R.id.nav_library
                     1 -> R.id.nav_tools

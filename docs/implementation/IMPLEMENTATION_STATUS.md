@@ -1,13 +1,14 @@
 # Стан реалізації Concept F
 
-| Пункт | Статус |
+Станом на 2026-12-16. Гілка `feature/anti-pdf-signature-v2`, лише локально; `main` не змінювався.
+
+| Етап | Статус |
 |---|---|
-| R-0 | **COMPLETED** |
-| Design Handoff | **PARTIALLY VERIFIED** |
-| Baseline | **PASS** (збірка, unit-тести, lint `:app`, APK); UI / продуктивність / доступність — NOT TESTED |
-| Implementation | **NOT AUTHORIZED** |
-| R-1 | **NOT READY** |
+| R-0 | Завершено |
+| R-1 … R-5c | Реалізовано, перевірено, злито в інтеграційну гілку |
+| Фінальний етап (регресії, доступність, Android 9, виправлення) | Виправлення злито; обмеження перелічено в `CODEX_AUDIT_HANDOFF.md` |
+| Незалежний аудит іншим ШІ | Не виконано |
+| Перевірка на S24 Ultra, TalkBack, release APK на пристрої | NOT TESTED |
+| Реліз, push, злиття в `main` | Не дозволено |
 
-Щоб R-1 став READY: рішення OD-7, OD-10, OD-11, OD-15 (`OWNER_DECISIONS.md`); коміт дизайну й гілка; заміри та знімки «до»; команда «Затверджую R-0 та дозволяю реалізацію R-1».
-
-Для нової сесії: читати цей файл, далі `R0_TECHNICAL_AUDIT.md`, `OWNER_DECISIONS.md`, `EXECUTION_PLAN.md`.
+Для нової сесії: `CODEX_AUDIT_HANDOFF.md`, далі `OWNER_DECISIONS.md`.
