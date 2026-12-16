@@ -62,6 +62,7 @@
     <string name="action_details">Detalles</string>
     <string name="action_reading_theme">Tema de lectura</string>
     <string name="reading_theme_title">Tema de lectura de las páginas</string>
+    <string name="reading_theme_after_edit">El tema de lectura se aplicará al salir de la edición</string>
     <string name="reading_theme_day">Día (claro)</string>
     <string name="reading_theme_night">Noche (oscuro)</string>
     <string name="reading_theme_sepia">Sepia (cálido)</string>

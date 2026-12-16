@@ -147,7 +147,7 @@ class ReaderActivity : AppCompatActivity() {
         refreshReadOnlyState(announce = savedInstanceState == null)
 
         readingPreferences = ReadingPreferences(this)
-        applyReadingTheme(readingPreferences.theme)
+        syncReadingTheme()
 
         setupViewerFragment(uri, savedInstanceState)
         setupReaderChrome()
@@ -326,6 +326,7 @@ class ReaderActivity : AppCompatActivity() {
         binding.fabReaderEdit.visibility = if (show) View.VISIBLE else View.GONE
         binding.readerBottomInset.visibility =
             if (!viewModel.placeModeActive && !openFailed) View.VISIBLE else View.GONE
+        syncReadingTheme()
     }
 
     private fun updateReaderHud(currentPageZeroBased: Int, zoom: Float) {
@@ -1096,6 +1097,7 @@ class ReaderActivity : AppCompatActivity() {
                     // Пароль скасовано або документ не відкрито: режим не вмикаємо, незбережене НЕ чіпаємо
                     // (воно лишається на панелі «Зберегти / Відкинути» й у сховищі).
                     viewModel.placeModeActive = false
+                    applyReaderChromeVisibility() // вертає кнопку, пігулку й тему читання
                     return@launch
                 }
                 if (!EditAccessModel.canMarkup(access)) {
@@ -1103,6 +1105,7 @@ class ReaderActivity : AppCompatActivity() {
                     // їх дозволено, редагуються у шторці «Форми»).
                     viewModel.clearPending()
                     viewModel.placeModeActive = false
+                    applyReaderChromeVisibility()
                     showMessage(getString(R.string.place_blocked_rights), long = true)
                     return@launch
                 }
@@ -3069,9 +3072,14 @@ class ReaderActivity : AppCompatActivity() {
             readOnlyDocument = readOnlyDocument,
             openFailed = openFailed,
         )
-        menu.findItem(R.id.action_place_save)?.let {
-            it.isVisible = state.placeSave
-            it.isEnabled = state.placeSaveEnabled
+        menu.findItem(R.id.action_place_save)?.let { item ->
+            item.isVisible = state.placeSave
+            item.isEnabled = state.placeSaveEnabled
+            // Макет 06: «Зберегти» — заповнена кнопка; власний вигляд сам не викликає дію меню, тому прив'язуємо.
+            item.actionView?.findViewById<View>(R.id.btnToolbarSave)?.let { button ->
+                button.isEnabled = state.placeSaveEnabled
+                button.setOnClickListener { onOptionsItemSelected(item) }
+            }
         }
         menu.findItem(R.id.action_add)?.isVisible = state.add
         menu.findItem(R.id.action_reading_theme)?.isVisible = state.readingTheme
@@ -3272,7 +3280,10 @@ class ReaderActivity : AppCompatActivity() {
                 val chosen = ReadingTheme.entries.getOrElse(which) { ReadingTheme.DAY }
                 if (chosen != readingPreferences.theme) {
                     readingPreferences.theme = chosen
-                    applyReadingTheme(chosen)
+                    syncReadingTheme()
+                    if (viewModel.placeModeActive) {
+                        showMessage(getString(R.string.reading_theme_after_edit), long = true)
+                    }
                 }
                 dialog.dismiss()
             }
@@ -3280,7 +3291,16 @@ class ReaderActivity : AppCompatActivity() {
             .showTracked()
     }
 
+    /** Тема, яку зараз накладено на переглядач (щоб не перемикати шар без зміни). */
+    private var appliedTheme: ReadingTheme? = null
+
+    private fun syncReadingTheme() {
+        val theme = ReadingThemeLogic.effectiveTheme(readingPreferences.theme, viewModel.placeModeActive)
+        if (theme != appliedTheme) applyReadingTheme(theme)
+    }
+
     private fun applyReadingTheme(theme: ReadingTheme) {
+        appliedTheme = theme
         val paint = ReadingThemeLogic.createPaint(theme)
         if (paint != null) {
             binding.pdfViewerContainer.setLayerType(View.LAYER_TYPE_HARDWARE, paint)

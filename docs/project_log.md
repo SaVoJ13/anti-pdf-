@@ -1,3 +1,13 @@
+## 2026-12-16 — Claude Code: R-5b, панель редагування за макетом 06; гілка `feature/sig-v2-r5b-edit-bar`
+
+**Простими словами**
+- На вибраному інструменті видно колір і розмір. Під час редагування сторінка в оригінальних кольорах. «Зберегти» стала заповненою кнопкою.
+- Власник підтвердив OD-2, OD-3, OD-6.
+
+**Що зроблено:** `ToolStyleDrawable`, `EditToolbarLogic`, `PlaceBarController`, `ReadingThemeLogic`, `ReaderActivity`, `action_save_button.xml`, тексти 5 мовами, тести.
+**Перевірено:** тести, збірка, lint; емулятор. Деталі й NOT TESTED: `docs/implementation/R5B_REPORT.md`.
+**Відкриті питання:** незалежний QA і злиття.
+
 ## 2026-12-16 — Claude Code: R-5a, панель читача за макетом 05; гілка `feature/sig-v2-r5a-reader`
 
 **Простими словами**

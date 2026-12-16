@@ -10,7 +10,8 @@
         android:id="@+id/action_place_save"
         android:title="@string/action_save"
         android:visible="false"
-        app:showAsAction="always|withText" />
+        app:actionLayout="@layout/action_save_button"
+        app:showAsAction="always" />
 
     <item
         android:id="@+id/action_add"

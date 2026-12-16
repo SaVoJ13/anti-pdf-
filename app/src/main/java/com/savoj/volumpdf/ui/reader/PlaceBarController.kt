@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import android.widget.GridLayout
 import android.widget.ImageButton
 import androidx.appcompat.widget.TooltipCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import com.savoj.volumpdf.R
 import com.savoj.volumpdf.databinding.ActivityReaderBinding
@@ -172,6 +173,7 @@ class PlaceBarController(
             button.visibility = if (tool in visible) View.VISIBLE else View.GONE
             button.isSelected = tool == bar.active
         }
+        bindStyleBadge(state)
         val toDraw = bar.mode == EditMode.FILL
         b.btnModeToggle.setImageResource(if (toDraw) R.drawable.ic_brush else R.drawable.ic_checklist)
         val toggleLabel = res.getString(if (toDraw) R.string.edit_mode_to_draw else R.string.edit_mode_to_fill)
@@ -185,6 +187,29 @@ class PlaceBarController(
         } else if (cardOpen) {
             bindCard(state)
         }
+    }
+
+    private fun bindStyleBadge(state: PlaceEditorState) {
+        val active = vm.editBar.active
+        val badge = EditToolbarLogic.styleBadge(active, state.selected, vm.toolColor, vm::placeSize)
+        toolButtons.forEach { (tool, button) ->
+            val shown = badge?.takeIf { tool == active }
+            val size = shown?.sizePt?.let { res.getString(R.string.place_size_format, PlaceMarkupLogic.formatSize(it)) }
+            button.foreground = shown?.let {
+                ToolStyleDrawable(it.colorArgb, size, b.root.context.getColor(R.color.place_card_on), density)
+            }
+            val color = shown?.colorArgb?.let { res.getString(colorName(it, state.selected)) }
+            ViewCompat.setStateDescription(button, listOfNotNull(color, size).joinToString(", ").ifEmpty { null })
+        }
+    }
+
+    private fun colorName(argb: Int, selected: PendingMarkup?): Int {
+        val highlighter = if (selected != null) EditToolbarLogic.isHighlighter(selected)
+        else vm.editBar.active == BarTool.HIGHLIGHTER
+        val palette = if (highlighter) EditToolbarLogic.HIGHLIGHTER_PALETTE else PlaceBarLogic.PALETTE
+        val names = if (highlighter) highlighterNames else paletteNames
+        val index = palette.indexOfFirst { (it and 0xFFFFFF) == (argb and 0xFFFFFF) }
+        return if (index >= 0) names[index] else R.string.color_custom
     }
 
     private fun titleOf(tool: BarTool): Int = when (tool) {

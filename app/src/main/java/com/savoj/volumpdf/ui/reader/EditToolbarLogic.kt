@@ -23,6 +23,9 @@ data class EditBarState(
     val active: BarTool get() = if (mode == EditMode.FILL) fillTool else drawTool
 }
 
+/** Що показує індикатор на активній кнопці (OD-2): колір і/або розмір; `null` — цього параметра інструмент не має. */
+data class StyleBadge(val colorArgb: Int?, val sizePt: Float?)
+
 object EditToolbarLogic {
     val FILL_TOOLS: List<BarTool> = listOf(BarTool.TEXT, BarTool.CHECK, BarTool.CROSS, BarTool.SIGNATURE, BarTool.SELECT)
     val DRAW_TOOLS: List<BarTool> = listOf(BarTool.PEN, BarTool.HIGHLIGHTER, BarTool.ERASER, BarTool.SELECT)
@@ -126,6 +129,19 @@ object EditToolbarLogic {
         if (selected != null) selectionSections(selected.tool, isHighlighter(selected)) else toolSections(active)
 
     fun isHighlighter(item: PendingMarkup): Boolean = item.tool == PlaceTool.INK && (item.color ushr 24) < 0xFF
+
+    /**
+     * Індикатор показує рівно те, що змінює картка: виділений об'єкт має пріоритет над інструментом.
+     * Зображення — без індикатора (його «розмір» — не кегль і не товщина).
+     */
+    fun styleBadge(active: BarTool, selected: PendingMarkup?, toolColor: Int, toolSize: (PlaceTool) -> Float): StyleBadge? {
+        val sections = sections(active, selected)
+        val target = selected?.tool ?: placeToolOf(active)
+        if (target == PlaceTool.IMAGE) return null
+        val color = if (CardSection.COLOR in sections) selected?.color ?: toolColor else null
+        val size = if (CardSection.SIZE in sections) selected?.sizePt ?: toolSize(target) else null
+        return if (color == null && size == null) null else StyleBadge(color, size)
+    }
 
     /** Картка лишається відкритою лише в режимі редагування й поки їй є що показати. */
     fun cardStillValid(cardOpen: Boolean, placeModeActive: Boolean, sections: List<CardSection>): Boolean =
