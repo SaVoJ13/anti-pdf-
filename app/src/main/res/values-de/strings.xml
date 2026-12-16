@@ -206,10 +206,12 @@
     <string name="color_blue">Blau</string>
     <string name="color_green">Grün</string>
     <string name="color_yellow">Gelb</string>
-    <string name="signature_dialog_title">Unterschrift erstellen</string>
-    <string name="signature_dialog_hint">Zeichnen Sie Ihre Unterschrift mit Finger oder Stylus</string>
+    <string name="signature_dialog_title">Unterschrift</string>
+    <string name="signature_sign_here">Hier unterschreiben</string>
+    <string name="signature_new">Neu</string>
+    <string name="signature_new_desc">Neue Unterschrift</string>
     <string name="signature_clear">Löschen</string>
-    <string name="signature_insert">Einfügen</string>
+    <string name="signature_insert">Verwenden</string>
     <string name="signature_error_empty">Bitte unterschreiben Sie vor dem Einfügen</string>
     <string name="signature_success">Unterschrift erfolgreich hinzugefügt</string>
     <string name="signature_saved_title">Gespeicherte Unterschriften</string>

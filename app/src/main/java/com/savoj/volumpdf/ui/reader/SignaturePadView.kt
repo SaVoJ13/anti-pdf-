@@ -47,7 +47,9 @@ class SignaturePadView @JvmOverloads constructor(
     private var tailX = 0f
     private var tailY = 0f
 
+    /** Колір пера: ним показано й експортовано весь намальований підпис. */
     var strokeColor: Int = Color.BLACK
+        set(value) { field = value; invalidate() }
     var strokeWidthPx: Float = 5f
 
     private val paint = Paint().apply {

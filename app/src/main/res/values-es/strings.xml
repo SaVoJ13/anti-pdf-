@@ -206,10 +206,12 @@
     <string name="color_blue">Azul</string>
     <string name="color_green">Verde</string>
     <string name="color_yellow">Amarillo</string>
-    <string name="signature_dialog_title">Crear firma</string>
-    <string name="signature_dialog_hint">Dibuja tu firma con el dedo o un lápiz óptico</string>
+    <string name="signature_dialog_title">Firma</string>
+    <string name="signature_sign_here">Firme aquí</string>
+    <string name="signature_new">Nueva</string>
+    <string name="signature_new_desc">Nueva firma</string>
     <string name="signature_clear">Borrar</string>
-    <string name="signature_insert">Insertar</string>
+    <string name="signature_insert">Usar firma</string>
     <string name="signature_error_empty">Dibuja tu firma antes de insertarla</string>
     <string name="signature_success">Firma añadida correctamente</string>
     <string name="signature_saved_title">Firmas guardadas</string>
