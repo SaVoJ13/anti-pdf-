@@ -55,7 +55,8 @@ class ToolsFragment : Fragment() {
         // Колонки рахуються за шириною списку й оновлюються при зміні розміру вікна (поворот, split-screen).
         val gridManager = com.savoj.volumpdf.ui.common.AdaptiveGrid.attach(
             binding.recyclerViewTools,
-            TOOL_CARD_MIN_DP,
+            // Великий шрифт: ширші картки (на телефоні — в один стовпець), щоб слова не рвалися.
+            TOOL_CARD_MIN_DP * resources.configuration.fontScale.coerceAtLeast(1f),
             TOOL_MAX_COLUMNS
         )
         gridManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {

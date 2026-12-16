@@ -49,6 +49,18 @@ class SettingsFragment : Fragment() {
         )
         fun showSelected(mode: ThemeMode) = segments.forEach { (m, button) -> button.isChecked = (m == mode) }
         showSelected(prefs.themeMode)
+        // Великий шрифт: три варіанти в ряд обрізаються до «Сис / Сві / Те», тому один під одним.
+        if (resources.configuration.fontScale >= 1.3f) {
+            binding.themeSegments.orientation = android.widget.LinearLayout.VERTICAL
+            binding.themeSegments.setBackgroundResource(R.drawable.bg_settings_segments_vertical)
+            segments.values.forEach { button ->
+                val lp = button.layoutParams as android.widget.LinearLayout.LayoutParams
+                lp.width = android.widget.LinearLayout.LayoutParams.MATCH_PARENT
+                lp.weight = 0f
+                button.layoutParams = lp
+                button.cornerRadius = (20 * resources.displayMetrics.density).toInt()
+            }
+        }
         segments.forEach { (mode, button) ->
             button.setOnClickListener {
                 showSelected(mode)
