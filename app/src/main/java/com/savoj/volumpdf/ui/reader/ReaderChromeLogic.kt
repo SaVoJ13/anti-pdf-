@@ -54,6 +54,13 @@ object ReaderChromeLogic {
     fun shouldLaunchCopyAfterSave(uriBeforeSave: String?, uriAfterSave: String?): Boolean =
         uriBeforeSave != null && uriBeforeSave == uriAfterSave
 
+    /**
+     * Макет 05: кнопка «Редагувати» стоїть в одному ряду з пігулкою сторінки (пігулка ліворуч, кнопка праворуч),
+     * лише коли обидві вміщуються без накладання; інакше кнопка піднімається над пігулкою. Усі значення в px.
+     */
+    fun fabSharesRow(containerWidth: Int, pillWidth: Int, fabWidth: Int, edge: Int, gap: Int): Boolean =
+        pillWidth > 0 && fabWidth > 0 && edge + pillWidth + gap + fabWidth + edge <= containerWidth
+
     /** Видимість пунктів верхньої панелі й меню ⋮. */
     data class MenuState(
         /** «Зберегти» у режимі «Редагувати» видно завжди (R1). */
@@ -73,6 +80,8 @@ object ReaderChromeLogic {
         val print: Boolean,
         /** Решта пунктів: обране, поділитися, «Сторінки й файл», організатор, відомості. */
         val documentActions: Boolean,
+        /** Макет 05: «Форми», «Тема читання», «Сторінки й файл» — іконками у верхній панелі (лише в читанні). */
+        val quickIcons: Boolean,
     )
 
     fun menuState(
@@ -83,7 +92,7 @@ object ReaderChromeLogic {
         openFailed: Boolean,
     ): MenuState {
         if (openFailed) {
-            return MenuState(false, false, false, false, false, false, false, false, false)
+            return MenuState(false, false, false, false, false, false, false, false, false, false)
         }
         return MenuState(
             placeSave = placeMode,
@@ -95,6 +104,7 @@ object ReaderChromeLogic {
             saveCopy = true,
             print = true,
             documentActions = true,
+            quickIcons = !placeMode,
         )
     }
 }
