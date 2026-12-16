@@ -1,11 +1,16 @@
 package com.savoj.volumpdf.ui.main
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
+import androidx.core.view.isVisible
+import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.flow.combine
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -44,6 +49,7 @@ class RecentsFragment : Fragment() {
 
         setupRecyclerView()
         setupObservers()
+        setupHeaderPlacement()
 
         binding.btnQuickOpen.setOnClickListener { (activity as? MainActivity)?.launchSafOpenDocument() }
         binding.btnQuickScan.setOnClickListener {
@@ -60,6 +66,63 @@ class RecentsFragment : Fragment() {
         binding.btnClearHistory.setOnClickListener {
             (activity as? MainActivity)?.showClearHistoryConfirmationDialog()
         }
+    }
+
+    /** На низькому екрані або з великим шрифтом плитки й чіпи прокручуються разом зі списком, а не закріплені. */
+    private fun placeHeader(listEmpty: Boolean) {
+        val b = _binding ?: return
+        val config = resources.configuration
+        val largeFont = config.fontScale >= LARGE_FONT_SCALE
+        val scrolls = config.screenHeightDp < SHORT_SCREEN_DP || largeFont
+        val root = b.root as ViewGroup
+        val content = b.cardContinueReading.parent as ViewGroup
+        val target = when {
+            !scrolls -> root
+            listEmpty -> b.layoutEmptyContent
+            else -> content
+        }
+        if (b.layoutQuickStart.parent !== target) {
+            listOf(root, content, b.layoutEmptyContent).forEach {
+                it.removeView(b.layoutQuickStart)
+                it.removeView(b.scrollFilterChips)
+            }
+            target.addView(b.layoutQuickStart, 0)
+            target.addView(b.scrollFilterChips, 1)
+        }
+        // У прокручуваному вмісті бічні відступи вже є.
+        val density = resources.displayMetrics.density
+        val side = if (scrolls) 0 else (16 * density).toInt()
+        b.layoutQuickStart.setPadding(side, if (scrolls) 0 else side, side, if (scrolls) (8 * density).toInt() else 0)
+        b.scrollFilterChips.setPadding(side, b.scrollFilterChips.paddingTop, side, b.scrollFilterChips.paddingBottom)
+        if (largeFont) {
+            // Великий шрифт: плитки одна під одною, щоб слова не рвалися посередині.
+            b.layoutQuickStart.orientation = LinearLayout.VERTICAL
+            listOf(b.btnQuickOpen, b.btnQuickScan, b.btnQuickBlank).forEach { button ->
+                val lp = button.layoutParams as LinearLayout.LayoutParams
+                lp.width = LinearLayout.LayoutParams.MATCH_PARENT
+                lp.weight = 0f
+                lp.marginStart = 0
+                button.layoutParams = lp
+                button.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                button.minHeight = (48 * density).toInt()
+                button.minimumHeight = (48 * density).toInt()
+            }
+        }
+    }
+
+    /** Під час пошуку й набору тексту плитки швидкого старту поступаються місцем результатам. */
+    private fun setupHeaderPlacement() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(viewModel.keyboardVisible, viewModel.searchQuery) { keyboard, query -> keyboard || query.isNotBlank() }
+                    .collect { searching -> binding.layoutQuickStart.isVisible = !searching }
+            }
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        placeHeader(viewModel.recentDocuments.value.isEmpty())
     }
 
     /** Чіпи «Усі / Обрані / Сортування» — ті самі стани ViewModel, що й меню фільтра на тулбарі. */
@@ -145,6 +208,7 @@ class RecentsFragment : Fragment() {
                 viewModel.recentDocuments.collect { documents ->
                     adapter.submitList(documents)
                     val isEmpty = documents.isEmpty()
+                    placeHeader(isEmpty)
                     val hasSearch = viewModel.searchQuery.value.isNotBlank()
 
                     binding.layoutEmptyState.visibility = if (isEmpty) View.VISIBLE else View.GONE
@@ -284,6 +348,9 @@ class RecentsFragment : Fragment() {
     }
 
     companion object {
+        private const val SHORT_SCREEN_DP = 480
+        private const val LARGE_FONT_SCALE = 1.3f
+
         fun newInstance() = RecentsFragment()
     }
 }

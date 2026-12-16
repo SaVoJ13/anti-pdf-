@@ -99,6 +99,9 @@ class ToolsActivity : AppCompatActivity() {
             binding.toolsRoot.setPadding(e.left, 0, e.right, 0)
             WindowInsetsHelper.applyToolbarTopInset(binding.toolbar, e.top)
             binding.bottomSaveBar.setPadding(barPad, barPad, barPad, barPad + e.bottom)
+            // Поки відкрита клавіатура, банер прибраний: біля поля вводу його легко натиснути випадково.
+            val keyboard = insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
+            binding.bannerHost.visibility = if (keyboard) View.GONE else View.VISIBLE
             androidx.core.view.WindowInsetsCompat.CONSUMED
         }
         androidx.core.view.ViewCompat.requestApplyInsets(binding.toolsRoot)
@@ -565,6 +568,10 @@ class ToolsActivity : AppCompatActivity() {
                             binding.btnSelectFiles.isEnabled = false
                         }
                         is OperationUiState.Success -> {
+                            // R-15: після повернення в застосунок той самий стан приходить знову — діалог не дублюємо.
+                            // Після перестворення екрана поле порожнє, і непідтверджений результат показується знову.
+                            if (state === presentedSuccess) return@collect
+                            presentedSuccess = state
                             binding.containerProgress.visibility = View.GONE
                             binding.btnProcessAndSave.isEnabled = true
                             binding.btnSelectFiles.isEnabled = true
@@ -591,6 +598,9 @@ class ToolsActivity : AppCompatActivity() {
             }
         }
     }
+
+    /** Результат, для якого цей екран уже показує (або показав) діалог. */
+    private var presentedSuccess: OperationUiState.Success? = null
 
     private fun showSuccessDialog(
         outputUri: Uri,

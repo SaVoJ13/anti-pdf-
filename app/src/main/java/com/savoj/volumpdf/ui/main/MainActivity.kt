@@ -104,6 +104,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var bottomInsetPx = 0
+    private var keyboardVisible = false
+
+    /**
+     * Поки відкрита клавіатура, банер прибраний (щоб його не натиснули випадково біля поля вводу), а нижня
+     * навігація не забирає місце в результатів пошуку. Налаштування без реклами: ховається лише оболонка,
+     * сам банер лишається під керуванням core-ads.
+     */
+    private fun updateKeyboardChrome() {
+        binding.bannerHost.visibility =
+            if (selectedHomePage == SETTINGS_PAGE || keyboardVisible) View.GONE else View.VISIBLE
+        if (binding.bottomNavigation !is com.google.android.material.navigationrail.NavigationRailView) {
+            binding.bottomNavigation.visibility = if (keyboardVisible) View.GONE else View.VISIBLE
+        }
+    }
     private var rightInsetPx = 0
 
     /** Edge-to-edge: тулбар під рядком стану, вміст і FAB над нижньою навігацією та системною панеллю. */
@@ -112,6 +126,9 @@ class MainActivity : AppCompatActivity() {
             val e = SystemEdges.from(insets)
             bottomInsetPx = e.bottom
             rightInsetPx = e.right
+            keyboardVisible = insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
+            viewModel.keyboardVisible.value = keyboardVisible
+            updateKeyboardChrome()
             binding.mainContent.setPadding(e.left, 0, e.right, e.bottom)
             WindowInsetsHelper.applyAppBarTopInset(binding.appBarLayout, e.top)
             // NavigationRail (≥ 600 dp) стоїть зліва на всю висоту: відступ під рядок стану додаємо вручну.
@@ -247,8 +264,7 @@ class MainActivity : AppCompatActivity() {
                         else -> R.string.tab_settings
                     }
 )
-                // Налаштування без реклами: ховаємо оболонку банера (сам банер лишається під керуванням core-ads).
-                binding.bannerHost.visibility = if (position == SETTINGS_PAGE) View.GONE else View.VISIBLE
+                updateKeyboardChrome()
                 invalidateOptionsMenu()
             }
         })
@@ -270,6 +286,12 @@ class MainActivity : AppCompatActivity() {
         searchMenuItem = searchItem
         val searchView = searchItem?.actionView as? SearchView
         searchView?.queryHint = getString(R.string.search_hint)
+        // Після перестворення екрана (поворот) активний пошук лишається видимим, а не тихо фільтрує список.
+        val activeQuery = viewModel.searchQuery.value
+        if (activeQuery.isNotBlank()) {
+            searchItem?.expandActionView()
+            searchView?.setQuery(activeQuery, false)
+        }
         searchView?.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
                 viewModel.setSearchQuery(query.orEmpty())
@@ -277,7 +299,17 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onQueryTextChange(newText: String?): Boolean {
-                viewModel.setSearchQuery(newText.orEmpty())
+                if (!newText.isNullOrEmpty()) {
+                    viewModel.setSearchQuery(newText)
+                } else {
+                    // Порожній текст надсилає й перебудова меню (поворот, зміна вкладки), коли старе поле
+                    // згортається. Запит стираємо лише тоді, коли це поле лишилося чинним, тобто це дія людини.
+                    binding.toolbar.post {
+                        if (searchMenuItem === searchItem && !isDestroyed && !isChangingConfigurations) {
+                            viewModel.setSearchQuery(searchView.query?.toString().orEmpty())
+                        }
+                    }
+                }
                 return true
             }
         })

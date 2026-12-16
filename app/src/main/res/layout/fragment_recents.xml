@@ -299,14 +299,21 @@
     </androidx.core.widget.NestedScrollView>
 
     <!-- Корисний порожній стан та окремий стан порожнього пошуку -->
-    <LinearLayout
+    <!-- Прокручується: на низькому екрані чи з великим шрифтом кнопки порожнього стану не обрізаються. -->
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/layoutEmptyState"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+    <LinearLayout
+        android:id="@+id/layoutEmptyContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="32dp"
-        android:visibility="gone">
+        android:padding="32dp">
 
         <FrameLayout
             android:layout_width="88dp"
@@ -368,6 +375,8 @@
             app:cornerRadius="12dp" />
 
     </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
 
     </FrameLayout>
 

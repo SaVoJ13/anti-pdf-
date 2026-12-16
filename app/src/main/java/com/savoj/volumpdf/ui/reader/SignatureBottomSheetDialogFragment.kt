@@ -87,6 +87,9 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         buildColorRow()
+        binding.signaturePadView.onEmptyChanged = { empty ->
+            _binding?.signatureSignHere?.visibility = if (empty) View.VISIBLE else View.INVISIBLE
+        }
         // Довгий переклад із великим шрифтом переноситься на другий рядок, а не обрізається.
         for (button in listOf(binding.btnClearSignature, binding.btnInsertSignature)) {
             button.isSingleLine = false
