@@ -62,6 +62,7 @@
     <string name="action_details">Відомості</string>
     <string name="action_reading_theme">Тема читання</string>
     <string name="reading_theme_title">Тема відображення сторінок</string>
+    <string name="reading_theme_after_edit">Тема читання застосується після виходу з редагування</string>
     <string name="reading_theme_day">Денна (Світла)</string>
     <string name="reading_theme_night">Нічна (Темна)</string>
     <string name="reading_theme_sepia">Сепія (Тепла)</string>

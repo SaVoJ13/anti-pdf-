@@ -64,6 +64,13 @@ object ReadingThemeLogic {
         ReadingTheme.SEPIA -> SEPIA_MATRIX.copyOf()
     }
 
+    /**
+     * OD-3: у режимі «Редагувати» сторінка показується в оригінальних кольорах, бо позначки фільтр не фарбує
+     * і інакше екран не відповідає збереженому й надрукованому. Вибрана тема не змінюється й повертається після виходу.
+     */
+    fun effectiveTheme(chosen: ReadingTheme, placeMode: Boolean): ReadingTheme =
+        if (placeMode) ReadingTheme.DAY else chosen
+
     fun createPaint(theme: ReadingTheme): Paint? {
         val matrix = matrixForTheme(theme) ?: return null
         return Paint().apply {

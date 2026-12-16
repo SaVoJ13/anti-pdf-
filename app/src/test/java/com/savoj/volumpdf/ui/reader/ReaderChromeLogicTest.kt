@@ -282,4 +282,24 @@ class ReaderChromeLogicTest {
         assertEquals("Додати файл", str("values-uk", "tool_insert_file"))
         assertEquals("Сканувати документ", str("values-uk", "tool_scan_title"))
     }
+
+    @Test
+    fun `edit mode shows original page colours and reading restores the chosen theme`() {
+        ReadingTheme.entries.forEach {
+            assertEquals(ReadingTheme.DAY, ReadingThemeLogic.effectiveTheme(it, placeMode = true))
+            assertEquals(it, ReadingThemeLogic.effectiveTheme(it, placeMode = false))
+        }
+    }
+
+    @Test
+    fun `style badge mirrors what the parameter card changes`() {
+        val size: (PlaceTool) -> Float = { 14f }
+        val red = 0xFFFF0000.toInt()
+        listOf(BarTool.TEXT, BarTool.CHECK, BarTool.CROSS, BarTool.PEN, BarTool.HIGHLIGHTER).forEach {
+            assertEquals(StyleBadge(red, 14f), EditToolbarLogic.styleBadge(it, null, red, size))
+        }
+        listOf(BarTool.SIGNATURE, BarTool.SELECT, BarTool.ERASER).forEach {
+            assertNull(EditToolbarLogic.styleBadge(it, null, red, size))
+        }
+    }
 }
