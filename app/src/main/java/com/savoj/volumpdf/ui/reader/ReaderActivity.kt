@@ -278,7 +278,8 @@ class ReaderActivity : AppCompatActivity() {
             edge = dp(16),
             gap = dp(8),
         )
-        val bottom = dp(if (sharesRow) 8 else 72)
+        // 12: центр кнопки збігається з центром пігулки; 80: пігулка (12+56) і зазор 12
+        val bottom = dp(if (sharesRow) 12 else 80)
         val params = fab.layoutParams as ViewGroup.MarginLayoutParams
         if (params.bottomMargin != bottom) {
             params.bottomMargin = bottom

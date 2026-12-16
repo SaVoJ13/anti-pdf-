@@ -43,32 +43,35 @@
 
     <item
         android:id="@+id/action_tools"
+        android:orderInCategory="3"
         android:icon="@drawable/ic_tune"
         android:title="@string/action_tools"
-        android:orderInCategory="3"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_organize_pages"
+        android:orderInCategory="4"
         android:icon="@drawable/ic_organize_pages"
         android:title="@string/action_organize_pages"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_details"
+        android:orderInCategory="5"
         android:icon="@drawable/ic_info"
         android:title="@string/action_details"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_reading_theme"
+        android:orderInCategory="2"
         android:icon="@drawable/ic_contrast"
         android:title="@string/place_menu_reading_mode"
-        android:orderInCategory="2"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_search"
+        android:orderInCategory="6"
         android:icon="@drawable/ic_search"
         android:title="@string/action_search"
         android:visible="false"
@@ -76,9 +79,9 @@
 
     <item
         android:id="@+id/action_forms"
+        android:orderInCategory="1"
         android:icon="@drawable/ic_forms"
         android:title="@string/action_forms"
-        android:orderInCategory="1"
         android:visible="false"
         app:showAsAction="never" />
 
