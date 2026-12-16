@@ -156,8 +156,12 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
         val pad = ((if (landscape) 12 else 20) * density).toInt()
         // Відступи від системних панелей: кнопки завжди над навігацією, шторка не лізе під рядок стану.
-        b.signatureRoot.setPadding(pad + edges.left, if (landscape) edges.top else pad, pad + edges.right, 0)
-        b.signatureButtonsRow.setPadding(pad + edges.left, (8 * density).toInt(), pad + edges.right, pad + edges.bottom)
+        // У книжковому положенні відступ зверху дає ручка шторки.
+        b.signatureRoot.setPadding(pad + edges.left, if (landscape) edges.top else 0, pad + edges.right, 0)
+        // Шторка Material може вже мати відступ під навігацію: вдруге його не додаємо.
+        val bottomInset = (edges.bottom - sheet.paddingBottom).coerceAtLeast(0)
+        val gap = (8 * density).toInt()
+        b.signatureButtonsRow.setPadding(pad + edges.left, gap, pad + edges.right, gap + bottomInset)
         b.dragHandle.visibility = if (landscape) View.GONE else View.VISIBLE
 
         // Ті самі об'єкти переносяться між колонками: стан галочки й намальоване не губляться.
@@ -174,7 +178,11 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
         }
         b.signatureSide.isVisible = landscape
         (b.savedSignaturesBlock.layoutParams as LinearLayout.LayoutParams).topMargin =
-            ((if (landscape) 8 else 12) * density).toInt()
+            ((if (landscape) 0 else 12) * density).toInt()
+        // Низький екран: у правій колонці проміжки прибрано, щоб галочка вміщалась без прокручування.
+        for (row in listOf(b.signatureColorRow, b.checkSaveSignature)) {
+            (row.layoutParams as LinearLayout.LayoutParams).topMargin = ((if (landscape) 0 else 8) * density).toInt()
+        }
 
         val bodyLp = b.signatureBody.layoutParams as LinearLayout.LayoutParams
         bodyLp.height = if (landscape) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
@@ -187,7 +195,7 @@ class SignatureBottomSheetDialogFragment : BottomSheetDialogFragment() {
             cardLp.weight = 1f
             cardLp.topMargin = (8 * density).toInt()
         } else {
-            cardLp.height = (176 * density).toInt()
+            cardLp.height = (160 * density).toInt()
             cardLp.weight = 0f
             cardLp.topMargin = (12 * density).toInt()
         }
