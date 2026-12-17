@@ -16,7 +16,7 @@
     <string name="settings_onboarding">Einführung in die App</string>
     <string name="settings_theme_subtitle">Wähle, wie Anti PDF auf deinem Gerät aussieht</string>
     <string name="settings_clear_history_subtitle">Zuletzt geöffnete PDFs aus der Liste entfernen</string>
-    <string name="settings_offline_pill">• Offline • Kein Konto nötig</string>
+    <string name="settings_offline_pill">• Ihre Dateien verlassen Ihr Gerät nicht</string>
     <string name="action_open_pdf">PDF öffnen</string>
     <string name="action_scan_short">Scannen</string>
     <string name="action_blank_pdf_short">Leeres PDF</string>
