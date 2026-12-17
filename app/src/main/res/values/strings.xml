@@ -31,7 +31,7 @@
     <string name="action_go">Go</string>
     <string name="place_tool_hand_short">Hand</string>
     <string name="tools_hub_subtitle">Tap any tool below to immediately choose your PDF and start.</string>
-    <string name="tools_offline_pill">• Offline • Unlimited</string>
+    <string name="tools_offline_pill">• Your files never leave your device</string>
     <string name="tools_section_create">Create</string>
     <string name="tools_section_pages">Pages</string>
     <string name="tools_section_enhance">Enhance &amp; optimize</string>
