@@ -492,4 +492,6 @@
     <string name="picker_clear">Снять выбор</string>
     <string name="compress_no_gain">Размер не уменьшился (%1$s → %2$s)</string>
     <string name="picker_delete_keep_one">В документе должна остаться хотя бы одна страница</string>
+    <string name="update_downloaded">Обновление загружено</string>
+    <string name="update_restart">Перезапустить</string>
 </resources>

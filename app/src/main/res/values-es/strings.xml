@@ -486,4 +486,6 @@
     <string name="picker_clear">Quitar selección</string>
     <string name="compress_no_gain">El tamaño no se redujo (%1$s → %2$s)</string>
     <string name="picker_delete_keep_one">Debe quedar al menos una página en el documento</string>
+    <string name="update_downloaded">Actualización descargada</string>
+    <string name="update_restart">Reiniciar</string>
 </resources>

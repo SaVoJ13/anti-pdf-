@@ -480,4 +480,6 @@
     <string name="picker_clear">Clear selection</string>
     <string name="compress_no_gain">Size did not decrease (%1$s → %2$s)</string>
     <string name="picker_delete_keep_one">At least one page must stay in the document</string>
+    <string name="update_downloaded">Update downloaded</string>
+    <string name="update_restart">Restart</string>
 </resources>
