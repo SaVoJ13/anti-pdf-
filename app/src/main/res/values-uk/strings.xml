@@ -471,4 +471,25 @@
     <string name="edit_toolbar_card_hint">Натисніть інструмент ще раз, щоб змінити колір і товщину</string>
     <string name="color_pink">Рожевий</string>
     <string name="color_cyan">Блакитний</string>
+    <string name="action_merge">Злити</string>
+    <string name="action_apply">Застосувати</string>
+    <string name="preview_title">Перегляд результату</string>
+    <string name="preview_discard">Відхилити</string>
+    <string name="preview_discard_title">Відхилити результат?</string>
+    <string name="preview_discard_message">Результат ще не збережено. Його буде видалено.</string>
+    <string name="preview_keep">Продовжити перегляд</string>
+    <string name="preview_saving">Збереження…</string>
+    <string name="preview_preparing">Готуємо результат…</string>
+    <string name="preview_save_failed">Не вдалося зберегти файл. Спробуйте інше місце.</string>
+    <string name="picker_hint_split">Торкніться сторінок, які потрібні в новому файлі</string>
+    <string name="picker_hint_rotate">Торкніться сторінок для повороту й виберіть кут</string>
+    <string name="picker_hint_delete">Торкніться сторінок, які треба видалити</string>
+    <string name="picker_action_split">Розділити</string>
+    <string name="picker_action_rotate">Повернути</string>
+    <string name="picker_action_delete">Видалити</string>
+    <string name="picker_selected_count">Вибрано: %1$d з %2$d</string>
+    <string name="picker_select_all">Вибрати всі</string>
+    <string name="picker_clear">Зняти вибір</string>
+    <string name="compress_no_gain">Розмір не зменшився (%1$s → %2$s)</string>
+    <string name="picker_delete_keep_one">У документі має лишитися хоча б одна сторінка</string>
 </resources>
