@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Anti PDF — Organize Pages</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-container": "#82f5c1",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f2f4f6",
+            "primary-container": "#007bb9",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "inverse-surface": "#2d3133",
+            "on-tertiary-fixed": "#2d1600",
+            "on-secondary-fixed-variant": "#005137",
+            "on-error": "#ffffff",
+            "surface-variant": "#e0e3e5",
+            "on-tertiary-fixed-variant": "#6b3b00",
+            "tertiary-container": "#ac6200",
+            "on-primary-container": "#fdfcff",
+            "secondary-fixed-dim": "#68dba9",
+            "surface-container-high": "#e6e8ea",
+            "primary-fixed-dim": "#93ccff",
+            "surface": "#f7f9fb",
+            "tertiary-fixed": "#ffdcc0",
+            "surface-container": "#eceef0",
+            "background": "#f7f9fb",
+            "on-primary": "#ffffff",
+            "on-secondary-container": "#00714e",
+            "on-surface-variant": "#3f4850",
+            "on-primary-fixed-variant": "#004b73",
+            "surface-dim": "#d8dadc",
+            "secondary-fixed": "#85f8c4",
+            "on-primary-fixed": "#001d31",
+            "surface-container-highest": "#e0e3e5",
+            "primary": "#006194",
+            "tertiary": "#894d00",
+            "on-tertiary-container": "#fffbff",
+            "on-secondary-fixed": "#002114",
+            "surface-tint": "#006398",
+            "on-error-container": "#93000a",
+            "outline-variant": "#bfc7d2",
+            "inverse-on-surface": "#eff1f3",
+            "secondary": "#006c4a",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed": "#cce5ff",
+            "on-background": "#191c1e",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#ffb875",
+            "outline": "#707881",
+            "on-surface": "#191c1e",
+            "surface-bright": "#f7f9fb",
+            "inverse-primary": "#93ccff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-tablet": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "margin-desktop": "2rem"
+          },
+          "fontFamily": {
+            "title-lg": [
+              "Inter"
+            ],
+            "title-md": [
+              "Inter"
+            ],
+            "headline-lg": [
+              "Inter"
+            ],
+            "label-lg": [
+              "Inter"
+            ],
+            "body-sm": [
+              "Inter"
+            ],
+            "body-lg": [
+              "Inter"
+            ],
+            "headline-sm": [
+              "Inter"
+            ],
+            "display-lg-mobile": [
+              "Inter"
+            ],
+            "display-lg": [
+              "Inter"
+            ],
+            "label-md": [
+              "Inter"
+            ],
+            "label-sm": [
+              "Inter"
+            ],
+            "body-md": [
+              "Inter"
+            ],
+            "headline-md": [
+              "Inter"
+            ]
+          },
+          "fontSize": {
+            "title-lg": [
+              "18px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "600"
+              }
+            ],
+            "title-md": [
+              "16px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg": [
+              "28px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0.01em",
+                "fontWeight": "500"
+              }
+            ],
+            "body-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-sm": [
+              "20px",
+              {
+                "lineHeight": "28px",
+                "fontWeight": "600"
+              }
+            ],
+            "display-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "display-lg": [
+              "36px",
+              {
+                "lineHeight": "44px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "500"
+              }
+            ],
+            "label-sm": [
+              "11px",
+              {
+                "lineHeight": "14px",
+                "letterSpacing": "0.03em",
+                "fontWeight": "500"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .page-preview-rotate {
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-lowest shadow-sm">
+<div class="flex justify-between items-center w-full px-margin h-16 max-w-md mx-auto">
+<div class="flex items-center gap-space-xs">
+<button aria-label="Back" class="w-12 h-12 -ml-3 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="text-title-lg font-title-lg font-semibold text-on-surface tracking-tight">Organize Pages</h1>
+</div>
+<button class="h-12 px-space-md -mr-2 flex items-center justify-center rounded-full text-label-lg font-label-lg text-primary hover:bg-primary-fixed/40 active:scale-95 transition-transform duration-150" id="reset-btn" type="button">
+        Reset
+      </button>
+</div>
+</header>
+<!-- Main Content: 2-Column PDF Page Grid -->
+<main class="flex-1 w-full max-w-md mx-auto px-margin pt-space-md pb-28">
+<div class="flex items-center justify-between mb-space-md">
+<p class="text-body-sm font-body-sm text-on-surface-variant">Q4_Financial_Report_2025.pdf</p>
+<span class="text-label-md font-label-md text-on-surface-variant" id="page-count-label">6 pages</span>
+</div>
+<div class="grid grid-cols-2 gap-gutter" id="pages-grid">
+<!-- Page 1: Executive Summary -->
+<article class="page-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-hidden flex flex-col" data-page="1" data-rotation="0">
+<div class="flex items-center justify-between px-space-sm pt-space-xs">
+<button aria-label="Drag page 1" class="w-12 h-12 -ml-2 flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-grab active:cursor-grabbing rounded-full hover:bg-surface-container-low" type="button">
+<span class="material-symbols-outlined" data-icon="drag_indicator">drag_indicator</span>
+</button>
+<span class="page-badge px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-label-md font-label-md">1</span>
+</div>
+<div class="px-space-sm pb-space-xs flex-1 flex items-center justify-center">
+<div class="page-preview-rotate w-full aspect-[3/4] bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3 flex flex-col justify-between shadow-sm">
+<div>
+<div class="w-8 h-1 bg-primary rounded-full mb-2"></div>
+<div class="text-[9px] font-semibold text-on-surface leading-tight mb-1">EXECUTIVE SUMMARY</div>
+<div class="text-[7px] text-on-surface-variant mb-2">FY 2025 Annual Review</div>
+<div class="space-y-1">
+<div class="h-1 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-1 w-11/12 bg-surface-container-high rounded-full"></div>
+<div class="h-1 w-4/5 bg-surface-container-high rounded-full"></div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-1.5 my-2">
+<div class="bg-primary-fixed/40 rounded p-1.5">
+<div class="text-[7px] text-on-surface-variant">Revenue</div>
+<div class="text-[9px] font-semibold text-primary">$4.8M</div>
+</div>
+<div class="bg-secondary-container/40 rounded p-1.5">
+<div class="text-[7px] text-on-surface-variant">Growth</div>
+<div class="text-[9px] font-semibold text-secondary">+24.5%</div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="h-1 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-1 w-3/4 bg-surface-container-high rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between px-space-xs pb-space-xs border-t border-surface-container">
+<button aria-label="Rotate page 1" class="rotate-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="rotate_right">rotate_right</span>
+</button>
+<button aria-label="Delete page 1" class="delete-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-error-container/50 hover:text-error active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</article>
+<!-- Page 2: Financial Bar Chart -->
+<article class="page-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-hidden flex flex-col" data-page="2" data-rotation="0">
+<div class="flex items-center justify-between px-space-sm pt-space-xs">
+<button aria-label="Drag page 2" class="w-12 h-12 -ml-2 flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-grab active:cursor-grabbing rounded-full hover:bg-surface-container-low" type="button">
+<span class="material-symbols-outlined" data-icon="drag_indicator">drag_indicator</span>
+</button>
+<span class="page-badge px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-label-md font-label-md">2</span>
+</div>
+<div class="px-space-sm pb-space-xs flex-1 flex items-center justify-center">
+<div class="page-preview-rotate w-full aspect-[3/4] bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3 flex flex-col justify-between shadow-sm">
+<div>
+<div class="text-[8px] font-semibold text-on-surface mb-1">QUARTERLY REVENUE</div>
+<div class="text-[7px] text-on-surface-variant">Q1 – Q4 Comparison</div>
+</div>
+<div class="flex items-end justify-between gap-1.5 h-16 px-1 pt-2 border-b border-outline-variant/60">
+<div class="w-full bg-primary-fixed-dim rounded-t h-7"></div>
+<div class="w-full bg-primary-container rounded-t h-10"></div>
+<div class="w-full bg-primary-fixed-dim rounded-t h-8"></div>
+<div class="w-full bg-primary rounded-t h-14"></div>
+</div>
+<div class="space-y-1 pt-2">
+<div class="h-1 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-1 w-5/6 bg-surface-container-high rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between px-space-xs pb-space-xs border-t border-surface-container">
+<button aria-label="Rotate page 2" class="rotate-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="rotate_right">rotate_right</span>
+</button>
+<button aria-label="Delete page 2" class="delete-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-error-container/50 hover:text-error active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</article>
+<!-- Page 3: Data Table -->
+<article class="page-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-hidden flex flex-col" data-page="3" data-rotation="0">
+<div class="flex items-center justify-between px-space-sm pt-space-xs">
+<button aria-label="Drag page 3" class="w-12 h-12 -ml-2 flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-grab active:cursor-grabbing rounded-full hover:bg-surface-container-low" type="button">
+<span class="material-symbols-outlined" data-icon="drag_indicator">drag_indicator</span>
+</button>
+<span class="page-badge px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-label-md font-label-md">3</span>
+</div>
+<div class="px-space-sm pb-space-xs flex-1 flex items-center justify-center">
+<div class="page-preview-rotate w-full aspect-[3/4] bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3 flex flex-col justify-between shadow-sm">
+<div class="text-[8px] font-semibold text-on-surface mb-1.5">EXPENSE BREAKDOWN</div>
+<div class="border border-outline-variant/60 rounded overflow-hidden text-[6px]">
+<div class="grid grid-cols-3 bg-surface-container-low font-semibold p-1 text-on-surface">
+<span>Dept</span><span>Budget</span><span>Actual</span>
+</div>
+<div class="grid grid-cols-3 p-1 border-t border-outline-variant/40 text-on-surface-variant">
+<span>R&amp;D</span><span>$420k</span><span>$398k</span>
+</div>
+<div class="grid grid-cols-3 p-1 border-t border-outline-variant/40 text-on-surface-variant">
+<span>Ops</span><span>$210k</span><span>$205k</span>
+</div>
+<div class="grid grid-cols-3 p-1 border-t border-outline-variant/40 text-on-surface-variant">
+<span>Sales</span><span>$310k</span><span>$324k</span>
+</div>
+<div class="grid grid-cols-3 p-1 border-t border-outline-variant/40 bg-primary-fixed/20 font-semibold text-on-surface">
+<span>Total</span><span>$940k</span><span>$927k</span>
+</div>
+</div>
+<div class="h-1 w-2/3 bg-surface-container-high rounded-full mt-2"></div>
+</div>
+</div>
+<div class="flex items-center justify-between px-space-xs pb-space-xs border-t border-surface-container">
+<button aria-label="Rotate page 3" class="rotate-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="rotate_right">rotate_right</span>
+</button>
+<button aria-label="Delete page 3" class="delete-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-error-container/50 hover:text-error active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</article>
+<!-- Page 4: Dense Text & Callout -->
+<article class="page-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-hidden flex flex-col" data-page="4" data-rotation="0">
+<div class="flex items-center justify-between px-space-sm pt-space-xs">
+<button aria-label="Drag page 4" class="w-12 h-12 -ml-2 flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-grab active:cursor-grabbing rounded-full hover:bg-surface-container-low" type="button">
+<span class="material-symbols-outlined" data-icon="drag_indicator">drag_indicator</span>
+</button>
+<span class="page-badge px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-label-md font-label-md">4</span>
+</div>
+<div class="px-space-sm pb-space-xs flex-1 flex items-center justify-center">
+<div class="page-preview-rotate w-full aspect-[3/4] bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3 flex flex-col justify-between shadow-sm">
+<div>
+<div class="text-[8px] font-semibold text-on-surface mb-1.5">MARKET ANALYSIS</div>
+<div class="space-y-1 mb-2">
+<div class="h-1 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-1 w-11/12 bg-surface-container-high rounded-full"></div>
+<div class="h-1 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-1 w-4/5 bg-surface-container-high rounded-full"></div>
+</div>
+<div class="border-l-2 border-primary pl-2 py-1 bg-surface-container-low rounded-r mb-2">
+<div class="h-1 w-5/6 bg-on-surface-variant/30 rounded-full mb-1"></div>
+<div class="h-1 w-2/3 bg-on-surface-variant/30 rounded-full"></div>
+</div>
+<div class="space-y-1">
+<div class="h-1 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-1 w-3/4 bg-surface-container-high rounded-full"></div>
+</div>
+</div>
+<div class="text-[6px] text-on-surface-variant text-right">Page 4</div>
+</div>
+</div>
+<div class="flex items-center justify-between px-space-xs pb-space-xs border-t border-surface-container">
+<button aria-label="Rotate page 4" class="rotate-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="rotate_right">rotate_right</span>
+</button>
+<button aria-label="Delete page 4" class="delete-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-error-container/50 hover:text-error active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</article>
+<!-- Page 5: Cash Flow Line Chart -->
+<article class="page-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-hidden flex flex-col" data-page="5" data-rotation="0">
+<div class="flex items-center justify-between px-space-sm pt-space-xs">
+<button aria-label="Drag page 5" class="w-12 h-12 -ml-2 flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-grab active:cursor-grabbing rounded-full hover:bg-surface-container-low" type="button">
+<span class="material-symbols-outlined" data-icon="drag_indicator">drag_indicator</span>
+</button>
+<span class="page-badge px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-label-md font-label-md">5</span>
+</div>
+<div class="px-space-sm pb-space-xs flex-1 flex items-center justify-center">
+<div class="page-preview-rotate w-full aspect-[3/4] bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3 flex flex-col justify-between shadow-sm">
+<div class="text-[8px] font-semibold text-on-surface">CASH FLOW TREND</div>
+<div class="relative h-14 w-full bg-surface-container-low rounded p-1.5 flex items-end overflow-hidden">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 100 40">
+<polyline fill="none" points="0,34 22,28 45,30 68,14 100,6" stroke="#006194" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></polyline>
+<circle cx="68" cy="14" fill="#006194" r="3"></circle>
+<circle cx="100" cy="6" fill="#006c4a" r="3"></circle>
+</svg>
+</div>
+<div class="space-y-1">
+<div class="h-1 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-1 w-2/3 bg-surface-container-high rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between px-space-xs pb-space-xs border-t border-surface-container">
+<button aria-label="Rotate page 5" class="rotate-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="rotate_right">rotate_right</span>
+</button>
+<button aria-label="Delete page 5" class="delete-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-error-container/50 hover:text-error active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</article>
+<!-- Page 6: Sign-off & Appendix -->
+<article class="page-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-hidden flex flex-col" data-page="6" data-rotation="0">
+<div class="flex items-center justify-between px-space-sm pt-space-xs">
+<button aria-label="Drag page 6" class="w-12 h-12 -ml-2 flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-grab active:cursor-grabbing rounded-full hover:bg-surface-container-low" type="button">
+<span class="material-symbols-outlined" data-icon="drag_indicator">drag_indicator</span>
+</button>
+<span class="page-badge px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-label-md font-label-md">6</span>
+</div>
+<div class="px-space-sm pb-space-xs flex-1 flex items-center justify-center">
+<div class="page-preview-rotate w-full aspect-[3/4] bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3 flex flex-col justify-between shadow-sm">
+<div>
+<div class="text-[8px] font-semibold text-on-surface mb-1.5">APPROVAL &amp; SIGN-OFF</div>
+<div class="space-y-1 mb-3">
+<div class="h-1 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-1 w-5/6 bg-surface-container-high rounded-full"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-secondary-container/50 text-on-secondary-container text-[6px] font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Verified
+              </div>
+<div class="pt-2 border-t border-outline-variant/70">
+<div class="text-[6px] text-on-surface-variant">Authorized Signature</div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between px-space-xs pb-space-xs border-t border-surface-container">
+<button aria-label="Rotate page 6" class="rotate-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="rotate_right">rotate_right</span>
+</button>
+<button aria-label="Delete page 6" class="delete-btn w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-error-container/50 hover:text-error active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</article>
+</div>
+</main>
+<!-- Fixed Bottom Action Bar -->
+<footer class="fixed bottom-0 left-0 w-full z-50 bg-surface-container-lowest shadow-[0_-2px_10px_rgba(25,28,30,0.06)]">
+<div class="max-w-md mx-auto px-margin py-3 flex items-center gap-space-sm">
+<button class="flex-1 h-12 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface text-label-lg font-label-lg flex items-center justify-center gap-2 hover:bg-surface-container-low active:scale-95 transition-transform duration-150" id="rotate-all-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="rotate_right">rotate_right</span>
+        Rotate All
+      </button>
+<button class="flex-1 h-12 rounded-full bg-primary-container text-on-primary-container text-label-lg font-label-lg flex items-center justify-center gap-2 shadow-sm hover:bg-primary active:scale-95 transition-transform duration-150" id="save-btn" type="button">
+        Save
+      </button>
+</div>
+</footer>
+<script>
+    const grid = document.getElementById('pages-grid');
+    const pageCountLabel = document.getElementById('page-count-label');
+    const rotateAllBtn = document.getElementById('rotate-all-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const saveBtn = document.getElementById('save-btn');
+    const initialCardsHTML = grid.innerHTML;
+
+    function updatePageNumbers() {
+      const cards = grid.querySelectorAll('.page-card');
+      cards.forEach((card, index) => {
+        const badge = card.querySelector('.page-badge');
+        if (badge) badge.textContent = index + 1;
+      });
+      pageCountLabel.textContent = `${cards.length} ${cards.length === 1 ? 'page' : 'pages'}`;
+    }
+
+    function rotateCard(card) {
+      const current = parseInt(card.dataset.rotation || '0', 10);
+      const next = (current + 90) % 360;
+      card.dataset.rotation = next;
+      const preview = card.querySelector('.page-preview-rotate');
+      if (preview) {
+        preview.style.transform = `rotate(${next}deg)`;
+      }
+    }
+
+    grid.addEventListener('click', (e) => {
+      const rotateBtn = e.target.closest('.rotate-btn');
+      if (rotateBtn) {
+        const card = rotateBtn.closest('.page-card');
+        if (card) rotateCard(card);
+        return;
+      }
+
+      const deleteBtn = e.target.closest('.delete-btn');
+      if (deleteBtn) {
+        const card = deleteBtn.closest('.page-card');
+        if (card && grid.querySelectorAll('.page-card').length > 1) {
+          card.remove();
+          updatePageNumbers();
+        }
+      }
+    });
+
+    rotateAllBtn.addEventListener('click', () => {
+      grid.querySelectorAll('.page-card').forEach(rotateCard);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      grid.innerHTML = initialCardsHTML;
+      updatePageNumbers();
+    });
+
+    saveBtn.addEventListener('click', () => {
+      const originalText = saveBtn.textContent;
+      saveBtn.textContent = 'Saved';
+      setTimeout(() => {
+        saveBtn.textContent = originalText;
+      }, 1200);
+    });
+  </script>
+</body></html>

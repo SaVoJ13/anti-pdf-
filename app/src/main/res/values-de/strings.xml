@@ -7,8 +7,20 @@
     <string name="tab_recents">Zuletzt geöffnet</string>
     <string name="tab_library">Bibliothek</string>
     <string name="tab_tools">Werkzeuge</string>
+    <string name="tab_settings">Einstellungen</string>
+    <string name="settings_section_appearance">Darstellung</string>
+    <string name="settings_section_history">Verlauf</string>
+    <string name="settings_section_privacy">Datenschutz</string>
+    <string name="settings_section_about">Über die App</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_onboarding">Einführung in die App</string>
+    <string name="settings_theme_subtitle">Wähle, wie Anti PDF auf deinem Gerät aussieht</string>
+    <string name="settings_clear_history_subtitle">Zuletzt geöffnete PDFs aus der Liste entfernen</string>
+    <string name="settings_offline_pill">• Offline • Kein Konto nötig</string>
     <string name="action_open_pdf">PDF öffnen</string>
     <string name="action_scan_short">Scannen</string>
+    <string name="action_blank_pdf_short">Leeres PDF</string>
+    <string name="continue_badge">WEITER • S. %1$d/%2$d</string>
     <string name="continue_reading_title">Weiterlesen</string>
     <string name="action_continue_reading">Weiter</string>
     <string name="section_recent_documents">Zuletzt</string>
@@ -19,6 +31,7 @@
     <string name="action_go">Los</string>
     <string name="place_tool_hand_short">Hand</string>
     <string name="tools_hub_subtitle">Wählen Sie ein Werkzeug aus, um direkt eine PDF-Datei zu öffnen.</string>
+    <string name="tools_offline_pill">• Offline • Unbegrenzt</string>
     <string name="tools_section_create">Erstellen</string>
     <string name="tools_section_pages">Seiten</string>
     <string name="tools_section_enhance">Gestalten &amp; optimieren</string>
@@ -33,7 +46,7 @@
 
     <!-- Empty State -->
     <string name="empty_recents_title">Keine aktuellen Dokumente</string>
-    <string name="empty_recents_desc">Tippen Sie unten auf „PDF öffnen“, um mit dem Lesen zu beginnen. Die Schaltfläche „+“ daneben öffnet weitere Aktionen: PDF erstellen oder Dokument scannen.</string>
+    <string name="empty_recents_desc">Tippen Sie oben auf „PDF öffnen“, um mit dem Lesen zu beginnen, oder erstellen Sie ein leeres Dokument.</string>
     <string name="empty_search_title">Keine Dokumente gefunden</string>
     <string name="empty_search_desc">Versuchen Sie einen anderen Suchbegriff.</string>
     <string name="empty_favorites_title">Noch keine Favoriten</string>
@@ -49,6 +62,7 @@
     <string name="action_details">Details</string>
     <string name="action_reading_theme">Lesethema</string>
     <string name="reading_theme_title">Seitenanzeigethema</string>
+    <string name="reading_theme_after_edit">Das Lesethema gilt nach dem Beenden der Bearbeitung</string>
     <string name="reading_theme_day">Tag (Hell)</string>
     <string name="reading_theme_night">Nacht (Dunkel)</string>
     <string name="reading_theme_sepia">Sepia (Warm)</string>
@@ -136,6 +150,12 @@
     <!-- Tools Flow -->
     <string name="action_select_files">Dateien auswählen</string>
     <string name="action_select_file">Datei auswählen</string>
+    <string name="action_change">Ändern</string>
+    <string name="range_selected_count">%1$s ausgewählt</string>
+    <string name="range_preset_all">Alle</string>
+    <string name="range_preset_even">Gerade</string>
+    <string name="range_preset_odd">Ungerade</string>
+    <string name="range_preset_first_last">Erste / Letzte</string>
     <string name="action_select_images">Bilder auswählen</string>
     <string name="action_add_more">Weitere hinzufügen</string>
     <string name="action_clear_selection">Auswahl aufheben</string>
@@ -186,17 +206,21 @@
     <string name="color_blue">Blau</string>
     <string name="color_green">Grün</string>
     <string name="color_yellow">Gelb</string>
-    <string name="signature_dialog_title">Unterschrift erstellen</string>
-    <string name="signature_dialog_hint">Zeichnen Sie Ihre Unterschrift mit Finger oder Stylus</string>
+    <string name="signature_dialog_title">Unterschrift</string>
+    <string name="signature_sign_here">Hier unterschreiben</string>
+    <string name="signature_new">Neu</string>
+    <string name="signature_new_desc">Neue Unterschrift</string>
     <string name="signature_clear">Löschen</string>
-    <string name="signature_insert">Einfügen</string>
+    <string name="signature_insert">Verwenden</string>
     <string name="signature_error_empty">Bitte unterschreiben Sie vor dem Einfügen</string>
     <string name="signature_success">Unterschrift erfolgreich hinzugefügt</string>
     <string name="signature_saved_title">Gespeicherte Unterschriften</string>
+    <string name="signature_saved_count">Gespeicherte Unterschriften (%1$d/%2$d)</string>
+    <string name="signature_color_group">Stiftfarbe</string>
     <string name="signature_saved_item_desc">Gespeicherte Unterschrift %1$d</string>
     <string name="signature_saved_delete_desc">Gespeicherte Unterschrift %1$d löschen</string>
     <string name="signature_save_for_next">Für das nächste Mal speichern</string>
-    <string name="signature_save_replaces_oldest">Die neue Unterschrift ersetzt die älteste gespeicherte.</string>
+    <string name="signature_save_replaces_oldest">Speichern (ersetzt die älteste)</string>
     <string name="signature_delete_title">Unterschrift löschen?</string>
     <string name="signature_delete_message">Diese gespeicherte Unterschrift wird von diesem Gerät gelöscht.</string>
     <string name="signature_save_failed">Unterschrift konnte nicht für das nächste Mal gespeichert werden</string>
@@ -261,7 +285,11 @@
     <string name="save_not_completed">Das Speichern wurde nicht abgeschlossen</string>
     <string name="place_copy_saved_password_hint">Kopie gespeichert. Um sie anzusehen, geben Sie das Passwort in der Ansicht erneut ein</string>
     <string name="action_licenses">Open-Source-Lizenzen</string>
-    <string name="action_dynamic_colors">Farben vom Hintergrundbild</string>
+    <string name="action_theme">Design</string>
+    <string name="theme_system">Systemstandard</string>
+    <string name="theme_system_short">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
     <string name="dialog_licenses_title">Open-Source-Lizenzen</string>
     <string name="licenses_libraries_button">Bibliothekslizenzen</string>
     <string name="licenses_load_failed">Lizenzen konnten nicht geladen werden</string>
@@ -378,7 +406,7 @@
     <string name="action_back">Zurück</string>
     <string name="a11y_page_jump">Seite %1$d von %2$d. Zu Seite springen</string>
     <string name="a11y_zoom">Zoom %1$d %%. Zoom ändern</string>
-    <string name="reader_edit_fab_desc">PDF bearbeiten. Text, Unterschrift, Zeichnung oder Bild hinzufügen. Suche, Lesethema, Seiten und Datei: in der Seitenanzeige und im Menü</string>
+    <string name="reader_edit_fab_desc">PDF bearbeiten. Text, Unterschrift, Zeichnung oder Bild hinzufügen. Lesethema, Seiten und Datei: in der oberen Leiste; Suche: in der Seitenanzeige</string>
     <plurals name="pages_count">
         <item quantity="one">%d Seite</item>
         <item quantity="other">%d Seiten</item>
@@ -431,4 +459,25 @@
     <string name="edit_toolbar_card_hint">Tippen Sie erneut auf das Werkzeug, um Farbe und Stärke zu ändern</string>
     <string name="color_pink">Rosa</string>
     <string name="color_cyan">Cyan</string>
+    <string name="action_merge">Zusammenführen</string>
+    <string name="action_apply">Anwenden</string>
+    <string name="preview_title">Vorschau des Ergebnisses</string>
+    <string name="preview_discard">Verwerfen</string>
+    <string name="preview_discard_title">Ergebnis verwerfen?</string>
+    <string name="preview_discard_message">Das Ergebnis wurde noch nicht gespeichert. Es wird entfernt.</string>
+    <string name="preview_keep">Weiter ansehen</string>
+    <string name="preview_saving">Speichern…</string>
+    <string name="preview_preparing">Ergebnis wird vorbereitet…</string>
+    <string name="preview_save_failed">Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.</string>
+    <string name="picker_hint_split">Tippen Sie auf die Seiten, die in die neue Datei sollen</string>
+    <string name="picker_hint_rotate">Tippen Sie auf die zu drehenden Seiten und wählen Sie den Winkel</string>
+    <string name="picker_hint_delete">Tippen Sie auf die Seiten, die gelöscht werden sollen</string>
+    <string name="picker_action_split">Teilen</string>
+    <string name="picker_action_rotate">Drehen</string>
+    <string name="picker_action_delete">Löschen</string>
+    <string name="picker_selected_count">Ausgewählt: %1$d von %2$d</string>
+    <string name="picker_select_all">Alle auswählen</string>
+    <string name="picker_clear">Auswahl aufheben</string>
+    <string name="compress_no_gain">Größe nicht verringert (%1$s → %2$s)</string>
+    <string name="picker_delete_keep_one">Mindestens eine Seite muss im Dokument bleiben</string>
 </resources>

@@ -11,10 +11,10 @@ class PrivacyMenuTest {
     private val resDir: File = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
 
     @Test
-    fun `main menu has privacy policy and privacy settings items`() {
-        val xml = File(resDir, "menu/menu_main.xml").readText()
-        assertTrue(xml.contains("@+id/action_privacy_policy"))
-        assertTrue(xml.contains("@+id/action_privacy_settings"))
+    fun `settings tab has privacy policy and privacy settings rows`() {
+        val xml = File(resDir, "layout/fragment_settings.xml").readText()
+        assertTrue(xml.contains("@+id/rowPrivacyPolicy"))
+        assertTrue(xml.contains("@+id/rowPrivacySettings"))
     }
 
     @Test

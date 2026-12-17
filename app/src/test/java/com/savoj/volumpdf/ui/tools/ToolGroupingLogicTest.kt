@@ -49,9 +49,19 @@ class ToolGroupingLogicTest {
         var i = 0
         ToolGroup.values().forEach { g ->
             assertEquals(ToolListItem.Header(g), items[i++])
-            g.tools.forEach { assertEquals(ToolListItem.Tool(it), items[i++]) }
+            g.tools.forEach { type ->
+                val tool = items[i++] as ToolListItem.Tool
+                assertEquals(type, tool.type)
+                assertEquals(g, tool.group)
+            }
         }
         assertTrue(i == items.size)
+    }
+
+    @Test
+    fun `odd last tool of each group is full width and the rest are not`() {
+        val wide = ToolGroupingLogic.buildItems().filterIsInstance<ToolListItem.Tool>().filter { it.fullWidth }.map { it.type }
+        assertEquals(listOf(ToolType.IMAGES_TO_PDF, ToolType.DELETE_PAGES, ToolType.COMPRESS), wide)
     }
 
     @Test

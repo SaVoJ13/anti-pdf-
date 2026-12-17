@@ -23,7 +23,12 @@ import com.savoj.volumpdf.databinding.ActivityToolsBinding
 import com.savoj.volumpdf.ui.common.SystemEdges
 import com.savoj.volumpdf.ui.common.WindowInsetsHelper
 import com.savoj.volumpdf.ui.reader.ReaderActivity
+import com.savoj.volumpdf.ui.tools.picker.PagePickerActivity
+import com.savoj.volumpdf.ui.tools.picker.PickerMode
+import com.savoj.volumpdf.ui.tools.preview.PreviewRequest
+import com.savoj.volumpdf.ui.tools.preview.ResultPreviewContract
 import com.savoj.volumpdf.util.SafUtils
+import com.savoj.volumpdf.util.PageRangePresets
 import kotlinx.coroutines.launch
 import com.savoj.volumpdf.util.ErrorMessages
 
@@ -32,6 +37,9 @@ class ToolsActivity : AppCompatActivity() {
     private lateinit var binding: ActivityToolsBinding
     private val viewModel: ToolsViewModel by viewModels()
     private lateinit var adsManager: AdsManager
+    private var selectButtonText: CharSequence = ""
+    /** Оновлюють лічильник «N сторінок вибрано», коли змінився файл чи текст діапазону. */
+    private val rangeRefreshers = mutableListOf<() -> Unit>()
 
     private lateinit var toolType: ToolType
     private lateinit var filesAdapter: SelectedFileAdapter
@@ -59,9 +67,24 @@ class ToolsActivity : AppCompatActivity() {
                 finish()
                 return@registerForActivityResult
             }
+            if (routeToPagePicker(uri)) return@registerForActivityResult
             val item = SelectedFileItem(uri = uri, displayName = SafUtils.queryDisplayName(this, uri))
             viewModel.setSelectedFiles(listOf(item), this)
         }
+    }
+
+    /** R-6: розділити / повернути / видалити сторінки у документі до 20 сторінок вибираємо на мініатюрах. */
+    private fun routeToPagePicker(uri: Uri): Boolean {
+        val mode = when (toolType) {
+            ToolType.SPLIT -> PickerMode.SPLIT
+            ToolType.ROTATE -> PickerMode.ROTATE
+            ToolType.DELETE_PAGES -> PickerMode.DELETE
+            else -> return false
+        }
+        if (!PreviewFlowLogic.usesPreviewFlow(SafUtils.queryPageCount(this, uri))) return false
+        PagePickerActivity.start(this, uri, mode)
+        finish()
+        return true
     }
 
     private val openMultipleImagesLauncher = registerForActivityResult(
@@ -83,7 +106,18 @@ class ToolsActivity : AppCompatActivity() {
         ActivityResultContracts.CreateDocument("application/pdf")
     ) { outputUri: Uri? ->
         if (outputUri != null) {
+            viewModel.previewMode = false
             startOperation(outputUri)
+        }
+    }
+
+    /** R-6: збережений на екрані перегляду результат. */
+    private val previewLauncher = registerForActivityResult(ResultPreviewContract()) { result ->
+        if (result != null) {
+            viewModel.recordSavedResult(this, result.savedUri, result.pages)
+            adsManager.showActionInterstitial(this) {
+                showSuccessDialog(result.savedUri, result.pages)
+            }
         }
     }
 
@@ -95,6 +129,9 @@ class ToolsActivity : AppCompatActivity() {
             binding.toolsRoot.setPadding(e.left, 0, e.right, 0)
             WindowInsetsHelper.applyToolbarTopInset(binding.toolbar, e.top)
             binding.bottomSaveBar.setPadding(barPad, barPad, barPad, barPad + e.bottom)
+            // Поки відкрита клавіатура, банер прибраний: біля поля вводу його легко натиснути випадково.
+            val keyboard = insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
+            binding.bannerHost.visibility = if (keyboard) View.GONE else View.VISIBLE
             androidx.core.view.WindowInsetsCompat.CONSUMED
         }
         androidx.core.view.ViewCompat.requestApplyInsets(binding.toolsRoot)
@@ -106,6 +143,7 @@ class ToolsActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         adsManager = AdMobAdsManager.getInstance(this)
+        PreviewTempFiles.sweepOld(this)
 
         val toolName = intent.getStringExtra(EXTRA_TOOL_TYPE) ?: ToolType.MERGE.name
         toolType = try {
@@ -139,12 +177,20 @@ class ToolsActivity : AppCompatActivity() {
         applyWindowInsets()
 
         setupToolUi()
+        selectButtonText = binding.btnSelectFiles.text
         setupRecyclerView()
         setupListeners()
+        setupRangeHelpers()
         observeViewModel()
 
         // Прив'язка банера внизу ToolsActivity
-        adsManager.bindAdaptiveBanner(this, binding.bannerContainer)
+        // OD-8: наявний метод згоди (UMP) викликається й тут, бо екран може відкритися прямо з читача; core-ads не змінюється.
+        adsManager.requestConsentAndInit(this) {
+            // Колбек асинхронний: екран міг уже закритися
+            if (!isFinishing && !isDestroyed) {
+                adsManager.bindAdaptiveBanner(this, binding.bannerContainer)
+            }
+        }
 
         // Якщо передано початковий файл (наприклад, з режиму перегляду), використовуємо його без запиту
         val sourceUriExtra: Uri? = androidx.core.content.IntentCompat.getParcelableExtra(intent, EXTRA_SOURCE_URI, Uri::class.java)
@@ -152,6 +198,7 @@ class ToolsActivity : AppCompatActivity() {
 
         if (sourceUriExtra != null && savedInstanceState == null && viewModel.selectedFiles.value.isEmpty()) {
             SafUtils.takePersistableUriPermissionSafe(this, sourceUriExtra)
+            if (routeToPagePicker(sourceUriExtra)) return
             val displayName = SafUtils.queryDisplayName(this, sourceUriExtra)
             val item = SelectedFileItem(uri = sourceUriExtra, displayName = displayName)
             viewModel.setSelectedFiles(listOf(item), this)
@@ -242,6 +289,76 @@ class ToolsActivity : AppCompatActivity() {
         )
         binding.recyclerViewSelectedFiles.layoutManager = LinearLayoutManager(this)
         binding.recyclerViewSelectedFiles.adapter = filesAdapter
+    }
+
+    /** Швидкі чіпи (Усі / Парні / Непарні / Перша-остання) і лічильник під полем діапазону сторінок (макет 07). */
+    private fun setupRangeHelpers() {
+        val fields = listOf(
+            binding.tilSplitPages to binding.etSplitPages,
+            binding.tilRotatePages to binding.etRotatePages,
+            binding.tilDeletePages to binding.etDeletePages,
+            binding.tilWatermarkPages to binding.etWatermarkPages,
+            binding.tilPageNumbersPages to binding.etPageNumbersPages
+        )
+        val dp = resources.displayMetrics.density
+        fields.forEach { (til, edit) ->
+            val parent = til.parent as? android.widget.LinearLayout ?: return@forEach
+            val counter = android.widget.TextView(this).apply {
+                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelLarge)
+                setTextColor(com.google.android.material.color.MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary))
+                visibility = View.GONE
+                setPadding((4 * dp).toInt(), (4 * dp).toInt(), 0, (4 * dp).toInt())
+            }
+            val chips = com.google.android.material.chip.ChipGroup(this).apply { isSingleLine = false }
+            val presets = listOf(
+                R.string.range_preset_all to { total: Int -> PageRangePresets.all(total) },
+                R.string.range_preset_even to { total: Int -> PageRangePresets.even(total) },
+                R.string.range_preset_odd to { total: Int -> PageRangePresets.odd(total) },
+                R.string.range_preset_first_last to { total: Int -> PageRangePresets.firstLast(total) }
+            )
+            val forDeletion = edit === binding.etDeletePages
+            // OD-14: у «Видалити сторінки» чіп «Усі» не показується
+            val shown = if (forDeletion) presets.filterNot { it.first == R.string.range_preset_all } else presets
+            val chipBuilders = shown.map { (label, build) ->
+                val chip = com.google.android.material.chip.Chip(this, null, com.google.android.material.R.attr.chipStyle).apply {
+                    setText(label)
+                    isCheckable = false
+                    setOnClickListener {
+                        val total = viewModel.sourceDocumentPages
+                        if (total > 0) edit.setText(build(total))
+                    }
+                }
+                chips.addView(chip)
+                chip to build
+            }
+            val index = parent.indexOfChild(til) + 1
+            parent.addView(chips, index)
+            parent.addView(counter, index)
+            val refresh = {
+                val total = viewModel.sourceDocumentPages
+                chips.visibility = if (total > 0) View.VISIBLE else View.GONE
+                chipBuilders.forEach { (chip, build) ->
+                    chip.isEnabled = total > 0 && PageRangePresets.isUsable(build(total), total, forDeletion)
+                }
+                val count = PageRangePresets.selectedCount(edit.text?.toString(), total)
+                if (count == null) {
+                    counter.visibility = View.GONE
+                } else {
+                    counter.visibility = View.VISIBLE
+                    counter.text = getString(
+                        R.string.range_selected_count,
+                        resources.getQuantityString(R.plurals.pages_count, count, count)
+                    )
+                }
+            }
+            edit.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                override fun afterTextChanged(s: android.text.Editable?) { refresh() }
+            })
+            rangeRefreshers.add(refresh)
+            refresh()
+        }
     }
 
     private fun setupListeners() {
@@ -368,7 +485,43 @@ class ToolsActivity : AppCompatActivity() {
             ToolType.CREATE_BLANK -> "document.pdf"
         }
 
-        createDocumentLauncher.launch(defaultName)
+        if (usesPreviewFlow()) {
+            val temp = PreviewTempFiles.create(this)
+            viewModel.previewMode = true
+            startOperation(Uri.fromFile(temp))
+        } else {
+            createDocumentLauncher.launch(defaultName)
+        }
+    }
+
+    /** R-6: чи покаже цей інструмент результат до збереження (документ до 20 сторінок). */
+    private fun usesPreviewFlow(): Boolean {
+        if (!PreviewFlowLogic.previewTool(toolType)) return false
+        val pages = if (toolType == ToolType.MERGE) viewModel.mergeTotalPages.value else viewModel.sourceDocumentPages
+        return PreviewFlowLogic.usesPreviewFlow(pages)
+    }
+
+    private fun defaultOutputName(): String = getString(
+        when (toolType) {
+            ToolType.MERGE -> R.string.filename_merged
+            ToolType.SPLIT -> R.string.filename_split
+            ToolType.ROTATE -> R.string.filename_rotated
+            ToolType.DELETE_PAGES -> R.string.filename_deleted
+            ToolType.WATERMARK -> R.string.filename_watermarked
+            ToolType.PAGE_NUMBERS -> R.string.filename_numbered
+            ToolType.COMPRESS -> R.string.filename_compressed
+            else -> R.string.filename_images
+        }
+    )
+
+    /** Підпис головної кнопки: «Злити» / «Застосувати» там, де результат спершу переглядають. */
+    private fun updateActionLabel() {
+        val label = when {
+            !usesPreviewFlow() -> R.string.action_process_save
+            toolType == ToolType.MERGE -> R.string.action_merge
+            else -> R.string.action_apply
+        }
+        binding.btnProcessAndSave.setText(label)
     }
 
     /** QA2 Д1: діапазон перевіряємо до системного діалогу збереження, щоб не лишати порожній файл. */
@@ -379,7 +532,7 @@ class ToolsActivity : AppCompatActivity() {
     }
 
     private fun startOperation(outputUri: Uri) {
-        lastOutputUri = outputUri
+        lastOutputUri = if (viewModel.previewMode) null else outputUri
         when (toolType) {
             ToolType.MERGE -> viewModel.executeMerge(this, outputUri)
             ToolType.SPLIT -> {
@@ -438,6 +591,10 @@ class ToolsActivity : AppCompatActivity() {
                 viewModel.selectedFiles.collect { files ->
                     filesAdapter.setItems(files)
 
+                    val singleFileTool = toolType != ToolType.MERGE && toolType != ToolType.IMAGES_TO_PDF
+                    binding.btnSelectFiles.text = if (singleFileTool && files.isNotEmpty()) getString(R.string.action_change) else selectButtonText
+                    rangeRefreshers.forEach { it() }
+                    updateActionLabel()
                     if (files.isNotEmpty()) {
                         binding.tvSelectedSummary.visibility = View.VISIBLE
                         val count = files.size
@@ -466,6 +623,12 @@ class ToolsActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.mergeTotalPages.collect { updateActionLabel() }
+            }
+        }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
                     when (state) {
                         is OperationUiState.Idle -> {
@@ -480,9 +643,29 @@ class ToolsActivity : AppCompatActivity() {
                             binding.btnSelectFiles.isEnabled = false
                         }
                         is OperationUiState.Success -> {
+                            // R-15: після повернення в застосунок той самий стан приходить знову — діалог не дублюємо.
+                            // Після перестворення екрана поле порожнє, і непідтверджений результат показується знову.
+                            if (state === presentedSuccess) return@collect
+                            presentedSuccess = state
                             binding.containerProgress.visibility = View.GONE
                             binding.btnProcessAndSave.isEnabled = true
                             binding.btnSelectFiles.isEnabled = true
+                            if (viewModel.previewMode && state.outputUri.scheme == "file") {
+                                // R-6: результат ще не збережено: показуємо його на екрані перегляду.
+                                val path = state.outputUri.path
+                                viewModel.resetState()
+                                if (path != null) {
+                                    previewLauncher.launch(
+                                        PreviewRequest(
+                                            file = java.io.File(path),
+                                            suggestedName = defaultOutputName(),
+                                            originalBytes = state.originalSizeBytes,
+                                            showCompressStats = toolType == ToolType.COMPRESS
+                                        )
+                                    )
+                                }
+                                return@collect
+                            }
                             // Показ Interstitial з кулдауном 5 хвилин перед показом діалогу результату
                             adsManager.showActionInterstitial(this@ToolsActivity) {
                                 showSuccessDialog(
@@ -499,6 +682,7 @@ class ToolsActivity : AppCompatActivity() {
                             binding.btnSelectFiles.isEnabled = true
                             lastOutputUri?.let { SafUtils.deleteIfEmptyQuietly(this@ToolsActivity, it) }
                             lastOutputUri = null
+                            PreviewTempFiles.sweepOld(this@ToolsActivity, Long.MAX_VALUE)
                             showError(state.message.resolve(this@ToolsActivity))
                         }
                     }
@@ -506,6 +690,9 @@ class ToolsActivity : AppCompatActivity() {
             }
         }
     }
+
+    /** Результат, для якого цей екран уже показує (або показав) діалог. */
+    private var presentedSuccess: OperationUiState.Success? = null
 
     private fun showSuccessDialog(
         outputUri: Uri,

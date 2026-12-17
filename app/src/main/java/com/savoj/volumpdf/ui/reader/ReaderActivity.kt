@@ -147,7 +147,7 @@ class ReaderActivity : AppCompatActivity() {
         refreshReadOnlyState(announce = savedInstanceState == null)
 
         readingPreferences = ReadingPreferences(this)
-        applyReadingTheme(readingPreferences.theme)
+        syncReadingTheme()
 
         setupViewerFragment(uri, savedInstanceState)
         setupReaderChrome()
@@ -245,6 +245,13 @@ class ReaderActivity : AppCompatActivity() {
         // М1: єдина плаваюча кнопка «Редагувати» (нижньої панелі більше немає).
         binding.fabReaderEdit.setOnClickListener { enterPlaceMode() }
         startSearchStateSync()
+        // Місце кнопки залежить від фактичної ширини пігулки (номер сторінки, масштаб, шрифт).
+        val reposition = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            binding.viewerWrapper.post { positionEditFab() }
+        }
+        binding.viewerWrapper.addOnLayoutChangeListener(reposition)
+        binding.cardReaderHud.addOnLayoutChangeListener(reposition)
+        binding.fabReaderEdit.addOnLayoutChangeListener(reposition)
 
         // TalkBack оголошує зміну сторінки (ввічливо, без переривання поточної мови).
         ViewCompat.setAccessibilityLiveRegion(binding.btnHudPage, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
@@ -258,6 +265,25 @@ class ReaderActivity : AppCompatActivity() {
         }
         binding.btnHudSearch.setOnClickListener {
             toggleSearch()
+        }
+    }
+
+    /** Макет 05: кнопка «Редагувати» поруч із пігулкою, а коли не вміщується — над нею. */
+    private fun positionEditFab() {
+        val fab = binding.fabReaderEdit
+        val sharesRow = ReaderChromeLogic.fabSharesRow(
+            containerWidth = binding.viewerWrapper.width,
+            pillWidth = binding.cardReaderHud.width,
+            fabWidth = fab.width,
+            edge = dp(16),
+            gap = dp(8),
+        )
+        // 12: центр кнопки збігається з центром пігулки; 80: пігулка (12+56) і зазор 12
+        val bottom = dp(if (sharesRow) 12 else 80)
+        val params = fab.layoutParams as ViewGroup.MarginLayoutParams
+        if (params.bottomMargin != bottom) {
+            params.bottomMargin = bottom
+            fab.layoutParams = params
         }
     }
 
@@ -300,13 +326,15 @@ class ReaderActivity : AppCompatActivity() {
         binding.fabReaderEdit.visibility = if (show) View.VISIBLE else View.GONE
         binding.readerBottomInset.visibility =
             if (!viewModel.placeModeActive && !openFailed) View.VISIBLE else View.GONE
+        syncReadingTheme()
     }
 
     private fun updateReaderHud(currentPageZeroBased: Int, zoom: Float) {
         val total = if (loadedPageCount > 0) loadedPageCount else (viewModel.document.value?.pageCount ?: 0)
         if (total > 0) {
             val cur1Based = (currentPageZeroBased + 1).coerceIn(1, total)
-            binding.btnHudPage.text = getString(R.string.document_page_progress, cur1Based, total)
+            // Макет 05: коротке «N / M»; повна фраза лишається в contentDescription.
+            binding.btnHudPage.text = "$cur1Based / $total"
         } else {
             binding.btnHudPage.text = "${currentPageZeroBased + 1}"
         }
@@ -1069,6 +1097,7 @@ class ReaderActivity : AppCompatActivity() {
                     // Пароль скасовано або документ не відкрито: режим не вмикаємо, незбережене НЕ чіпаємо
                     // (воно лишається на панелі «Зберегти / Відкинути» й у сховищі).
                     viewModel.placeModeActive = false
+                    applyReaderChromeVisibility() // вертає кнопку, пігулку й тему читання
                     return@launch
                 }
                 if (!EditAccessModel.canMarkup(access)) {
@@ -1076,6 +1105,7 @@ class ReaderActivity : AppCompatActivity() {
                     // їх дозволено, редагуються у шторці «Форми»).
                     viewModel.clearPending()
                     viewModel.placeModeActive = false
+                    applyReaderChromeVisibility()
                     showMessage(getString(R.string.place_blocked_rights), long = true)
                     return@launch
                 }
@@ -3042,9 +3072,14 @@ class ReaderActivity : AppCompatActivity() {
             readOnlyDocument = readOnlyDocument,
             openFailed = openFailed,
         )
-        menu.findItem(R.id.action_place_save)?.let {
-            it.isVisible = state.placeSave
-            it.isEnabled = state.placeSaveEnabled
+        menu.findItem(R.id.action_place_save)?.let { item ->
+            item.isVisible = state.placeSave
+            item.isEnabled = state.placeSaveEnabled
+            // Макет 06: «Зберегти» — заповнена кнопка; власний вигляд сам не викликає дію меню, тому прив'язуємо.
+            item.actionView?.findViewById<View>(R.id.btnToolbarSave)?.let { button ->
+                button.isEnabled = state.placeSaveEnabled
+                button.setOnClickListener { onOptionsItemSelected(item) }
+            }
         }
         menu.findItem(R.id.action_add)?.isVisible = state.add
         menu.findItem(R.id.action_reading_theme)?.isVisible = state.readingTheme
@@ -3056,6 +3091,10 @@ class ReaderActivity : AppCompatActivity() {
             R.id.action_toggle_favorite, R.id.action_share, R.id.action_tools,
             R.id.action_organize_pages, R.id.action_details,
         )) menu.findItem(id)?.isVisible = state.documentActions
+        val quickAction = if (state.quickIcons) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER
+        for (id in intArrayOf(R.id.action_forms, R.id.action_reading_theme, R.id.action_tools)) {
+            menu.findItem(id)?.setShowAsAction(quickAction)
+        }
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -3241,7 +3280,10 @@ class ReaderActivity : AppCompatActivity() {
                 val chosen = ReadingTheme.entries.getOrElse(which) { ReadingTheme.DAY }
                 if (chosen != readingPreferences.theme) {
                     readingPreferences.theme = chosen
-                    applyReadingTheme(chosen)
+                    syncReadingTheme()
+                    if (viewModel.placeModeActive) {
+                        showMessage(getString(R.string.reading_theme_after_edit), long = true)
+                    }
                 }
                 dialog.dismiss()
             }
@@ -3249,7 +3291,16 @@ class ReaderActivity : AppCompatActivity() {
             .showTracked()
     }
 
+    /** Тема, яку зараз накладено на переглядач (щоб не перемикати шар без зміни). */
+    private var appliedTheme: ReadingTheme? = null
+
+    private fun syncReadingTheme() {
+        val theme = ReadingThemeLogic.effectiveTheme(readingPreferences.theme, viewModel.placeModeActive)
+        if (theme != appliedTheme) applyReadingTheme(theme)
+    }
+
     private fun applyReadingTheme(theme: ReadingTheme) {
+        appliedTheme = theme
         val paint = ReadingThemeLogic.createPaint(theme)
         if (paint != null) {
             binding.pdfViewerContainer.setLayerType(View.LAYER_TYPE_HARDWARE, paint)

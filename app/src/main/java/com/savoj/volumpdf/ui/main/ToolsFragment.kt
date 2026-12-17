@@ -55,12 +55,13 @@ class ToolsFragment : Fragment() {
         // Колонки рахуються за шириною списку й оновлюються при зміні розміру вікна (поворот, split-screen).
         val gridManager = com.savoj.volumpdf.ui.common.AdaptiveGrid.attach(
             binding.recyclerViewTools,
-            com.savoj.volumpdf.ui.common.AdaptiveLayoutLogic.LIST_ITEM_MIN_DP,
-            com.savoj.volumpdf.ui.common.AdaptiveLayoutLogic.LIST_MAX_COLUMNS
+            // Великий шрифт: ширші картки (на телефоні — в один стовпець), щоб слова не рвалися.
+            TOOL_CARD_MIN_DP * resources.configuration.fontScale.coerceAtLeast(1f),
+            TOOL_MAX_COLUMNS
         )
         gridManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int =
-                if (adapter.isHeader(position)) gridManager.spanCount else 1
+                if (adapter.isFullWidth(position)) gridManager.spanCount else 1
         }
         binding.recyclerViewTools.adapter = adapter
     }
@@ -96,6 +97,10 @@ class ToolsFragment : Fragment() {
     }
 
     companion object {
+        /** Мінімальна ширина високої картки: 2 колонки на телефоні (360 dp), більше на широких екранах. */
+        private const val TOOL_CARD_MIN_DP = 150f
+        private const val TOOL_MAX_COLUMNS = 4
+
         fun newInstance() = ToolsFragment()
     }
 }

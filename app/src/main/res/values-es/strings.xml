@@ -7,8 +7,20 @@
     <string name="tab_recents">Documentos recientes</string>
     <string name="tab_library">Biblioteca</string>
     <string name="tab_tools">Herramientas</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="settings_section_appearance">Apariencia</string>
+    <string name="settings_section_history">Historial</string>
+    <string name="settings_section_privacy">Privacidad</string>
+    <string name="settings_section_about">Acerca de la app</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_onboarding">Guía de introducción</string>
+    <string name="settings_theme_subtitle">Elige cómo se ve Anti PDF en tu dispositivo</string>
+    <string name="settings_clear_history_subtitle">Quitar de la lista los PDF abiertos recientemente</string>
+    <string name="settings_offline_pill">• Sin conexión • Sin cuenta</string>
     <string name="action_open_pdf">Abrir PDF</string>
     <string name="action_scan_short">Escanear</string>
+    <string name="action_blank_pdf_short">PDF en blanco</string>
+    <string name="continue_badge">CONTINUAR • p.%1$d/%2$d</string>
     <string name="continue_reading_title">Seguir leyendo</string>
     <string name="action_continue_reading">Continuar</string>
     <string name="section_recent_documents">Recientes</string>
@@ -19,6 +31,7 @@
     <string name="action_go">Ir</string>
     <string name="place_tool_hand_short">Mano</string>
     <string name="tools_hub_subtitle">Toca cualquier herramienta para elegir enseguida tu PDF y empezar.</string>
+    <string name="tools_offline_pill">• Sin conexión • Sin límites</string>
     <string name="tools_section_create">Crear</string>
     <string name="tools_section_pages">Páginas</string>
     <string name="tools_section_enhance">Personalizar y optimizar</string>
@@ -33,7 +46,7 @@
 
     <!-- Empty State -->
     <string name="empty_recents_title">No hay documentos recientes</string>
-    <string name="empty_recents_desc">Toca «Abrir PDF» abajo para empezar a leer. El botón + de al lado abre más acciones: crear un PDF o escanear un documento.</string>
+    <string name="empty_recents_desc">Toca «Abrir PDF» arriba para empezar a leer o crea un documento en blanco.</string>
     <string name="empty_search_title">No se encontró ningún archivo</string>
     <string name="empty_search_desc">Prueba con otro nombre de archivo.</string>
     <string name="empty_favorites_title">Aún no hay documentos favoritos</string>
@@ -49,6 +62,7 @@
     <string name="action_details">Detalles</string>
     <string name="action_reading_theme">Tema de lectura</string>
     <string name="reading_theme_title">Tema de lectura de las páginas</string>
+    <string name="reading_theme_after_edit">El tema de lectura se aplicará al salir de la edición</string>
     <string name="reading_theme_day">Día (claro)</string>
     <string name="reading_theme_night">Noche (oscuro)</string>
     <string name="reading_theme_sepia">Sepia (cálido)</string>
@@ -136,6 +150,12 @@
     <!-- Tools Flow -->
     <string name="action_select_files">Seleccionar archivos</string>
     <string name="action_select_file">Seleccionar archivo</string>
+    <string name="action_change">Cambiar</string>
+    <string name="range_selected_count">Seleccionado: %1$s</string>
+    <string name="range_preset_all">Todas</string>
+    <string name="range_preset_even">Pares</string>
+    <string name="range_preset_odd">Impares</string>
+    <string name="range_preset_first_last">Primera / última</string>
     <string name="action_select_images">Seleccionar imágenes</string>
     <string name="action_add_more">Añadir más</string>
     <string name="action_clear_selection">Borrar selección</string>
@@ -186,17 +206,21 @@
     <string name="color_blue">Azul</string>
     <string name="color_green">Verde</string>
     <string name="color_yellow">Amarillo</string>
-    <string name="signature_dialog_title">Crear firma</string>
-    <string name="signature_dialog_hint">Dibuja tu firma con el dedo o un lápiz óptico</string>
+    <string name="signature_dialog_title">Firma</string>
+    <string name="signature_sign_here">Firma aquí</string>
+    <string name="signature_new">Nueva</string>
+    <string name="signature_new_desc">Nueva firma</string>
     <string name="signature_clear">Borrar</string>
-    <string name="signature_insert">Insertar</string>
+    <string name="signature_insert">Usar firma</string>
     <string name="signature_error_empty">Dibuja tu firma antes de insertarla</string>
     <string name="signature_success">Firma añadida correctamente</string>
     <string name="signature_saved_title">Firmas guardadas</string>
+    <string name="signature_saved_count">Firmas guardadas (%1$d/%2$d)</string>
+    <string name="signature_color_group">Color del lápiz</string>
     <string name="signature_saved_item_desc">Firma guardada %1$d</string>
     <string name="signature_saved_delete_desc">Eliminar firma guardada %1$d</string>
     <string name="signature_save_for_next">Guardar para la próxima vez</string>
-    <string name="signature_save_replaces_oldest">La nueva firma reemplazará a la guardada más antigua.</string>
+    <string name="signature_save_replaces_oldest">Guardar (sustituye la más antigua)</string>
     <string name="signature_delete_title">¿Eliminar la firma?</string>
     <string name="signature_delete_message">Esta firma guardada se eliminará de este dispositivo.</string>
     <string name="signature_save_failed">No se pudo guardar la firma para la próxima vez</string>
@@ -261,7 +285,11 @@
     <string name="save_not_completed">No se completó el guardado</string>
     <string name="place_copy_saved_password_hint">Copia guardada. Para verla, vuelve a introducir la contraseña en el visor</string>
     <string name="action_licenses">Licencias de código abierto</string>
-    <string name="action_dynamic_colors">Colores del fondo de pantalla</string>
+    <string name="action_theme">Tema</string>
+    <string name="theme_system">Predeterminado del sistema</string>
+    <string name="theme_system_short">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
     <string name="dialog_licenses_title">Licencias de código abierto</string>
     <string name="licenses_libraries_button">Licencias de bibliotecas</string>
     <string name="licenses_load_failed">No se pudieron cargar las licencias</string>
@@ -378,7 +406,7 @@
     <string name="action_back">Atrás</string>
     <string name="a11y_page_jump">Página %1$d de %2$d. Ir a la página</string>
     <string name="a11y_zoom">Zoom %1$d%%. Cambiar el zoom</string>
-    <string name="reader_edit_fab_desc">Editar PDF. Añade texto, una firma, un dibujo o una imagen. La búsqueda, el tema de lectura y las herramientas de páginas y archivo están en el indicador de página y en el menú</string>
+    <string name="reader_edit_fab_desc">Editar PDF. Añade texto, una firma, un dibujo o una imagen. El tema de lectura y las herramientas de páginas y archivo están en la barra superior; la búsqueda, en el indicador de página</string>
     <plurals name="pages_count">
         <item quantity="one">%d página</item>
         <item quantity="other">%d páginas</item>
@@ -437,4 +465,25 @@
     <string name="edit_toolbar_card_hint">Toca la herramienta otra vez para cambiar el color y el grosor</string>
     <string name="color_pink">Rosa</string>
     <string name="color_cyan">Cian</string>
+    <string name="action_merge">Combinar</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="preview_title">Vista previa del resultado</string>
+    <string name="preview_discard">Descartar</string>
+    <string name="preview_discard_title">¿Descartar el resultado?</string>
+    <string name="preview_discard_message">El resultado aún no se ha guardado. Se eliminará.</string>
+    <string name="preview_keep">Seguir viendo</string>
+    <string name="preview_saving">Guardando…</string>
+    <string name="preview_preparing">Preparando el resultado…</string>
+    <string name="preview_save_failed">No se pudo guardar el archivo. Pruebe con otra ubicación.</string>
+    <string name="picker_hint_split">Toque las páginas que quiere en el archivo nuevo</string>
+    <string name="picker_hint_rotate">Toque las páginas que quiere girar y elija el ángulo</string>
+    <string name="picker_hint_delete">Toque las páginas que quiere eliminar</string>
+    <string name="picker_action_split">Dividir</string>
+    <string name="picker_action_rotate">Girar</string>
+    <string name="picker_action_delete">Eliminar</string>
+    <string name="picker_selected_count">Seleccionadas: %1$d de %2$d</string>
+    <string name="picker_select_all">Seleccionar todo</string>
+    <string name="picker_clear">Quitar selección</string>
+    <string name="compress_no_gain">El tamaño no se redujo (%1$s → %2$s)</string>
+    <string name="picker_delete_keep_one">Debe quedar al menos una página en el documento</string>
 </resources>

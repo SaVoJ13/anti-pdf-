@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anti PDF — Concept F (Anti PDF Signature) Interactive Prototype</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 24px; }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { font-size: 13px; color: #94a3b8; margin: 0 0 16px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 900px; margin-bottom: 20px; }
+    button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 13px; }
+    button.active { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+    .phone { width: 380px; border-radius: 28px; overflow: hidden; border: 6px solid #334155; background: #000; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+    .phone img { width: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <h1>Anti PDF — Concept F (Anti PDF Signature) v2.0.0</h1>
+  <p>Ізольований інтерактивний переглядач затверджених макетів (не впливає на Android-код)</p>
+  <div class="controls" id="nav"></div>
+  <div class="phone"><img id="screen" src="../mockups/light/01_home_light.png" alt="Screen" /></div>
+  <script>
+    const screens = [
+      { id: "01", label: "Останні (Light + Ad)", src: "../mockups/light/01_home_light.png" },
+      { id: "02", label: "Останні (Dark + Offline)", src: "../mockups/dark/02_home_dark_offline.png" },
+      { id: "03", label: "Порожній стан", src: "../mockups/light/03_home_empty_state.png" },
+      { id: "04", label: "Інструменти", src: "../mockups/light/04_tools_light.png" },
+      { id: "05", label: "Читач PDF", src: "../mockups/light/05_reader_light.png" },
+      { id: "06", label: "Режим D6 (WYSIWYG)", src: "../mockups/dark/06_reader_edit_d6_dark.png" },
+      { id: "07", label: "Split PDF", src: "../mockups/light/07_tool_split_light.png" },
+      { id: "08", label: "Організатор сторінок", src: "../mockups/light/08_page_organizer_light.png" },
+      { id: "09", label: "Налаштування", src: "../mockups/light/09_settings_light.png" },
+      { id: "10", label: "Шторка Підпису", src: "../mockups/light/10_signature_sheet_light.png" }
+    ];
+    const nav = document.getElementById("nav");
+    const img = document.getElementById("screen");
+    screens.forEach((s, i) => {
+      const btn = document.createElement("button");
+      btn.textContent = s.label;
+      if (i === 0) btn.classList.add("active");
+      btn.onclick = () => {
+        document.querySelectorAll("#nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        img.src = s.src;
+      };
+      nav.appendChild(btn);
+    });
+  </script>
+</body>
+</html>

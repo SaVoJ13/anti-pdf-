@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Anti PDF — Recents</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#191c1e",
+            "outline-variant": "#bfc7d2",
+            "error-container": "#ffdad6",
+            "secondary": "#006c4a",
+            "inverse-primary": "#93ccff",
+            "surface-container-high": "#e6e8ea",
+            "surface-container": "#eceef0",
+            "tertiary-fixed-dim": "#ffb875",
+            "surface-dim": "#d8dadc",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#001d31",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-container": "#00714e",
+            "tertiary-container": "#ac6200",
+            "surface-container-highest": "#e0e3e5",
+            "on-primary-container": "#fdfcff",
+            "outline": "#707881",
+            "secondary-fixed": "#85f8c4",
+            "primary": "#006194",
+            "background": "#f7f9fb",
+            "on-secondary-fixed-variant": "#005137",
+            "secondary-container": "#82f5c1",
+            "on-primary": "#ffffff",
+            "on-background": "#191c1e",
+            "on-tertiary": "#ffffff",
+            "primary-fixed": "#cce5ff",
+            "surface-tint": "#006398",
+            "tertiary": "#894d00",
+            "tertiary-fixed": "#ffdcc0",
+            "surface-bright": "#f7f9fb",
+            "on-tertiary-fixed": "#2d1600",
+            "on-secondary-fixed": "#002114",
+            "inverse-on-surface": "#eff1f3",
+            "primary-container": "#007bb9",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#68dba9",
+            "surface-variant": "#e0e3e5",
+            "primary-fixed-dim": "#93ccff",
+            "inverse-surface": "#2d3133",
+            "surface-container-low": "#f2f4f6",
+            "on-tertiary-container": "#fffbff",
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#6b3b00",
+            "on-surface-variant": "#3f4850",
+            "on-primary-fixed-variant": "#004b73",
+            "surface": "#f7f9fb",
+            "error": "#ba1a1a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "margin-tablet": "1.5rem",
+            "gutter": "1rem",
+            "margin-desktop": "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "margin": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none">
+<div class="flex justify-between items-center w-full px-margin h-16">
+<div class="flex items-center gap-space-sm">
+<span class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary-fixed text-primary">
+<span class="material-symbols-outlined text-[22px]" data-icon="picture_as_pdf">picture_as_pdf</span>
+</span>
+<h1 class="text-title-lg font-title-lg font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">Anti PDF</h1>
+</div>
+<div class="flex items-center gap-space-xs">
+<button aria-label="Search documents" class="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="search">search</span>
+</button>
+<button aria-label="Settings" class="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="settings">settings</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col w-full max-w-md mx-auto px-margin pt-space-md pb-24">
+<!-- Top Quick Start 3-Button Dock -->
+<section aria-label="Quick start actions" class="grid grid-cols-3 gap-space-sm">
+<button class="flex items-center justify-center gap-space-xs bg-primary text-on-primary rounded-full py-2.5 px-space-sm shadow-sm hover:bg-primary-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="folder_open">folder_open</span>
+<span class="text-label-lg font-label-lg whitespace-nowrap">Open PDF</span>
+</button>
+<button class="flex items-center justify-center gap-space-xs bg-primary-fixed text-on-primary-fixed rounded-full py-2.5 px-space-sm hover:bg-primary-fixed-dim active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="document_scanner">document_scanner</span>
+<span class="text-label-lg font-label-lg whitespace-nowrap">Scan</span>
+</button>
+<button class="flex items-center justify-center gap-space-xs bg-primary-fixed text-on-primary-fixed rounded-full py-2.5 px-space-sm hover:bg-primary-fixed-dim active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="note_add">note_add</span>
+<span class="text-label-lg font-label-lg whitespace-nowrap">Blank PDF</span>
+</button>
+</section>
+<!-- Centered Minimal Empty State Card -->
+<section class="flex-1 flex flex-col items-center justify-center py-space-lg">
+<div class="w-full bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-space-lg flex flex-col items-center text-center">
+<div class="w-16 h-16 rounded-xl bg-surface-container-low border border-outline-variant/50 flex items-center justify-center mb-space-md text-primary">
+<span class="material-symbols-outlined text-[34px]" data-icon="picture_as_pdf">picture_as_pdf</span>
+</div>
+<h2 class="text-headline-sm font-headline-sm text-on-surface mb-space-xs">No recent documents</h2>
+<p class="text-body-md font-body-md text-on-surface-variant max-w-xs mb-space-lg">
+          Open a PDF from your device or create a blank document. Files stay 100% offline on your device.
+        </p>
+<button class="inline-flex items-center justify-center gap-space-sm bg-primary text-on-primary rounded-full px-space-lg py-3 shadow-sm hover:bg-primary-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="add">add</span>
+<span class="text-label-lg font-label-lg">Create Blank PDF</span>
+</button>
+</div>
+</section>
+<!-- AdMob Banner Placeholder Card (16dp buffer above BottomNavBar) -->
+<section aria-label="Advertisement" class="mt-auto mb-space-md flex justify-center">
+<div class="w-[320px] h-[50px] bg-surface-container-lowest rounded-lg border border-outline-variant/70 shadow-sm flex items-center justify-center px-space-md">
+<span class="text-label-md font-label-md text-on-surface-variant">AdMob Banner • 320x50</span>
+</div>
+</section>
+</main>
+<!-- M3 3-tab BottomNavBar -->
+<nav aria-label="Primary navigation" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-margin py-2 bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none">
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed dark:bg-primary-container text-on-primary-fixed dark:text-on-primary-container rounded-full px-4 py-1 active:scale-95 transition-transform duration-150" href="#recents">
+<span class="material-symbols-outlined text-[22px]" data-icon="history" data-weight="fill" style="font-variation-settings: 'FILL' 1;">history</span>
+<span class="text-label-sm font-label-sm mt-0.5">Recents</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-4 py-1 rounded-full hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-transform duration-150" href="#tools">
+<span class="material-symbols-outlined text-[22px]" data-icon="build">build</span>
+<span class="text-label-sm font-label-sm mt-0.5">Tools</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-4 py-1 rounded-full hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-transform duration-150" href="#settings">
+<span class="material-symbols-outlined text-[22px]" data-icon="settings">settings</span>
+<span class="text-label-sm font-label-sm mt-0.5">Settings</span>
+</a>
+</nav>
+</body></html>

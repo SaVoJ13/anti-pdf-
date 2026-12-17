@@ -105,6 +105,7 @@ class HomeOnboardingTest {
         assertFalse(HomeLogic.speedDialHorizontal(800))
         assertEquals(HomeLogic.ToolbarState(showLibraryActions = true, showLibraryFab = true), HomeLogic.toolbarState(0))
         assertEquals(HomeLogic.ToolbarState(showLibraryActions = false, showLibraryFab = false), HomeLogic.toolbarState(1))
+        assertEquals(HomeLogic.ToolbarState(showLibraryActions = false, showLibraryFab = false), HomeLogic.toolbarState(2))
     }
 
     @Test
@@ -132,19 +133,14 @@ class HomeOnboardingTest {
     }
 
     @Test
-    fun `home has one extended fab for open and expandable create and scan`() {
+    fun `quick start row replaces fab cluster on recents tab`() {
         val main = ids("layout/activity_main.xml")
-        listOf("fabOpenPdf", "fabMore", "fabActions", "fabCreatePdf", "fabScanPdf", "fabScrim", "bannerContainer", "bottomNavigation")
-            .forEach { assertTrue("нема $it", main.contains("@+id/$it")) }
-        val open = element("layout/activity_main.xml", "@+id/fabOpenPdf")
-        assertEquals("com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton", open.tagName)
-        assertEquals("@string/action_open_pdf", open.getAttributeNS(androidNs, "text"))
-        // розкриті дії згорнуті за замовчуванням
-        assertEquals("gone", element("layout/activity_main.xml", "@+id/fabActions").getAttributeNS(androidNs, "visibility"))
-        // кнопка розкриття має опис для TalkBack
-        assertEquals("@string/action_more_actions", element("layout/activity_main.xml", "@+id/fabMore").getAttributeNS(androidNs, "contentDescription"))
-        // ціль натискання ≥ 48 dp
-        assertEquals("48dp", element("layout/activity_main.xml", "@+id/fabMore").getAttributeNS("http://schemas.android.com/apk/res-auto", "fabCustomSize"))
+        listOf("fabOpenPdf", "fabMore", "fabActions", "fabCreatePdf", "fabScanPdf", "fabScrim", "fabCluster")
+            .forEach { assertFalse("FAB $it має бути прибраний", main.contains("@+id/$it")) }
+        listOf("bannerContainer", "bottomNavigation").forEach { assertTrue("нема $it", main.contains("@+id/$it")) }
+        val recents = ids("layout/fragment_recents.xml")
+        listOf("btnQuickOpen", "btnQuickScan", "btnQuickBlank", "chipAll", "chipFavorites", "chipSort")
+            .forEach { assertTrue("нема $it", recents.contains("@+id/$it")) }
     }
 
     // --- М10, М11: меню ---

@@ -134,13 +134,13 @@
             android:id="@+id/cardReaderHud"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom|center_horizontal"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="16dp"
             android:layout_marginBottom="12dp"
             app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="24dp"
+            app:cardCornerRadius="28dp"
             app:cardElevation="3dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp">
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -148,44 +148,50 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="6dp"
-                android:paddingVertical="0dp">
+                android:paddingVertical="4dp">
 
                 <!-- Цілі натискання 48 dp (P0-4): висота 48 dp, вигляд кнопки лишається 36 dp за рахунок inset 6 dp -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHudPage"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:insetTop="6dp"
                     android:insetBottom="6dp"
                     android:minWidth="64dp"
                     android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
                     android:text="1 / 1"
-                    android:textSize="13sp" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
 
-                <View
-                    android:layout_width="1dp"
-                    android:layout_height="18dp"
-                    android:background="?attr/colorOutlineVariant" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:text="•"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHudZoom"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:insetTop="6dp"
                     android:insetBottom="6dp"
                     android:minWidth="56dp"
                     android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
                     android:text="100%"
-                    android:textSize="13sp" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
 
-                <View
-                    android:layout_width="1dp"
-                    android:layout_height="18dp"
-                    android:background="?attr/colorOutlineVariant" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:text="•"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHudSearch"
@@ -205,22 +211,23 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- М1: єдина плаваюча кнопка читача «Редагувати» (власна іконка-олівець). Праворуч, НАД пігулкою сторінки
-             (12 dp + 48 dp пігулка + 12 dp), щоб не перекривати її за жодного шрифту й ширини; у режимі «Редагувати» зникає. -->
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
+        <!-- М1: єдина плаваюча кнопка читача «Редагувати» (власна іконка-олівець). Праворуч, в одному ряду
+             з пігулкою (макет 05), а коли не вміщується — над нею (positionEditFab); у режимі «Редагувати» зникає. -->
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
             android:id="@+id/fabReaderEdit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_marginEnd="16dp"
-            android:layout_marginBottom="72dp"
+            android:layout_marginBottom="80dp"
             android:contentDescription="@string/reader_edit_fab_desc"
+            android:text="@string/action_place"
+            android:textColor="?attr/colorOnPrimary"
             android:tooltipText="@string/action_place"
             app:backgroundTint="?attr/colorPrimary"
             app:elevation="6dp"
-            app:fabSize="normal"
-            app:srcCompat="@drawable/ic_fab_edit"
-            app:tint="?attr/colorOnPrimary" />
+            app:icon="@drawable/ic_fab_edit"
+            app:iconTint="?attr/colorOnPrimary" />
 
         <!-- Компактна панель дій виділеного об'єкта: лише іконки, розташовується біля об'єкта (див. SelectionPill) -->
         <com.google.android.material.card.MaterialCardView
@@ -455,7 +462,7 @@
                         android:value="2"
                         android:valueFrom="0.5"
                         android:valueTo="40"
-                        app:haloColor="#33BAC3FF"
+                        app:haloColor="#3338BDF8"
                         app:labelBehavior="gone"
                         app:thumbColor="@color/place_card_accent"
                         app:tickVisible="false"

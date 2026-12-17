@@ -46,6 +46,20 @@ class ReaderChromeLogicTest {
     }
 
     @Test
+    fun `theme and pages are toolbar icons only while reading`() {
+        assertTrue(ReaderChromeLogic.menuState(false, false, 0, false, false).quickIcons)
+        assertFalse(ReaderChromeLogic.menuState(true, false, 0, false, false).quickIcons)
+        assertFalse(ReaderChromeLogic.menuState(false, false, 0, false, true).quickIcons)
+    }
+
+    @Test
+    fun `edit button shares the pill row only when both fit`() {
+        assertTrue(ReaderChromeLogic.fabSharesRow(390, pillWidth = 200, fabWidth = 140, edge = 16, gap = 8))
+        assertFalse(ReaderChromeLogic.fabSharesRow(360, pillWidth = 200, fabWidth = 140, edge = 16, gap = 8))
+        assertFalse(ReaderChromeLogic.fabSharesRow(390, pillWidth = 0, fabWidth = 140, edge = 16, gap = 8))
+    }
+
+    @Test
     fun `forms stay reachable when the document has fields`() {
         assertTrue(ReaderChromeLogic.menuState(false, false, 3, false, false).forms)
         assertTrue(ReaderChromeLogic.menuState(true, false, 1, false, false).forms)
@@ -112,7 +126,7 @@ class ReaderChromeLogicTest {
     @Test
     fun `open failure hides every document action`() {
         val m = ReaderChromeLogic.menuState(placeMode = false, hasUnsaved = true, formFieldCount = 5, readOnlyDocument = true, openFailed = true)
-        assertEquals(ReaderChromeLogic.MenuState(false, false, false, false, false, false, false, false, false), m)
+        assertEquals(ReaderChromeLogic.MenuState(false, false, false, false, false, false, false, false, false, false), m)
     }
 
     @Test
@@ -139,7 +153,7 @@ class ReaderChromeLogicTest {
         val all = parse("menu/menu_reader.xml").getElementsByTagName("item")
         val byId = (0 until all.length).map { all.item(it) as Element }.associateBy { it.getAttributeNS(android, "id") }
         val theme = byId.getValue("@+id/action_reading_theme")
-        assertEquals("тема читання тільки в ⋮", "never", theme.getAttributeNS("http://schemas.android.com/apk/res-auto", "showAsAction"))
+        assertEquals("за замовчуванням у ⋮; іконку в читанні вмикає quickIcons", "never", theme.getAttributeNS("http://schemas.android.com/apk/res-auto", "showAsAction"))
         assertNotNull(byId["@+id/action_add"])
         assertNull(byId["@+id/action_place"])
         assertEquals("false", byId.getValue("@+id/action_add").getAttributeNS(android, "visible"))
@@ -267,5 +281,25 @@ class ReaderChromeLogicTest {
         assertEquals("Додати зображення", str("values-uk", "action_add_image"))
         assertEquals("Додати файл", str("values-uk", "tool_insert_file"))
         assertEquals("Сканувати документ", str("values-uk", "tool_scan_title"))
+    }
+
+    @Test
+    fun `edit mode shows original page colours and reading restores the chosen theme`() {
+        ReadingTheme.entries.forEach {
+            assertEquals(ReadingTheme.DAY, ReadingThemeLogic.effectiveTheme(it, placeMode = true))
+            assertEquals(it, ReadingThemeLogic.effectiveTheme(it, placeMode = false))
+        }
+    }
+
+    @Test
+    fun `style badge mirrors what the parameter card changes`() {
+        val size: (PlaceTool) -> Float = { 14f }
+        val red = 0xFFFF0000.toInt()
+        listOf(BarTool.TEXT, BarTool.CHECK, BarTool.CROSS, BarTool.PEN, BarTool.HIGHLIGHTER).forEach {
+            assertEquals(StyleBadge(red, 14f), EditToolbarLogic.styleBadge(it, null, red, size))
+        }
+        listOf(BarTool.SIGNATURE, BarTool.SELECT, BarTool.ERASER).forEach {
+            assertNull(EditToolbarLogic.styleBadge(it, null, red, size))
+        }
     }
 }

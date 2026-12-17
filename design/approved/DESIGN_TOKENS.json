@@ -1,0 +1,96 @@
+{
+  "$schema": "https://design-tokens.org/draft-01",
+  "version": "2.0.0-concept-f",
+  "concept": "Concept F — Anti PDF Signature",
+  "colors": {
+    "light": {
+      "primary": "#006194",
+      "primaryBrandAccent": "#0284C7",
+      "onPrimary": "#FFFFFF",
+      "primaryContainer": "#CFE5FF",
+      "onPrimaryContainer": "#001D32",
+      "secondary": "#006C4A",
+      "secondaryBrandAccent": "#059669",
+      "onSecondary": "#FFFFFF",
+      "secondaryContainer": "#89F8C7",
+      "onSecondaryContainer": "#002114",
+      "background": "#F7F9FB",
+      "onBackground": "#191C1E",
+      "surface": "#FFFFFF",
+      "onSurface": "#191C1E",
+      "surfaceContainerLow": "#F1F5F9",
+      "surfaceContainerHigh": "#E2E8F0",
+      "onSurfaceVariant": "#45474F",
+      "outline": "#75777F",
+      "outlineVariant": "#CBD5E1",
+      "error": "#BA1A1A",
+      "onError": "#FFFFFF",
+      "errorContainer": "#FFDAD6",
+      "onErrorContainer": "#410002",
+      "favoriteGold": "#F59E0B"
+    },
+    "dark": {
+      "primary": "#38BDF8",
+      "onPrimary": "#003547",
+      "primaryContainer": "#004D66",
+      "onPrimaryContainer": "#CFE5FF",
+      "secondary": "#34D399",
+      "onSecondary": "#003824",
+      "secondaryContainer": "#005136",
+      "onSecondaryContainer": "#89F8C7",
+      "background": "#0F172A",
+      "onBackground": "#F1F5F9",
+      "surface": "#1E293B",
+      "onSurface": "#F1F5F9",
+      "surfaceContainerLow": "#162032",
+      "surfaceContainerHigh": "#283548",
+      "onSurfaceVariant": "#CBD5E1",
+      "outline": "#64748B",
+      "outlineVariant": "#334155",
+      "error": "#FFB4AB",
+      "onError": "#690005",
+      "errorContainer": "#93000A",
+      "onErrorContainer": "#FFDAD6",
+      "favoriteGold": "#FBBF24"
+    },
+    "d6EditorFixed": {
+      "barBackground": "#1E1F22",
+      "optionsCardBackground": "#2B2D31",
+      "onCardText": "#F3F4F6",
+      "mutedText": "#9CA3AF",
+      "activeAccent": "#38BDF8",
+      "pdfCanvas": "#FFFFFF"
+    }
+  },
+  "typography": {
+    "fontFamily": "Inter / Roboto (system sans-serif fallback)",
+    "headlineLarge": { "sizeSp": 28, "lineHeightSp": 36, "weight": 700 },
+    "titleLarge": { "sizeSp": 22, "lineHeightSp": 28, "weight": 600 },
+    "titleMedium": { "sizeSp": 16, "lineHeightSp": 24, "weight": 600 },
+    "bodyLarge": { "sizeSp": 16, "lineHeightSp": 24, "weight": 400 },
+    "bodyMedium": { "sizeSp": 14, "lineHeightSp": 20, "weight": 400 },
+    "labelLarge": { "sizeSp": 14, "lineHeightSp": 20, "weight": 500 },
+    "labelSmall": { "sizeSp": 11, "lineHeightSp": 16, "weight": 500 }
+  },
+  "spacingDp": {
+    "micro": 4,
+    "compact": 8,
+    "medium": 12,
+    "standard": 16,
+    "section": 24,
+    "adBuffer": 16,
+    "minTouchTarget": 48
+  },
+  "shapesDp": {
+    "chip": 8,
+    "button": 12,
+    "card": 16,
+    "bottomSheetTop": 24,
+    "pill": 999
+  },
+  "motionMs": {
+    "fast": 150,
+    "standard": 220,
+    "reducedMotion": 0
+  }
+}

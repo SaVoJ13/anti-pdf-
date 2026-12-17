@@ -47,8 +47,12 @@ class SignaturePadView @JvmOverloads constructor(
     private var tailX = 0f
     private var tailY = 0f
 
+    /** Колір пера: ним показано й експортовано весь намальований підпис. */
     var strokeColor: Int = Color.BLACK
+        set(value) { field = value; invalidate() }
     var strokeWidthPx: Float = 5f
+    /** Повідомляє, чи поле порожнє (щоб сховати підказку, коли вже є підпис). */
+    var onEmptyChanged: ((Boolean) -> Unit)? = null
 
     private val paint = Paint().apply {
         isAntiAlias = true
@@ -155,6 +159,7 @@ class SignaturePadView @JvmOverloads constructor(
                 if (!model.beginStroke(x, y, width, height)) return true
                 // Поле іншого розміру, ніж там, де малювали: усе намальоване переведено в цей розмір.
                 if (rebase) rebuildPaths() else rebuildCurrent()
+                onEmptyChanged?.invoke(false)
                 lastX = x
                 lastY = y
                 invalidate()
@@ -187,6 +192,7 @@ class SignaturePadView @JvmOverloads constructor(
             MotionEvent.ACTION_CANCEL -> {
                 model.cancelStroke()
                 currentPath = null
+                onEmptyChanged?.invoke(model.isEmpty())
                 invalidate()
                 return true
             }
@@ -223,6 +229,7 @@ class SignaturePadView @JvmOverloads constructor(
         if (!model.restore(SignatureStrokes.State(ref[0], ref[1], counts, xy))) return
         if (width > 0 && height > 0) rebuildPaths()
         invalidate()
+        onEmptyChanged?.invoke(model.isEmpty())
     }
 
     fun clear() {
@@ -231,6 +238,7 @@ class SignaturePadView @JvmOverloads constructor(
         paths.clear()
         currentPath = null
         invalidate()
+        onEmptyChanged?.invoke(true)
     }
 
     /**

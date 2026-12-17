@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand / Primary Indigo Palette (Modern, calm Indigo for Anti PDF) -->
-    <color name="md_theme_light_primary">#3949AB</color>
+    <!-- Concept F — Anti PDF Signature (design/approved/DESIGN_TOKENS.json v2.0.0-concept-f) -->
+    <color name="md_theme_light_primary">#006194</color>
     <color name="md_theme_light_onPrimary">#FFFFFF</color>
-    <color name="md_theme_light_primaryContainer">#E0E5FF</color>
-    <color name="md_theme_light_onPrimaryContainer">#121C69</color>
+    <color name="md_theme_light_primaryContainer">#CFE5FF</color>
+    <color name="md_theme_light_onPrimaryContainer">#001D32</color>
 
-    <color name="md_theme_light_secondary">#585E78</color>
+    <color name="md_theme_light_secondary">#006C4A</color>
     <color name="md_theme_light_onSecondary">#FFFFFF</color>
-    <color name="md_theme_light_secondaryContainer">#DCE1FF</color>
-    <color name="md_theme_light_onSecondaryContainer">#151B32</color>
+    <color name="md_theme_light_secondaryContainer">#89F8C7</color>
+    <color name="md_theme_light_onSecondaryContainer">#002114</color>
 
-    <color name="md_theme_light_tertiary">#735471</color>
+    <color name="md_theme_light_tertiary">#5E5C7E</color>
     <color name="md_theme_light_onTertiary">#FFFFFF</color>
-    <color name="md_theme_light_tertiaryContainer">#FED7F9</color>
-    <color name="md_theme_light_onTertiaryContainer">#2B122B</color>
+    <color name="md_theme_light_tertiaryContainer">#E3DFFF</color>
+    <color name="md_theme_light_onTertiaryContainer">#1A1836</color>
 
     <color name="md_theme_light_error">#BA1A1A</color>
     <color name="md_theme_light_onError">#FFFFFF</color>
@@ -22,47 +22,57 @@
     <color name="md_theme_light_onErrorContainer">#410002</color>
 
     <!-- Warm Light Background, Crisp Dark Text, Subtle Indigo-Tinted Secondary Surfaces -->
-    <color name="md_theme_light_background">#FAF8F5</color>
-    <color name="md_theme_light_onBackground">#1A1B20</color>
+    <color name="md_theme_light_background">#F7F9FB</color>
+    <color name="md_theme_light_onBackground">#191C1E</color>
     <color name="md_theme_light_surface">#FFFFFF</color>
-    <color name="md_theme_light_onSurface">#1A1B20</color>
-    <color name="md_theme_light_surfaceVariant">#EEF0FA</color>
-    <color name="md_theme_light_onSurfaceVariant">#454654</color>
-    <color name="md_theme_light_outline">#6B6C7B</color>
-    <color name="md_theme_light_outlineVariant">#E2E3F0</color>
+    <color name="md_theme_light_onSurface">#191C1E</color>
+    <color name="md_theme_light_surfaceVariant">#E2E8F0</color>
+    <color name="md_theme_light_onSurfaceVariant">#45474F</color>
+    <color name="md_theme_light_outline">#75777F</color>
+    <color name="md_theme_light_outlineVariant">#CBD5E1</color>
 
-    <!-- Dark Theme Indigo Palette -->
-    <color name="md_theme_dark_primary">#BAC3FF</color>
-    <color name="md_theme_dark_onPrimary">#08218A</color>
-    <color name="md_theme_dark_primaryContainer">#233B9E</color>
-    <color name="md_theme_dark_onPrimaryContainer">#E0E5FF</color>
+    <!-- Dark Theme (Concept F) -->
+    <color name="md_theme_dark_primary">#38BDF8</color>
+    <color name="md_theme_dark_onPrimary">#003547</color>
+    <color name="md_theme_dark_primaryContainer">#004D66</color>
+    <color name="md_theme_dark_onPrimaryContainer">#CFE5FF</color>
 
-    <color name="md_theme_dark_secondary">#C1C5E4</color>
-    <color name="md_theme_dark_onSecondary">#2A3048</color>
-    <color name="md_theme_dark_secondaryContainer">#40465F</color>
-    <color name="md_theme_dark_onSecondaryContainer">#DCE1FF</color>
+    <color name="md_theme_dark_secondary">#34D399</color>
+    <color name="md_theme_dark_onSecondary">#003824</color>
+    <color name="md_theme_dark_secondaryContainer">#005136</color>
+    <color name="md_theme_dark_onSecondaryContainer">#89F8C7</color>
 
-    <color name="md_theme_dark_tertiary">#E0BBDD</color>
-    <color name="md_theme_dark_onTertiary">#412741</color>
-    <color name="md_theme_dark_tertiaryContainer">#593D59</color>
-    <color name="md_theme_dark_onTertiaryContainer">#FED7F9</color>
+    <color name="md_theme_dark_tertiary">#C6C3E8</color>
+    <color name="md_theme_dark_onTertiary">#2E2C4D</color>
+    <color name="md_theme_dark_tertiaryContainer">#444265</color>
+    <color name="md_theme_dark_onTertiaryContainer">#E3DFFF</color>
 
     <color name="md_theme_dark_error">#FFB4AB</color>
     <color name="md_theme_dark_onError">#690005</color>
     <color name="md_theme_dark_errorContainer">#93000A</color>
     <color name="md_theme_dark_onErrorContainer">#FFDAD6</color>
 
-    <color name="md_theme_dark_background">#121318</color>
-    <color name="md_theme_dark_onBackground">#E3E1E9</color>
-    <color name="md_theme_dark_surface">#1A1B22</color>
-    <color name="md_theme_dark_onSurface">#E3E1E9</color>
-    <color name="md_theme_dark_surfaceVariant">#292B36</color>
-    <color name="md_theme_dark_onSurfaceVariant">#C6C5D4</color>
-    <color name="md_theme_dark_outline">#9A9AA8</color>
-    <color name="md_theme_dark_outlineVariant">#353644</color>
+    <color name="md_theme_dark_background">#0F172A</color>
+    <color name="md_theme_dark_onBackground">#F1F5F9</color>
+    <color name="md_theme_dark_surface">#1E293B</color>
+    <color name="md_theme_dark_onSurface">#F1F5F9</color>
+    <color name="md_theme_dark_surfaceVariant">#283548</color>
+    <color name="md_theme_dark_onSurfaceVariant">#CBD5E1</color>
+    <color name="md_theme_dark_outline">#64748B</color>
+    <color name="md_theme_dark_outlineVariant">#334155</color>
 
-    <!-- Generic Helpers (Indigo Accent) -->
-    <color name="pdf_badge_color">#3949AB</color>
+    <color name="md_theme_light_surfaceContainerLow">#F1F5F9</color>
+    <color name="md_theme_light_surfaceContainerHigh">#E2E8F0</color>
+    <color name="md_theme_dark_surfaceContainerLow">#162032</color>
+    <color name="md_theme_dark_surfaceContainerHigh">#283548</color>
+    <color name="md_theme_light_inverseSurface">#2E3133</color>
+    <color name="md_theme_light_inverseOnSurface">#F0F1F3</color>
+    <color name="md_theme_light_inversePrimary">#94CCFF</color>
+    <color name="md_theme_dark_inverseSurface">#E1E2E5</color>
+    <color name="md_theme_dark_inverseOnSurface">#2E3133</color>
+    <color name="md_theme_dark_inversePrimary">#006194</color>
+    <!-- Generic Helpers -->
+    <color name="pdf_badge_color">#006194</color>
     <color name="favorite_gold">#F59E0B</color>
     <!-- Затемнення під розкритими діями головного екрана -->
     <color name="scrim_overlay">#66000000</color>

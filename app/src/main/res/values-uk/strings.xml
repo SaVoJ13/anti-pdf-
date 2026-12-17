@@ -7,8 +7,20 @@
     <string name="tab_recents">Останні документи</string>
     <string name="tab_library">Бібліотека</string>
     <string name="tab_tools">Інструменти</string>
+    <string name="tab_settings">Налаштування</string>
+    <string name="settings_section_appearance">Зовнішній вигляд</string>
+    <string name="settings_section_history">Історія</string>
+    <string name="settings_section_privacy">Приватність</string>
+    <string name="settings_section_about">Про застосунок</string>
+    <string name="settings_version">Версія %1$s</string>
+    <string name="settings_onboarding">Знайомство із застосунком</string>
+    <string name="settings_theme_subtitle">Оберіть, як виглядає Anti PDF на вашому пристрої</string>
+    <string name="settings_clear_history_subtitle">Прибрати нещодавно відкриті PDF зі списку</string>
+    <string name="settings_offline_pill">• Офлайн • Без акаунта</string>
     <string name="action_open_pdf">Відкрити PDF</string>
     <string name="action_scan_short">Сканувати</string>
+    <string name="action_blank_pdf_short">Порожній PDF</string>
+    <string name="continue_badge">ПРОДОВЖИТИ • с.%1$d/%2$d</string>
     <string name="continue_reading_title">Продовжити читання</string>
     <string name="action_continue_reading">Продовжити</string>
     <string name="section_recent_documents">Нещодавні</string>
@@ -19,6 +31,7 @@
     <string name="action_go">Перейти</string>
     <string name="place_tool_hand_short">Рука</string>
     <string name="tools_hub_subtitle">Оберіть потрібну дію — застосунок одразу запропонує вибрати PDF-файл.</string>
+    <string name="tools_offline_pill">• Офлайн • Без обмежень</string>
     <string name="tools_section_create">Створити</string>
     <string name="tools_section_pages">Сторінки</string>
     <string name="tools_section_enhance">Оформити й оптимізувати</string>
@@ -33,7 +46,7 @@
 
     <!-- Empty State -->
     <string name="empty_recents_title">Немає останніх документів</string>
-    <string name="empty_recents_desc">Натисніть «Відкрити PDF» нижче, щоб почати читання. Кнопка «+» поруч відкриває ще дії: створити PDF або сканувати документ.</string>
+    <string name="empty_recents_desc">Натисніть «Відкрити PDF» угорі, щоб почати читання, або створіть порожній документ.</string>
     <string name="empty_search_title">Документів не знайдено</string>
     <string name="empty_search_desc">Спробуйте змінити пошуковий запит.</string>
     <string name="empty_favorites_title">В обраному ще немає документів</string>
@@ -49,6 +62,7 @@
     <string name="action_details">Відомості</string>
     <string name="action_reading_theme">Тема читання</string>
     <string name="reading_theme_title">Тема відображення сторінок</string>
+    <string name="reading_theme_after_edit">Тема читання застосується після виходу з редагування</string>
     <string name="reading_theme_day">Денна (Світла)</string>
     <string name="reading_theme_night">Нічна (Темна)</string>
     <string name="reading_theme_sepia">Сепія (Тепла)</string>
@@ -136,6 +150,12 @@
     <!-- Tools Flow -->
     <string name="action_select_files">Вибрати файли</string>
     <string name="action_select_file">Вибрати файл</string>
+    <string name="action_change">Змінити</string>
+    <string name="range_selected_count">Вибрано: %1$s</string>
+    <string name="range_preset_all">Усі</string>
+    <string name="range_preset_even">Парні</string>
+    <string name="range_preset_odd">Непарні</string>
+    <string name="range_preset_first_last">Перша / остання</string>
     <string name="action_select_images">Вибрати зображення</string>
     <string name="action_add_more">Додати ще</string>
     <string name="action_clear_selection">Очистити вибір</string>
@@ -186,17 +206,21 @@
     <string name="color_blue">Синій</string>
     <string name="color_green">Зелений</string>
     <string name="color_yellow">Жовтий</string>
-    <string name="signature_dialog_title">Створити підпис</string>
-    <string name="signature_dialog_hint">Розпишіться пальцем або стилусом у полі нижче</string>
+    <string name="signature_dialog_title">Підпис</string>
+    <string name="signature_sign_here">Підпишіть тут</string>
+    <string name="signature_new">Новий</string>
+    <string name="signature_new_desc">Новий підпис</string>
     <string name="signature_clear">Очистити</string>
-    <string name="signature_insert">Вставити</string>
+    <string name="signature_insert">Використати підпис</string>
     <string name="signature_error_empty">Будь ласка, розпишіться перед вставкою</string>
     <string name="signature_success">Підпис успішно додано</string>
     <string name="signature_saved_title">Збережені підписи</string>
+    <string name="signature_saved_count">Збережені підписи (%1$d/%2$d)</string>
+    <string name="signature_color_group">Колір пера</string>
     <string name="signature_saved_item_desc">Збережений підпис %1$d</string>
     <string name="signature_saved_delete_desc">Видалити збережений підпис %1$d</string>
     <string name="signature_save_for_next">Зберегти для наступного разу</string>
-    <string name="signature_save_replaces_oldest">Новий підпис замінить найстаріший збережений.</string>
+    <string name="signature_save_replaces_oldest">Зберегти (замінить найстаріший)</string>
     <string name="signature_delete_title">Видалити підпис?</string>
     <string name="signature_delete_message">Цей збережений підпис буде видалено з пристрою.</string>
     <string name="signature_save_failed">Не вдалося зберегти підпис для наступного разу</string>
@@ -261,7 +285,11 @@
     <string name="save_not_completed">Збереження не завершено</string>
     <string name="place_copy_saved_password_hint">Копію збережено. Щоб переглядати її, введіть пароль ще раз у переглядачі</string>
     <string name="action_licenses">Ліцензії відкритого коду</string>
-    <string name="action_dynamic_colors">Кольори зі шпалер</string>
+    <string name="action_theme">Тема</string>
+    <string name="theme_system">Як у системі</string>
+    <string name="theme_system_short">Система</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_dark">Темна</string>
     <string name="dialog_licenses_title">Ліцензії відкритого коду</string>
     <string name="licenses_libraries_button">Ліцензії бібліотек</string>
     <string name="licenses_load_failed">Не вдалося завантажити ліцензії</string>
@@ -378,7 +406,7 @@
     <string name="action_back">Назад</string>
     <string name="a11y_page_jump">Сторінка %1$d з %2$d. Перейти до сторінки</string>
     <string name="a11y_zoom">Масштаб %1$d%%. Змінити масштаб</string>
-    <string name="reader_edit_fab_desc">Редагувати PDF. Додати текст, підпис, малюнок або зображення. Пошук, тема читання, сторінки й файл: у пігулці сторінки та в меню</string>
+    <string name="reader_edit_fab_desc">Редагувати PDF. Додати текст, підпис, малюнок або зображення. Тема читання, сторінки й файл: у верхній панелі; пошук: у пігулці сторінки</string>
     <plurals name="pages_count">
         <item quantity="one">%d сторінка</item>
         <item quantity="few">%d сторінки</item>
@@ -443,4 +471,25 @@
     <string name="edit_toolbar_card_hint">Натисніть інструмент ще раз, щоб змінити колір і товщину</string>
     <string name="color_pink">Рожевий</string>
     <string name="color_cyan">Блакитний</string>
+    <string name="action_merge">Злити</string>
+    <string name="action_apply">Застосувати</string>
+    <string name="preview_title">Перегляд результату</string>
+    <string name="preview_discard">Відхилити</string>
+    <string name="preview_discard_title">Відхилити результат?</string>
+    <string name="preview_discard_message">Результат ще не збережено. Його буде видалено.</string>
+    <string name="preview_keep">Продовжити перегляд</string>
+    <string name="preview_saving">Збереження…</string>
+    <string name="preview_preparing">Готуємо результат…</string>
+    <string name="preview_save_failed">Не вдалося зберегти файл. Спробуйте інше місце.</string>
+    <string name="picker_hint_split">Торкніться сторінок, які потрібні в новому файлі</string>
+    <string name="picker_hint_rotate">Торкніться сторінок для повороту й виберіть кут</string>
+    <string name="picker_hint_delete">Торкніться сторінок, які треба видалити</string>
+    <string name="picker_action_split">Розділити</string>
+    <string name="picker_action_rotate">Повернути</string>
+    <string name="picker_action_delete">Видалити</string>
+    <string name="picker_selected_count">Вибрано: %1$d з %2$d</string>
+    <string name="picker_select_all">Вибрати всі</string>
+    <string name="picker_clear">Зняти вибір</string>
+    <string name="compress_no_gain">Розмір не зменшився (%1$s → %2$s)</string>
+    <string name="picker_delete_keep_one">У документі має лишитися хоча б одна сторінка</string>
 </resources>

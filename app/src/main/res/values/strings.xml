@@ -7,8 +7,20 @@
     <string name="tab_recents">Recent Documents</string>
     <string name="tab_library">Library</string>
     <string name="tab_tools">Tools</string>
+    <string name="tab_settings">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_history">History</string>
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="settings_section_about">About the app</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_onboarding">Onboarding guide</string>
+    <string name="settings_theme_subtitle">Choose how Anti PDF looks on your device</string>
+    <string name="settings_clear_history_subtitle">Remove recently opened PDFs from the list</string>
+    <string name="settings_offline_pill">• Offline • No account required</string>
     <string name="action_open_pdf">Open PDF</string>
     <string name="action_scan_short">Scan</string>
+    <string name="action_blank_pdf_short">Blank PDF</string>
+    <string name="continue_badge">RESUME • p.%1$d/%2$d</string>
     <string name="continue_reading_title">Continue reading</string>
     <string name="action_continue_reading">Continue</string>
     <string name="section_recent_documents">Recent</string>
@@ -19,6 +31,7 @@
     <string name="action_go">Go</string>
     <string name="place_tool_hand_short">Hand</string>
     <string name="tools_hub_subtitle">Tap any tool below to immediately choose your PDF and start.</string>
+    <string name="tools_offline_pill">• Offline • Unlimited</string>
     <string name="tools_section_create">Create</string>
     <string name="tools_section_pages">Pages</string>
     <string name="tools_section_enhance">Enhance &amp; optimize</string>
@@ -33,7 +46,7 @@
 
     <!-- Empty State -->
     <string name="empty_recents_title">No recent documents</string>
-    <string name="empty_recents_desc">Tap “Open PDF” below to start reading. The + button next to it opens more actions: create a PDF or scan a document.</string>
+    <string name="empty_recents_desc">Tap “Open PDF” above to start reading, or create a blank document.</string>
     <string name="empty_search_title">No matching files found</string>
     <string name="empty_search_desc">Try searching with a different file name.</string>
     <string name="empty_favorites_title">No favorite documents yet</string>
@@ -49,6 +62,7 @@
     <string name="action_details">Details</string>
     <string name="action_reading_theme">Reading Theme</string>
     <string name="reading_theme_title">Page Reading Theme</string>
+    <string name="reading_theme_after_edit">The reading theme will apply after you leave editing</string>
     <string name="reading_theme_day">Day (Light)</string>
     <string name="reading_theme_night">Night (Dark)</string>
     <string name="reading_theme_sepia">Sepia (Warm)</string>
@@ -136,6 +150,12 @@
     <!-- Tools Flow -->
     <string name="action_select_files">Select Files</string>
     <string name="action_select_file">Select File</string>
+    <string name="action_change">Change</string>
+    <string name="range_selected_count">%1$s selected</string>
+    <string name="range_preset_all">All</string>
+    <string name="range_preset_even">Even</string>
+    <string name="range_preset_odd">Odd</string>
+    <string name="range_preset_first_last">First / Last</string>
     <string name="action_select_images">Select Images</string>
     <string name="action_add_more">Add more</string>
     <string name="action_clear_selection">Clear selection</string>
@@ -186,17 +206,21 @@
     <string name="color_blue">Blue</string>
     <string name="color_green">Green</string>
     <string name="color_yellow">Yellow</string>
-    <string name="signature_dialog_title">Create Signature</string>
-    <string name="signature_dialog_hint">Draw your signature using finger or stylus</string>
+    <string name="signature_dialog_title">Signature</string>
+    <string name="signature_sign_here">Sign here</string>
+    <string name="signature_new">New</string>
+    <string name="signature_new_desc">New signature</string>
     <string name="signature_clear">Clear</string>
-    <string name="signature_insert">Insert</string>
+    <string name="signature_insert">Use Signature</string>
     <string name="signature_error_empty">Please draw your signature before inserting</string>
     <string name="signature_success">Signature added successfully</string>
     <string name="signature_saved_title">Saved signatures</string>
+    <string name="signature_saved_count">Saved signatures (%1$d/%2$d)</string>
+    <string name="signature_color_group">Pen colour</string>
     <string name="signature_saved_item_desc">Saved signature %1$d</string>
     <string name="signature_saved_delete_desc">Delete saved signature %1$d</string>
     <string name="signature_save_for_next">Save for next time</string>
-    <string name="signature_save_replaces_oldest">The new signature will replace the oldest saved one.</string>
+    <string name="signature_save_replaces_oldest">Save (replaces the oldest)</string>
     <string name="signature_delete_title">Delete signature?</string>
     <string name="signature_delete_message">This saved signature will be deleted from this device.</string>
     <string name="signature_save_failed">Couldn\'t save the signature for next time</string>
@@ -261,7 +285,11 @@
     <string name="save_not_completed">Saving was not completed</string>
     <string name="place_copy_saved_password_hint">Copy saved. To view it, enter the password again in the viewer</string>
     <string name="action_licenses">Open source licenses</string>
-    <string name="action_dynamic_colors">Colors from wallpaper</string>
+    <string name="action_theme">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_system_short">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
     <string name="dialog_licenses_title">Open Source Licenses</string>
     <string name="licenses_libraries_button">Library licenses</string>
     <string name="licenses_load_failed">Could not load the licenses</string>
@@ -378,7 +406,7 @@
     <string name="action_back">Back</string>
     <string name="a11y_page_jump">Page %1$d of %2$d. Go to page</string>
     <string name="a11y_zoom">Zoom %1$d%%. Change zoom</string>
-    <string name="reader_edit_fab_desc">Edit PDF. Add text, a signature, a drawing or an image. Search, reading theme, pages and file tools are in the page pill and the menu</string>
+    <string name="reader_edit_fab_desc">Edit PDF. Add text, a signature, a drawing or an image. Reading theme, pages and file tools are in the top bar; search is in the page pill</string>
     <plurals name="pages_count">
         <item quantity="one">%d page</item>
         <item quantity="other">%d pages</item>
@@ -431,4 +459,25 @@
     <string name="edit_toolbar_card_hint">Tap the tool again to change colour and thickness</string>
     <string name="color_pink">Pink</string>
     <string name="color_cyan">Cyan</string>
+    <string name="action_merge">Merge</string>
+    <string name="action_apply">Apply</string>
+    <string name="preview_title">Result preview</string>
+    <string name="preview_discard">Discard</string>
+    <string name="preview_discard_title">Discard the result?</string>
+    <string name="preview_discard_message">The result has not been saved yet. It will be removed.</string>
+    <string name="preview_keep">Keep viewing</string>
+    <string name="preview_saving">Saving…</string>
+    <string name="preview_preparing">Preparing the result…</string>
+    <string name="preview_save_failed">Could not save the file. Try another location.</string>
+    <string name="picker_hint_split">Tap the pages you want in the new file</string>
+    <string name="picker_hint_rotate">Tap the pages to rotate, then choose the angle</string>
+    <string name="picker_hint_delete">Tap the pages you want to delete</string>
+    <string name="picker_action_split">Split</string>
+    <string name="picker_action_rotate">Rotate</string>
+    <string name="picker_action_delete">Delete</string>
+    <string name="picker_selected_count">Selected: %1$d of %2$d</string>
+    <string name="picker_select_all">Select all</string>
+    <string name="picker_clear">Clear selection</string>
+    <string name="compress_no_gain">Size did not decrease (%1$s → %2$s)</string>
+    <string name="picker_delete_keep_one">At least one page must stay in the document</string>
 </resources>

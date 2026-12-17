@@ -46,7 +46,7 @@
             android:id="@+id/bottomBar"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:background="?attr/colorSurfaceContainer"
+            android:background="?attr/colorSurface"
             android:elevation="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -62,6 +62,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/organize_action_rotate_all"
+                app:cornerRadius="28dp"
                 app:icon="@drawable/ic_rotate" />
 
             <View
@@ -75,6 +76,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/organize_save_button"
+                app:cornerRadius="28dp"
                 app:icon="@drawable/ic_check" />
 
         </LinearLayout>
