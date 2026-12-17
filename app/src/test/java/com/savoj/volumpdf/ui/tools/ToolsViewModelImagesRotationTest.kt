@@ -9,7 +9,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -50,8 +53,10 @@ class ToolsViewModelImagesRotationTest {
 
     @After
     fun tearDown() {
-        // Корутина ViewModel може ще виконувати блок на IO; без скасування вона повернулась би на вже знятий Main
-        // і зламала б наступний тест у тому ж процесі («uncaught exceptions before test»).
+        // Корутина ViewModel виконує блок на IO й після нього повертається на Main. Якщо зняти Main раніше,
+        // повернення впаде на IO-потоці («uncaught exceptions before test» у наступному тесті того ж процесу).
+        // Тому спершу чекаємо завершення дочірніх корутин (Main ще встановлений), і лише потім знімаємо його.
+        runBlocking { vm.viewModelScope.coroutineContext[Job]?.children?.toList()?.joinAll() }
         vm.viewModelScope.cancel()
         Dispatchers.resetMain()
     }
