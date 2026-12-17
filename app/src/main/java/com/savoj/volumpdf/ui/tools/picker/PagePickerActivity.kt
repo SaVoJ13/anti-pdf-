@@ -181,7 +181,9 @@ class PagePickerActivity : AppCompatActivity() {
         val count = viewModel.selected.value.size
         // Лічильник у тексті-підказці (переноситься на кілька рядків), а не в підзаголовку панелі: там він обрізається.
         val counter = getString(R.string.picker_selected_count, count, total)
-        val extra = if (mode == PickerMode.DELETE && total > 0 && count == total) {
+        // На дуже низькому екрані (ландшафт, великий шрифт) пояснення не показуємо: воно б закрило сітку.
+        val extra = if (mode == PickerMode.DELETE && total > 0 && count == total &&
+            resources.configuration.screenHeightDp >= 360) {
             "\n" + getString(R.string.picker_delete_keep_one)
         } else ""
         val hintRes = when (mode) {
