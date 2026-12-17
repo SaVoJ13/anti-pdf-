@@ -16,7 +16,9 @@ import com.savoj.volumpdf.util.SafUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.savoj.volumpdf.R
 import com.savoj.volumpdf.util.ErrorMessages
 import com.savoj.volumpdf.util.UserMessage
@@ -50,6 +52,45 @@ class ToolsViewModel @JvmOverloads constructor(
     var sourceDocumentPages: Int = 0
         private set
 
+    /**
+     * R-6: `true`, коли результат пишеться у тимчасовий файл для перегляду. Тоді його не заносимо в недавні
+     * й не просимо дозвіл на URI: це зробить [recordSavedResult] після «Зберегти».
+     */
+    var previewMode: Boolean = false
+
+    private val _mergeTotalPages = MutableStateFlow(0)
+    /** Сума сторінок вибраних файлів для «Злити»; 0, якщо кількість хоча б одного невідома. */
+    val mergeTotalPages: StateFlow<Int> = _mergeTotalPages.asStateFlow()
+    private val pageCountCache = HashMap<Uri, Int>()
+
+    private fun recomputeMergePages() {
+        val files = _selectedFiles.value
+        viewModelScope.launch {
+            val total = try {
+                withContext(Dispatchers.IO) {
+                    PreviewFlowLogic.totalPages(files.map { f ->
+                        if (f.isImage) 0 else synchronized(pageCountCache) {
+                            pageCountCache.getOrPut(f.uri) { SafUtils.queryPageCount(getApplication(), f.uri) }
+                        }
+                    })
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                0 // кількість невідома: інструмент працює старим способом
+            }
+            if (files === _selectedFiles.value) _mergeTotalPages.value = total
+        }
+    }
+
+    /** Після збереження з екрана перегляду: недавні документи й постійний дозвіл на файл. */
+    fun recordSavedResult(context: Context, uri: Uri, pages: Int) {
+        viewModelScope.launch {
+            SafUtils.takePersistableUriPermissionSafe(context, uri)
+            repository.recordDocumentOpened(context, uri, pages)
+        }
+    }
+
     fun setSelectedFiles(files: List<SelectedFileItem>, context: Context? = null) {
         // Спершу сторінки, потім публікація файлів: збирач на Main.immediate читає лічильник одразу.
         sourceDocumentPages = if (files.size == 1 && context != null) {
@@ -58,6 +99,7 @@ class ToolsViewModel @JvmOverloads constructor(
             0
         }
         _selectedFiles.value = files
+        recomputeMergePages()
     }
 
     /** Повідомлення про неправильний діапазон сторінок (до вибору місця збереження) або `null`, якщо все гаразд. */
@@ -66,6 +108,7 @@ class ToolsViewModel @JvmOverloads constructor(
 
     fun addFiles(files: List<SelectedFileItem>) {
         _selectedFiles.value = _selectedFiles.value + files
+        recomputeMergePages()
     }
 
     fun removeFileAt(position: Int) {
@@ -73,6 +116,7 @@ class ToolsViewModel @JvmOverloads constructor(
         if (position in current.indices) {
             current.removeAt(position)
             _selectedFiles.value = current
+            recomputeMergePages()
         }
     }
 
@@ -88,6 +132,7 @@ class ToolsViewModel @JvmOverloads constructor(
     fun clearFiles() {
         _selectedFiles.value = emptyList()
         sourceDocumentPages = 0
+        _mergeTotalPages.value = 0
     }
 
     fun resetState() {
@@ -263,8 +308,10 @@ class ToolsViewModel @JvmOverloads constructor(
                 _uiState.value = OperationUiState.Loading(result.currentStep, result.totalSteps)
             }
             is PdfOperationResult.Success -> {
-                SafUtils.takePersistableUriPermissionSafe(context, result.outputUri)
-                repository.recordDocumentOpened(context, result.outputUri, result.pagesCount)
+                if (!previewMode) {
+                    SafUtils.takePersistableUriPermissionSafe(context, result.outputUri)
+                    repository.recordDocumentOpened(context, result.outputUri, result.pagesCount)
+                }
                 _uiState.value = OperationUiState.Success(
                     result.outputUri,
                     result.pagesCount,

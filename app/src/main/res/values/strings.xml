@@ -459,4 +459,23 @@
     <string name="edit_toolbar_card_hint">Tap the tool again to change colour and thickness</string>
     <string name="color_pink">Pink</string>
     <string name="color_cyan">Cyan</string>
+    <string name="action_merge">Merge</string>
+    <string name="action_apply">Apply</string>
+    <string name="preview_title">Result preview</string>
+    <string name="preview_discard">Discard</string>
+    <string name="preview_discard_title">Discard the result?</string>
+    <string name="preview_discard_message">The result has not been saved yet. It will be removed.</string>
+    <string name="preview_keep">Keep viewing</string>
+    <string name="preview_saving">Saving…</string>
+    <string name="preview_preparing">Preparing the result…</string>
+    <string name="preview_save_failed">Could not save the file. Try another location.</string>
+    <string name="picker_hint_split">Tap the pages you want in the new file</string>
+    <string name="picker_hint_rotate">Tap the pages to rotate, then choose the angle</string>
+    <string name="picker_hint_delete">Tap the pages you want to delete</string>
+    <string name="picker_action_split">Split</string>
+    <string name="picker_action_rotate">Rotate</string>
+    <string name="picker_action_delete">Delete</string>
+    <string name="picker_selected_count">Selected: %1$d of %2$d</string>
+    <string name="picker_select_all">Select all</string>
+    <string name="picker_clear">Clear selection</string>
 </resources>

@@ -471,4 +471,23 @@
     <string name="edit_toolbar_card_hint">Нажмите на инструмент ещё раз, чтобы изменить цвет и толщину</string>
     <string name="color_pink">Розовый</string>
     <string name="color_cyan">Голубой</string>
+    <string name="action_merge">Объединить</string>
+    <string name="action_apply">Применить</string>
+    <string name="preview_title">Просмотр результата</string>
+    <string name="preview_discard">Отклонить</string>
+    <string name="preview_discard_title">Отклонить результат?</string>
+    <string name="preview_discard_message">Результат ещё не сохранён. Он будет удалён.</string>
+    <string name="preview_keep">Продолжить просмотр</string>
+    <string name="preview_saving">Сохранение…</string>
+    <string name="preview_preparing">Готовим результат…</string>
+    <string name="preview_save_failed">Не удалось сохранить файл. Попробуйте другое место.</string>
+    <string name="picker_hint_split">Нажмите на страницы, которые нужны в новом файле</string>
+    <string name="picker_hint_rotate">Нажмите на страницы для поворота и выберите угол</string>
+    <string name="picker_hint_delete">Нажмите на страницы, которые нужно удалить</string>
+    <string name="picker_action_split">Разделить</string>
+    <string name="picker_action_rotate">Повернуть</string>
+    <string name="picker_action_delete">Удалить</string>
+    <string name="picker_selected_count">Выбрано: %1$d из %2$d</string>
+    <string name="picker_select_all">Выбрать все</string>
+    <string name="picker_clear">Снять выбор</string>
 </resources>

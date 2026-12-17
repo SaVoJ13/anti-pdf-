@@ -465,4 +465,23 @@
     <string name="edit_toolbar_card_hint">Toca la herramienta otra vez para cambiar el color y el grosor</string>
     <string name="color_pink">Rosa</string>
     <string name="color_cyan">Cian</string>
+    <string name="action_merge">Combinar</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="preview_title">Vista previa del resultado</string>
+    <string name="preview_discard">Descartar</string>
+    <string name="preview_discard_title">¿Descartar el resultado?</string>
+    <string name="preview_discard_message">El resultado aún no se ha guardado. Se eliminará.</string>
+    <string name="preview_keep">Seguir viendo</string>
+    <string name="preview_saving">Guardando…</string>
+    <string name="preview_preparing">Preparando el resultado…</string>
+    <string name="preview_save_failed">No se pudo guardar el archivo. Pruebe con otra ubicación.</string>
+    <string name="picker_hint_split">Toque las páginas que quiere en el archivo nuevo</string>
+    <string name="picker_hint_rotate">Toque las páginas que quiere girar y elija el ángulo</string>
+    <string name="picker_hint_delete">Toque las páginas que quiere eliminar</string>
+    <string name="picker_action_split">Dividir</string>
+    <string name="picker_action_rotate">Girar</string>
+    <string name="picker_action_delete">Eliminar</string>
+    <string name="picker_selected_count">Seleccionadas: %1$d de %2$d</string>
+    <string name="picker_select_all">Seleccionar todo</string>
+    <string name="picker_clear">Quitar selección</string>
 </resources>

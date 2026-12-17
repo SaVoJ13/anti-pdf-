@@ -459,4 +459,23 @@
     <string name="edit_toolbar_card_hint">Tippen Sie erneut auf das Werkzeug, um Farbe und Stärke zu ändern</string>
     <string name="color_pink">Rosa</string>
     <string name="color_cyan">Cyan</string>
+    <string name="action_merge">Zusammenführen</string>
+    <string name="action_apply">Anwenden</string>
+    <string name="preview_title">Vorschau des Ergebnisses</string>
+    <string name="preview_discard">Verwerfen</string>
+    <string name="preview_discard_title">Ergebnis verwerfen?</string>
+    <string name="preview_discard_message">Das Ergebnis wurde noch nicht gespeichert. Es wird entfernt.</string>
+    <string name="preview_keep">Weiter ansehen</string>
+    <string name="preview_saving">Speichern…</string>
+    <string name="preview_preparing">Ergebnis wird vorbereitet…</string>
+    <string name="preview_save_failed">Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.</string>
+    <string name="picker_hint_split">Tippen Sie auf die Seiten, die in die neue Datei sollen</string>
+    <string name="picker_hint_rotate">Tippen Sie auf die zu drehenden Seiten und wählen Sie den Winkel</string>
+    <string name="picker_hint_delete">Tippen Sie auf die Seiten, die gelöscht werden sollen</string>
+    <string name="picker_action_split">Teilen</string>
+    <string name="picker_action_rotate">Drehen</string>
+    <string name="picker_action_delete">Löschen</string>
+    <string name="picker_selected_count">Ausgewählt: %1$d von %2$d</string>
+    <string name="picker_select_all">Alle auswählen</string>
+    <string name="picker_clear">Auswahl aufheben</string>
 </resources>
