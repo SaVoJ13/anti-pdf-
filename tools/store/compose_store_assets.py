@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Компонування графіки Google Play для Anti PDF (R3, v3.1): 8 скриншотів 1080x1920 і банер 1024x500, 5 мов.
+"""Компонування графіки Google Play для Anti PDF (v4, редизайн 1.1.0): 8 скриншотів 1080x1920 і банер 1024x500, 5 мов.
 
 Лише Python 3 + Pillow (Pillow у проєкт не додається: це утиліта на комп'ютері Власника) і системний шрифт Windows (Segoe UI).
 Сирі знімки з телефона НЕ комітяться: лежать поза репозиторієм. Використання:
     python tools/store/compose_store_assets.py <raw_dir> <out_dir>
-raw_dir має містити для кожної з 5 мов файли <мова>_s1..s6.png, <мова>_s7n.png, <мова>_s7s.png, <мова>_s8.png (1440x3120 з S24 Ultra, інтерфейс застосунку тією ж мовою).
+raw_dir має містити для кожної з 5 мов файли <мова>_s1..s7.png, <мова>_s7n.png, <мова>_s7s.png (1440x3120 з S24 Ultra, інтерфейс застосунку тією ж мовою).
 out_dir/<мова>/01.png ... 08.png і out_dir/<мова>/banner.png; мови: uk, en-US, de-DE, ru-RU, es-ES.
 Підписи й підтвердження кожного в коді: docs/store/STORE_ASSETS_DRAFT.md розд. 2.2.
 """
@@ -15,9 +15,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1080, 1920
 BAND_H = 250
-INDIGO = (57, 73, 171)       # #3949AB
-INDIGO_DARK = (40, 53, 147)  # #283593
-PAGE_BG = (232, 234, 246)    # #E8EAF6
+INDIGO = (15, 23, 42)        # #0F172A (фон нового дизайну)
+INDIGO_DARK = (30, 41, 59)   # #1E293B
+PAGE_BG = (226, 232, 240)    # #E2E8F0
+ACCENT = (56, 189, 248)      # #38BDF8
 WHITE = (255, 255, 255)
 FONT_BOLD = "C:/Windows/Fonts/segoeuib.ttf"
 FONT_REG = "C:/Windows/Fonts/segoeui.ttf"
@@ -27,30 +28,30 @@ RAW_LANG = {"uk": "uk", "en-US": "en-US", "de-DE": "de-DE", "ru-RU": "ru-RU", "e
 
 # Підписи до 5 слів, без «№1», «найкращий», «безкоштовно», «офлайн», «без реклами», без OCR.
 CAPTIONS = {
-    1: {"uk": "Збережіть до 3 підписів", "en-US": "Save up to 3 signatures",
-        "de-DE": "Bis zu 3 Unterschriften speichern", "ru-RU": "Сохраняйте до 3 подписей",
-        "es-ES": "Guarda hasta 3 firmas"},
-    2: {"uk": "Текст, галочки й хрестики", "en-US": "Text, check marks, crosses",
-        "de-DE": "Text, Häkchen und Kreuze", "ru-RU": "Текст, галочки и крестики",
-        "es-ES": "Texto, marcas y cruces"},
-    3: {"uk": "11 інструментів для PDF", "en-US": "11 PDF tools",
-        "de-DE": "11 PDF-Werkzeuge", "ru-RU": "11 инструментов для PDF",
-        "es-ES": "11 herramientas PDF"},
-    4: {"uk": "Змінюйте порядок сторінок", "en-US": "Reorder pages",
-        "de-DE": "Seiten neu anordnen", "ru-RU": "Меняйте порядок страниц",
-        "es-ES": "Reordena las páginas"},
-    5: {"uk": "Стискайте PDF: три рівні", "en-US": "Compress PDFs, three levels",
-        "de-DE": "PDF komprimieren, drei Stufen", "ru-RU": "Сжимайте PDF: три уровня",
-        "es-ES": "Comprime PDF en tres niveles"},
-    6: {"uk": "Читання без відволікань", "en-US": "Distraction-free reading",
-        "de-DE": "Lesen ohne Ablenkung", "ru-RU": "Чтение без отвлечений",
-        "es-ES": "Lectura sin distracciones"},
-    7: {"uk": "Тема: денна, нічна, сепія", "en-US": "Day, night and sepia themes",
-        "de-DE": "Tag-, Nacht- und Sepia-Modus", "ru-RU": "Дневная, ночная, сепия",
-        "es-ES": "Tema día, noche y sepia"},
-    8: {"uk": "Без акаунта, файли на телефоні", "en-US": "No account, files on-device",
+    1: {"uk": "Без акаунта, файли на телефоні", "en-US": "No account, files on-device",
         "de-DE": "Kein Konto, Dateien lokal", "ru-RU": "Без аккаунта, файлы на телефоне",
         "es-ES": "Sin cuenta, archivos locales"},
+    2: {"uk": "11 інструментів для PDF", "en-US": "11 PDF tools",
+        "de-DE": "11 PDF-Werkzeuge", "ru-RU": "11 инструментов для PDF",
+        "es-ES": "11 herramientas PDF"},
+    3: {"uk": "Сторінки на мініатюрах", "en-US": "Pages as thumbnails",
+        "de-DE": "Seiten als Vorschaubilder", "ru-RU": "Страницы на миниатюрах",
+        "es-ES": "Páginas en miniaturas"},
+    4: {"uk": "Результат видно до збереження", "en-US": "Preview before saving",
+        "de-DE": "Vorschau vor dem Speichern", "ru-RU": "Результат виден до сохранения",
+        "es-ES": "Vista previa antes de guardar"},
+    5: {"uk": "Текст, галочки й хрестики", "en-US": "Text, check marks, crosses",
+        "de-DE": "Text, Häkchen und Kreuze", "ru-RU": "Текст, галочки и крестики",
+        "es-ES": "Texto, marcas y cruces"},
+    6: {"uk": "Підпис пальцем", "en-US": "Sign with your finger",
+        "de-DE": "Mit dem Finger unterschreiben", "ru-RU": "Подпись пальцем",
+        "es-ES": "Firma con el dedo"},
+    7: {"uk": "Читання без відволікань", "en-US": "Distraction-free reading",
+        "de-DE": "Lesen ohne Ablenkung", "ru-RU": "Чтение без отвлечений",
+        "es-ES": "Lectura sin distracciones"},
+    8: {"uk": "Тема: денна, нічна, сепія", "en-US": "Day, night and sepia themes",
+        "de-DE": "Tag-, Nacht- und Sepia-Modus", "ru-RU": "Дневная, ночная, сепия",
+        "es-ES": "Tema día, noche y sepia"},
 }
 
 BANNER = {
@@ -115,10 +116,10 @@ def paste_with_frame(canvas, shot, x, y, radius=40):
     framed = rounded(shot, radius)
     shadow = Image.new("RGBA", (shot.width + 40, shot.height + 40), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).rounded_rectangle(
-        [20, 28, shot.width + 20, shot.height + 28], radius, fill=(26, 35, 126, 60))
+        [20, 28, shot.width + 20, shot.height + 28], radius, fill=(15, 23, 42, 70))
     canvas.alpha_composite(shadow, (x - 20, y - 20))
     ImageDraw.Draw(canvas).rounded_rectangle(
-        [x - 3, y - 3, x + shot.width + 2, y + shot.height + 2], radius + 3, outline=INDIGO, width=3)
+        [x - 3, y - 3, x + shot.width + 2, y + shot.height + 2], radius + 3, outline=ACCENT, width=4)
     canvas.alpha_composite(framed, (x, y))
 
 
@@ -148,9 +149,9 @@ def single_scene(raw_dir, name):
 
 
 def theme_collage(raw_dir, raw_lang):
-    """Сцена 7: три панелі того самого фрагмента екрана: денна, нічна, сепія (кожна з окремого справжнього знімка)."""
+    """Сцена 8: три панелі того самого фрагмента екрана: денна, нічна, сепія (кожна з окремого справжнього знімка)."""
     box = (0, 380, 1440, 1140)
-    names = (f"{raw_lang}_s6.png", f"{raw_lang}_s7n.png", f"{raw_lang}_s7s.png")
+    names = (f"{raw_lang}_s7.png", f"{raw_lang}_s7n.png", f"{raw_lang}_s7s.png")
     gap = 14
     panel_h = (H - BAND_H - 80 - gap * 2) // 3
     panel_w = int((box[2] - box[0]) * panel_h / (box[3] - box[1]))
@@ -165,10 +166,10 @@ def compose_scene(raw_dir, idx, lang):
     raw_lang = RAW_LANG[lang]
     canvas = Image.new("RGBA", (W, H), PAGE_BG + (255,))
     draw_band(canvas, CAPTIONS[idx][lang])
-    if idx == 7:
+    if idx == 8:
         shot = theme_collage(raw_dir, raw_lang)
     else:
-        shot = single_scene(raw_dir, f"{raw_lang}_s{idx}.png" if idx < 7 else f"{raw_lang}_s8.png")
+        shot = single_scene(raw_dir, f"{raw_lang}_s{idx}.png")
     x = (W - shot.width) // 2
     y = BAND_H + (H - BAND_H - shot.height) // 2
     paste_with_frame(canvas, shot, x, y)
@@ -182,16 +183,16 @@ def compose_banner(raw_dir, lang):
     d = ImageDraw.Draw(img)
     margin = 64
     frag_w = 430
-    shot = Image.open(os.path.join(raw_dir, f"{RAW_LANG[lang]}_s1.png")).convert("RGB")
-    frag = shot.crop((0, 770, 1440, 1900))  # заголовок аркуша, збережені підписи й початок поля
+    shot = Image.open(os.path.join(raw_dir, f"{RAW_LANG[lang]}_s6.png")).convert("RGB")
+    frag = shot.crop((0, 1390, 1440, 2950))  # аркуш підпису з кольорами пера
     frag_h = int(frag.height * frag_w / frag.width)
     frag = frag.resize((frag_w, frag_h), Image.LANCZOS)
     fx, fy = bw - margin - 3 - frag_w, (bh - frag_h) // 2
-    d.rounded_rectangle([fx - 3, fy - 3, fx + frag_w + 2, fy + frag_h + 2], 18, outline=(197, 202, 233), width=2)
+    d.rounded_rectangle([fx - 3, fy - 3, fx + frag_w + 2, fy + frag_h + 2], 18, outline=ACCENT, width=2)
     img.paste(rounded(frag, 16).convert("RGB"), (fx, fy), rounded(frag, 16).split()[3])
     text_w = fx - 40 - margin
     d.text((margin, margin + 10), "Anti PDF", font=ImageFont.truetype(FONT_BOLD, 88), fill=WHITE)
-    d.line([(margin, 200), (margin + 90, 200)], fill=(197, 202, 233), width=4)
+    d.line([(margin, 200), (margin + 90, 200)], fill=ACCENT, width=4)
     font, lines = wrap_fit_n(d, BANNER[lang], FONT_REG, text_w, bh - 230 - margin, start=40, minimum=24)
     y = 225
     for line in lines:
