@@ -31,7 +31,7 @@
     <string name="action_go">Перейти</string>
     <string name="place_tool_hand_short">Рука</string>
     <string name="tools_hub_subtitle">Выберите нужное действие — приложение сразу предложит выбрать PDF-файл.</string>
-    <string name="tools_offline_pill">• Офлайн • Без ограничений</string>
+    <string name="tools_offline_pill">• Ваши файлы не покидают устройство</string>
     <string name="tools_section_create">Создать</string>
     <string name="tools_section_pages">Страницы</string>
     <string name="tools_section_enhance">Оформить и оптимизировать</string>

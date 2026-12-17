@@ -31,7 +31,7 @@
     <string name="action_go">Los</string>
     <string name="place_tool_hand_short">Hand</string>
     <string name="tools_hub_subtitle">Wählen Sie ein Werkzeug aus, um direkt eine PDF-Datei zu öffnen.</string>
-    <string name="tools_offline_pill">• Offline • Unbegrenzt</string>
+    <string name="tools_offline_pill">• Ihre Dateien verlassen Ihr Gerät nicht</string>
     <string name="tools_section_create">Erstellen</string>
     <string name="tools_section_pages">Seiten</string>
     <string name="tools_section_enhance">Gestalten &amp; optimieren</string>

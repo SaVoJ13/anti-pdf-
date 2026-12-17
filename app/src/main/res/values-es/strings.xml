@@ -31,7 +31,7 @@
     <string name="action_go">Ir</string>
     <string name="place_tool_hand_short">Mano</string>
     <string name="tools_hub_subtitle">Toca cualquier herramienta para elegir enseguida tu PDF y empezar.</string>
-    <string name="tools_offline_pill">• Sin conexión • Sin límites</string>
+    <string name="tools_offline_pill">• Tus archivos no salen de tu dispositivo</string>
     <string name="tools_section_create">Crear</string>
     <string name="tools_section_pages">Páginas</string>
     <string name="tools_section_enhance">Personalizar y optimizar</string>
