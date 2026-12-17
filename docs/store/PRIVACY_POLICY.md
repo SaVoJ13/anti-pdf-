@@ -2,7 +2,7 @@
 
 > Джерело тексту публічної сторінки https://savoj13.github.io/anti-pdf-/privacy/ (файл `docs/privacy/index.html`, uk + en). Обидва файли мають змінюватися разом. Контакт: appvsdeveloper@gmail.com (публічна адреса, рішення Власника 2026-11-17).
 
-**Last Updated:** 2026-11-18
+**Last Updated:** 2026-12-17
 **Application:** Anti PDF
 **Package Name:** `com.savoj.volumpdf.anti`
 **Developer Contact:** `appvsdeveloper@gmail.com`
@@ -52,7 +52,7 @@ Learn more: [Google Privacy Policy](https://policies.google.com/privacy) and [Ho
 ### 3.2 Consent (GDPR / ePrivacy)
 - In the European Economic Area, the UK and Switzerland the app uses Google's **User Messaging Platform (UMP)** to ask for your consent before ads that use personal data are requested.
 - If consent is required and not given, the app does not request ads.
-- You can review or change your choice at any time in the app menu: **"Privacy settings"**. This item is shown when Google requires it for your region.
+- You can review or change your choice at any time on the app's Settings tab, Privacy section: **"Privacy settings"**. This item is shown when Google requires it for your region.
 
 ### 3.3 Advertising ID
 You can reset or delete the advertising ID in Android Settings (Google, Ads). The app's manifest includes the advertising ID permission through the ads SDK, so it is declared in the Play Console "Advertising ID" declaration.
@@ -60,7 +60,7 @@ You can reset or delete the advertising ID in Android Settings (Google, Ads). Th
 ---
 
 ## 4. Internet Use
-The app's own manifest requests only the `INTERNET` permission. Internet is used by the advertising software (ads and consent form); the scanner's technical diagnostics are sent by Google ML Kit (section 2). Reading and editing documents works offline. When offline, no ad is shown and no empty ad space remains.
+The app's own manifest requests only the `INTERNET` permission. Internet is used by the advertising software (ads and consent form); the scanner's technical diagnostics are sent by Google ML Kit (section 2). Reading and editing documents works offline. When offline, no ad is shown and no empty ad space remains. Update check: the app may ask Google Play on your device whether a newer version is available. This request goes to Google Play, not to our servers; we do not send documents or personal data through it.
 
 ---
 
@@ -74,7 +74,7 @@ The app's own manifest requests only the `INTERNET` permission. Internet is used
 
 ## 6. Your Rights
 - Manage ad personalization and the advertising ID in Android Settings.
-- Change your consent in the app menu ("Privacy settings") when shown.
+- Change your consent on the Settings tab ("Privacy settings") when shown.
 - Delete local app data: "Clear history" in the app removes the "Recent" list only; clearing data in Android Settings or uninstalling the app also removes new documents, scans, unsaved edits and temporary files kept by the app (PDF files you saved elsewhere are not deleted).
 - We store no personal data on our servers, so there is nothing to delete on our side; requests about data processed by Google AdMob go to Google.
 - For questions or requests about your data, contact `appvsdeveloper@gmail.com`.
