@@ -478,4 +478,6 @@
     <string name="picker_selected_count">Ausgewählt: %1$d von %2$d</string>
     <string name="picker_select_all">Alle auswählen</string>
     <string name="picker_clear">Auswahl aufheben</string>
+    <string name="compress_no_gain">Größe nicht verringert (%1$s → %2$s)</string>
+    <string name="picker_delete_keep_one">Mindestens eine Seite muss im Dokument bleiben</string>
 </resources>

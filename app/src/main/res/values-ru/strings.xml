@@ -490,4 +490,6 @@
     <string name="picker_selected_count">Выбрано: %1$d из %2$d</string>
     <string name="picker_select_all">Выбрать все</string>
     <string name="picker_clear">Снять выбор</string>
+    <string name="compress_no_gain">Размер не уменьшился (%1$s → %2$s)</string>
+    <string name="picker_delete_keep_one">В документе должна остаться хотя бы одна страница</string>
 </resources>

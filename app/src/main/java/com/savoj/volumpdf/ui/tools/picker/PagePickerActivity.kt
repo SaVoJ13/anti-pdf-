@@ -74,6 +74,7 @@ class PagePickerActivity : AppCompatActivity() {
         binding.toolbar.setNavigationOnClickListener { finish() }
         applyInsets()
         setupMode()
+        adaptBottomBar()
         setupGrid()
 
         binding.btnAngle90.text = "90°"
@@ -94,6 +95,36 @@ class PagePickerActivity : AppCompatActivity() {
 
         observe()
         viewModel.load(source)
+    }
+
+    /** Низький екран (ландшафт) або великий шрифт: підказку не показуємо, а кути й кнопка стають в один рядок. */
+    private fun shortScreen(): Boolean =
+        resources.configuration.screenHeightDp < 480 || resources.configuration.fontScale >= 1.5f
+
+    private fun adaptBottomBar() {
+        val row = shortScreen() && mode == PickerMode.ROTATE
+        val dp = resources.displayMetrics.density
+        binding.pickerBottomBar.orientation =
+            if (row) android.widget.LinearLayout.HORIZONTAL else android.widget.LinearLayout.VERTICAL
+        binding.pickerBottomBar.gravity = android.view.Gravity.CENTER_VERTICAL
+        (binding.toggleAngle.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
+            width = if (row) 0 else ViewGroup.LayoutParams.MATCH_PARENT
+            weight = if (row) 1f else 0f
+            bottomMargin = if (row) 0 else (12 * dp).toInt()
+            marginEnd = if (row) (12 * dp).toInt() else 0
+        }
+        (binding.btnPickerRun.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
+            width = if (row) 0 else ViewGroup.LayoutParams.MATCH_PARENT
+            weight = if (row) 1f else 0f
+        }
+        binding.toggleAngle.requestLayout()
+        binding.btnPickerRun.requestLayout()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        adaptBottomBar()
+        updateState()
     }
 
     private fun setupMode() {
@@ -148,7 +179,17 @@ class PagePickerActivity : AppCompatActivity() {
     private fun updateState() {
         val total = viewModel.pageCount.value
         val count = viewModel.selected.value.size
-        binding.toolbar.subtitle = getString(R.string.picker_selected_count, count, total)
+        // Лічильник у тексті-підказці (переноситься на кілька рядків), а не в підзаголовку панелі: там він обрізається.
+        val counter = getString(R.string.picker_selected_count, count, total)
+        val extra = if (mode == PickerMode.DELETE && total > 0 && count == total) {
+            "\n" + getString(R.string.picker_delete_keep_one)
+        } else ""
+        val hintRes = when (mode) {
+            PickerMode.SPLIT -> R.string.picker_hint_split
+            PickerMode.ROTATE -> R.string.picker_hint_rotate
+            PickerMode.DELETE -> R.string.picker_hint_delete
+        }
+        binding.tvPickerHint.text = if (shortScreen()) counter + extra else getString(hintRes) + "\n" + counter + extra
         binding.btnPickerRun.isEnabled = PagePickerLogic.canRun(mode, count, total) &&
             viewModel.outcome.value !is PickerOutcome.Working
     }

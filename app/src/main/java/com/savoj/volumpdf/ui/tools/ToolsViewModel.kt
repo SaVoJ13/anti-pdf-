@@ -65,6 +65,11 @@ class ToolsViewModel @JvmOverloads constructor(
 
     private fun recomputeMergePages() {
         val files = _selectedFiles.value
+        if (files.all { it.isImage }) {
+            // Зображення чи порожній список: кількість не потрібна, перехід на інший потік зайвий.
+            _mergeTotalPages.value = 0
+            return
+        }
         viewModelScope.launch {
             val total = try {
                 withContext(Dispatchers.IO) {

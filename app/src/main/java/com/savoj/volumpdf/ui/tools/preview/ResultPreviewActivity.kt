@@ -203,13 +203,18 @@ class ResultPreviewActivity : AppCompatActivity() {
                     adapter.submit(list)
                     if (list.isNotEmpty()) {
                         val pagesText = resources.getQuantityString(R.plurals.pages_count, list.size, list.size)
-                        val sizeText = if (compressStats && origBytes > 0L && newBytes > 0L) {
-                            val pct = (((origBytes - newBytes).toFloat() / origBytes) * 100).toInt().coerceAtLeast(0)
-                            getString(R.string.compress_success_stats, pct, SafUtils.formatFileSize(origBytes), SafUtils.formatFileSize(newBytes))
-                        } else {
-                            SafUtils.formatFileSize(newBytes)
+                        binding.toolbar.subtitle = "$pagesText • ${SafUtils.formatFileSize(newBytes)}"
+                        if (compressStats && origBytes > 0L && newBytes > 0L) {
+                            val o = SafUtils.formatFileSize(origBytes)
+                            val n = SafUtils.formatFileSize(newBytes)
+                            binding.tvPreviewInfo.text = if (newBytes >= origBytes) {
+                                getString(R.string.compress_no_gain, o, n)
+                            } else {
+                                val pct = (((origBytes - newBytes).toFloat() / origBytes) * 100).toInt()
+                                getString(R.string.compress_success_stats, pct, o, n)
+                            }
+                            binding.tvPreviewInfo.visibility = View.VISIBLE
                         }
-                        binding.toolbar.subtitle = "$pagesText • $sizeText"
                     }
                 }
             }
