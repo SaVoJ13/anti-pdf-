@@ -8,6 +8,8 @@ import com.savoj.volumpdf.core.pdf.model.PdfOperationResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -48,6 +50,9 @@ class ToolsViewModelImagesRotationTest {
 
     @After
     fun tearDown() {
+        // Корутина ViewModel може ще виконувати блок на IO; без скасування вона повернулась би на вже знятий Main
+        // і зламала б наступний тест у тому ж процесі («uncaught exceptions before test»).
+        vm.viewModelScope.cancel()
         Dispatchers.resetMain()
     }
 

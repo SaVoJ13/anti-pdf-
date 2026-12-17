@@ -109,6 +109,9 @@ dependencies {
     // Document Scanner API (ТОП-1)
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")
 
+    // Перевірка оновлень Google Play при запуску (виняток за рішенням Власника).
+    implementation("com.google.android.play:app-update:2.1.0")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1")
     testImplementation("org.mockito:mockito-core:5.15.2")

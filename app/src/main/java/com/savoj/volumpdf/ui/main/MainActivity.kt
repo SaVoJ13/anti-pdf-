@@ -61,7 +61,13 @@ class MainActivity : AppCompatActivity() {
     ) {
         onboardingPending = false
         startAds()
+        updateChecker.checkOnLaunch(updateLauncher)
     }
+
+    private val updateChecker by lazy { com.savoj.volumpdf.ui.update.UpdateChecker(this) { binding.mainContent } }
+    private val updateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { updateChecker.onFlowResult(it.resultCode) }
 
     /** true, поки онбординг на екрані: повторно його не запускаємо (зміна конфігурації, відновлення процесу). */
     private var onboardingPending = false
@@ -93,12 +99,18 @@ class MainActivity : AppCompatActivity() {
             onboardingLauncher.launch(Intent(this, OnboardingActivity::class.java))
         } else if (!onboardingPending) {
             startAds()
+            if (savedInstanceState == null) updateChecker.checkOnLaunch(updateLauncher)
         }
 
         // Лише перший запуск: recreate() (ширина 600 dp, тема) не має повторно відкривати той самий документ.
         if (savedInstanceState == null) {
             handleIntent(intent)
         }
+    }
+
+    override fun onDestroy() {
+        updateChecker.release()
+        super.onDestroy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
