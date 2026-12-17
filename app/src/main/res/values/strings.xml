@@ -16,7 +16,7 @@
     <string name="settings_onboarding">Onboarding guide</string>
     <string name="settings_theme_subtitle">Choose how Anti PDF looks on your device</string>
     <string name="settings_clear_history_subtitle">Remove recently opened PDFs from the list</string>
-    <string name="settings_offline_pill">• Offline • No account required</string>
+    <string name="settings_offline_pill">• Your files never leave your device</string>
     <string name="action_open_pdf">Open PDF</string>
     <string name="action_scan_short">Scan</string>
     <string name="action_blank_pdf_short">Blank PDF</string>
